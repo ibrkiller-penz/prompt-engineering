@@ -34,6 +34,7 @@ LV_FONT_DECLARE(kr16);
 LV_FONT_DECLARE(kr20);
 LV_FONT_DECLARE(num120);
 LV_FONT_DECLARE(num44);
+LV_FONT_DECLARE(nix100g); LV_FONT_DECLARE(nix100c); LV_FONT_DECLARE(nix70g); LV_FONT_DECLARE(nix70c);   // 닉시 시계(시·분 100 · 초 70, 7인치와 같은 글꼴)
 
 static const char *FW_VERSION = "0.2.0";
 static const char *BASE_URL = BOARD_BASE_URL;
@@ -2571,13 +2572,53 @@ static lv_obj_t *panel(int page) {
   lv_obj_set_size(p, PW, PH); lv_obj_set_pos(p, M, M);
   return p;
 }
+// 닉시 시계(사용자 지시 2026-11-06, 7인치와 같은 모양). 한 숫자를 빛(주황, 아래)과 심지(호박색, 위) 두 글자로 겹쳐 그리고
+// 초를 분 오른쪽에 70% 크기로 붙인다. 글꼴 상자에 빛 여백(base_line 과 같은 값)이 있어 글자 좌우에 같은 여백(pad)을 준다.
+// 숫자 폭이 모두 같아(고정폭) 자리는 처음 한 번만 정한다.
+static lv_obj_t *s_bigGlow, *s_sec, *s_secGlow;
+static const uint32_t NIX_GLOW = 0xFF4A0A, NIX_CORE = 0xFFA24C;
+static char s_secTxt[3] = "--";   // 빛·심지 라벨이 함께 보는 글(set_text_static). 매초 이것만 고친다
+// 초를 sec 로. 바뀐 숫자 칸만 다시 그린다(대개 일의 자리 칸만 → 매초 다시 쓰는 양이 작다). LVGL 잠금 안에서 부른다
+static void nixSecShow(int sec, bool force) {
+  if (!s_sec) return;
+  const char t = '0' + sec / 10, u = '0' + sec % 10;
+  const bool tens = force || s_secTxt[0] != t;
+  if (!tens && s_secTxt[1] == u) return;
+  s_secTxt[0] = t; s_secTxt[1] = u;
+  const int adv = lv_font_get_glyph_width(&nix70g, '0', '0');
+  lv_obj_t *objs[2] = {s_secGlow, s_sec};
+  for (lv_obj_t *o : objs) {
+    lv_area_t a; lv_obj_get_coords(o, &a);
+    if (!tens) a.x1 += adv;
+    lv_obj_invalidate_area(o, &a);
+  }
+}
 static void buildClock() {
   lv_obj_t *p = panel(P_CLOCK);
   s_clockPanel = p;
+  lv_obj_clear_flag(p, LV_OBJ_FLAG_SCROLLABLE);   // 닉시 빛이 판 위로 조금 넘친다
   const int P = 16, CW = PW - 2 * P;
-  s_big = label(p, &num120, D_TEXT, "--:--");
-  lv_obj_set_width(s_big, PW); lv_obj_set_style_text_align(s_big, LV_TEXT_ALIGN_CENTER, 0);
-  lv_obj_set_pos(s_big, 0, 18);
+  {
+    const lv_font_t *FB = &nix100c, *FS = &nix70c;
+    const int mb = FB->base_line, ms = FS->base_line;
+    const int wHM = 4 * lv_font_get_glyph_width(FB, '0', '0') + lv_font_get_glyph_width(FB, ':', '0');
+    const int wS = 2 * lv_font_get_glyph_width(FS, '0', '0');
+    const int GAP = 12;
+    const int x0 = (PW - (wHM + GAP + wS)) / 2;     // 숫자(시:분 + 초) 묶음을 가운데로
+    const int yB = -12;                             // 숫자 윗끝이 판 위 10px 쯤, 아랫끝이 날짜(118) 위
+    const int base = yB + FB->line_height - mb;     // 시·분 숫자 바닥줄
+    const int yS = base - (FS->line_height - ms);   // 초도 같은 바닥줄에
+    s_bigGlow = label(p, &nix100g, NIX_GLOW, "--:--");
+    lv_obj_set_style_pad_hor(s_bigGlow, mb, 0); lv_obj_set_pos(s_bigGlow, x0 - mb, yB);
+    s_secGlow = label(p, &nix70g, NIX_GLOW, "");
+    lv_label_set_text_static(s_secGlow, s_secTxt);
+    lv_obj_set_style_pad_hor(s_secGlow, ms, 0); lv_obj_set_pos(s_secGlow, x0 + wHM + GAP - ms, yS);
+    s_sec = label(p, FS, NIX_CORE, "");
+    lv_label_set_text_static(s_sec, s_secTxt);
+    lv_obj_set_style_pad_hor(s_sec, ms, 0); lv_obj_set_pos(s_sec, x0 + wHM + GAP - ms, yS);
+    s_big = label(p, FB, NIX_CORE, "--:--");
+    lv_obj_set_style_pad_hor(s_big, mb, 0); lv_obj_set_pos(s_big, x0 - mb, yB);
+  }
   s_stale = label(p, &kr14, C_WARN, "");   // 맨 위 왼쪽: '자료 갱신 안 됨 · M/D HH:MM · 까닭'(받기가 계속 실패할 때만)
   lv_obj_set_width(s_stale, CW - 120); lv_label_set_long_mode(s_stale, LV_LABEL_LONG_DOT); lv_obj_set_pos(s_stale, P, 3); show(s_stale, false);
   s_bat = label(p, &kr14, D_MUTED, "");      // 맨 위 오른쪽: 배터리(읽을 수 있을 때만)
@@ -3133,6 +3174,8 @@ static void buildUI() {
 static void tickMinute(const struct tm &tm) {
   static const char *WD[7] = {"일", "월", "화", "수", "목", "금", "토"};
   setTextFmtIf(s_big, "%02d:%02d", tm.tm_hour, tm.tm_min);
+  setTextFmtIf(s_bigGlow, "%02d:%02d", tm.tm_hour, tm.tm_min);
+  nixSecShow(tm.tm_sec, true);                   // 분이 바뀌는 그 그리기에 초도 함께
   setTextFmtIf(s_bigDate, "%d월 %d일 %s요일", tm.tm_mon + 1, tm.tm_mday, WD[tm.tm_wday]);
   setTextFmtIf(s_dayClock, "%02d:%02d", tm.tm_hour, tm.tm_min);
   if (s_renderPending) {   // 화면 불이 꺼진 동안 받은 자료
@@ -3694,10 +3737,17 @@ void loop() {
   }
 
   // 시계 (분이 바뀔 때만 그린다). 화면 불이 꺼져 있으면 그리지 않는다(켤 때 한 번에 최신으로)
-  if (ms - lastTick >= 1000) {
-    lastTick = ms;
+  // 시각을 알면 시스템 시각의 '초'가 바뀌는 순간에 맞춘다(millis 1000ms 간격은 밀려 닉시 초가 가끔 건너뛴다)
+  static time_t lastSecT = 0;
+  const time_t nowT = timeValid() ? time(nullptr) : 0;
+  if (nowT ? nowT != lastSecT : ms - lastTick >= 1000) {
+    lastTick = ms; lastSecT = nowT;
     if (timeValid()) {
-      time_t t = time(nullptr); struct tm tm; localtime_r(&t, &tm);
+      time_t t = nowT ? nowT : time(nullptr); struct tm tm; localtime_r(&t, &tm);
+      // 닉시 초: 이것만 매초 바꾼다(작은 글자 두 칸). 시계 장이 보이고 받는 중이 아닐 때만(받는 중이 화면이 흔들리기 쉽다)
+      if (tm.tm_min == lastMin && !s_blOff && s_page == P_CLOCK && !s_principal && s_sync == SYNC_IDLE) {
+        lock(); nixSecShow(tm.tm_sec, false); unlock();
+      }
       if (tm.tm_min != lastMin) {
         if (lastMin < 0) s_week = -1;
         lastMin = tm.tm_min;
