@@ -1,20 +1,20 @@
 {
   "7inch": {
     "file": "penedu-board-7inch-starter.zip",
-    "bytes": 32484123,
-    "date": "2026-11-04",
-    "files": 1988
+    "bytes": 35179925,
+    "date": "2026-11-08",
+    "files": 2036
   },
   "4inch": {
     "file": "penedu-board-4inch-starter.zip",
-    "bytes": 36101990,
-    "date": "2026-11-04",
-    "files": 1806
+    "bytes": 36174856,
+    "date": "2026-11-08",
+    "files": 1810
   },
   "helper": {
     "file": "penedu-board-deck-helper.zip",
-    "bytes": 23803382,
-    "date": "2026-11-04",
+    "bytes": 23803597,
+    "date": "2026-11-08",
     "files": 6
   },
   "helperManual": {
@@ -23,7 +23,7 @@
   },
   "helperExe": {
     "file": "penedu-deck-helper-exe.zip",
-    "bytes": 14727606,
-    "date": "2026-11-04"
+    "bytes": 14727821,
+    "date": "2026-11-08"
   }
 }

@@ -146,6 +146,7 @@ class Helper : ApplicationContext
     readonly AutoResetEvent rxWake = new AutoResetEvent(false);   // 포트에 글자가 들어옴·실행 결과가 나옴
     readonly Dictionary<string, string> lastDropWhy = new Dictionary<string, string>();   // 포트마다 마지막 놓은 까닭(같은 기록 되풀이 안 함)
     readonly HashSet<string> quietOpen = new HashSet<string>();   // 마지막 놓기 기록을 건너뛴 포트('포트 열어 봄'도 건너뜀)
+    readonly Dictionary<string, DateTime> stuckSaid = new Dictionary<string, DateTime>();   // 'USB 멈춤'을 알린 때(포트마다 30분에 한 번)
     string[] lastPorts;             // 지난번 COM 이름 목록(같으면 WMI 를 돌리지 않는다)
     Dictionary<string, string> lastFound = new Dictionary<string, string>();   // 지난번 WMI 로 확인한 알림판 포트(COM → 7인치/4인치)
     DateTime lastWmi = DateTime.MinValue;
@@ -640,9 +641,22 @@ class Helper : ApplicationContext
                 lock (boards) boards[kv.Key] = new Board { Name = kv.Key, Kind = kv.Value, Port = new Link(sp, rxWake), Opened = now, LastRx = now };
                 Send(kv.Key, "@pc on");
                 if (!quietOpen.Contains(kv.Key)) Log("포트 열어 봄: " + kv.Key);   // 같은 까닭으로 놓았다 다시 여는 것은 되풀이 기록 안 함
+                if (stuckSaid.Remove(kv.Key)) Log("USB 연결이 돌아옴: " + kv.Key);
             }
-            catch { }
+            catch (Exception ex) { SayIfStuck(kv.Key, kv.Value, ex, now); }
         }
+    }
+
+    // 윈도가 포트 열기를 '장치가 작동하지 않음'(ERROR_GEN_FAILURE, 31)으로 막으면 보드의 USB 가 멈춘 것이다
+    // (4인치가 절전 뒤 이렇게 되어 탭덱이 말없이 회색으로 남았다, 2026-11-08). 선을 뽑았다 꽂으면 풀린다 → 30분에 한 번 알린다
+    void SayIfStuck(string port, string kind, Exception ex, DateTime now)
+    {
+        if (!(ex is IOException) || (System.Runtime.InteropServices.Marshal.GetHRForException(ex) & 0xFFFF) != 31) return;
+        DateTime said;
+        if (stuckSaid.TryGetValue(port, out said) && (now - said).TotalMinutes < 30) return;
+        stuckSaid[port] = now;
+        Log("USB 연결이 멈춤(장치가 작동하지 않음): " + port + " — 선을 뽑았다 다시 꽂으면 풀림");
+        Balloon(kind + " 알림판의 USB 연결이 멈췄어요. 선을 뽑았다가 10초 뒤 다시 꽂아 주세요.", ToolTipIcon.Warning);
     }
 
     void Send(string n, string line)
