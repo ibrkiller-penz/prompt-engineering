@@ -55,3 +55,15 @@
 #ifndef BOARD_PERIOD_START
 #define BOARD_PERIOD_START { "08:40", "09:40", "10:40", "11:40", "13:30", "14:40", "15:40" }
 #endif
+#ifndef BOARD_PERIOD_MIN
+#define BOARD_PERIOD_MIN 50          // 한 교시 길이(분). 초등은 40
+#endif
+#ifndef BOARD_ELEM
+#define BOARD_ELEM 0                // 1 = 초등 모드(찾기 대신 타이머·뽑기, 학사일정 D-day, 실내놀이 안내, 설정 길게 눌러 열기)
+#endif
+#ifndef BOARD_LUNCH_FROM
+#define BOARD_LUNCH_FROM "12:30"     // 점심시간(4교시와 5교시 사이)
+#define BOARD_LUNCH_TO "13:30"
+#endif
+
+#include "my_custom.h"   // 나만의 꾸미기(한마디·시계 색·타이머)

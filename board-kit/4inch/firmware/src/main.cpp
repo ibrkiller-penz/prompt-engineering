@@ -40,6 +40,10 @@ static const char *FW_VERSION = "0.2.0";
 static const char *BASE_URL = BOARD_BASE_URL;
 static const int W = 480, H = 480;
 static const char *PERIOD_START[7] = BOARD_PERIOD_START;   // board_config.h
+static const int PERIOD_MIN = BOARD_PERIOD_MIN;                    // 한 교시 길이(분). 고등 50 · 초등 40
+static const char *LUNCH_FROM = BOARD_LUNCH_FROM, *LUNCH_TO = BOARD_LUNCH_TO;   // 점심시간(4교시 뒤)
+static const bool ELEM = BOARD_ELEM;   // 초등 모드: 찾기 대신 수업 도구 · 학사일정 D-day · 실내놀이 안내 · 설정 잠금
+static lv_obj_t *s_setLock = nullptr;  // 초등 모드 설정 잠금 판
 static const char *DOW[5] = {"월", "화", "수", "목", "금"};
 
 // ── 색 ── 테마 5가지(설정 '화면 색', prefs "theme"). 값은 7인치와 똑같다. 1번 '따뜻함'이 원래 값.
@@ -462,7 +466,7 @@ static String s_pickSsid;
 static lv_obj_t *s_pwBg = nullptr;   // 비밀번호 창 뒤 어두운 막(누르면 취소)
 // 교장실 모드: 같은 장 위에 겹치는 두 번째 판(applyMode 가 보이고 숨긴다)
 static lv_obj_t *s_clockPanel, *s_prinPanel, *s_weekPanel, *s_schedPanel, *s_todayHint;
-static lv_obj_t *s_stale, *s_bat, *s_pStale, *s_pBat;   // 자료 오래됨 글 / 배터리 글(일반·교장 화면)
+static lv_obj_t *s_stale, *s_bat, *s_pStale, *s_pBat, *s_hello = nullptr;   // s_hello: 내 한마디(my_custom.h)   // 자료 오래됨 글 / 배터리 글(일반·교장 화면)
 static int s_batPct = -1;                               // -1: 배터리 없음·못 읽음
 static lv_obj_t *s_pClock, *s_pDate, *s_pNowA, *s_pNowB, *s_pNowC;
 static const int PRIN_ROWS = 5;   // 교장 화면 일정 줄 수(480 폭·446 높이 판에 맞춤)
@@ -568,10 +572,10 @@ static void renderBand() {
   if (isToday)
     for (int p = 0; p < 7; p++) {
       int st = toMin(PERIOD_START[p]);
-      if (nm >= st && nm < st + 50) nowP = p;
+      if (nm >= st && nm < st + PERIOD_MIN) nowP = p;
       if (nextP < 0 && st > nm && *(const char *)(cells[p][0] | "")) nextP = p;
     }
-  const int lastEnd = toMin(PERIOD_START[6]) + 50;
+  const int lastEnd = toMin(PERIOD_START[6]) + PERIOD_MIN;
 
   // 다음 수업이 오늘 없으면: 다음 수업일의 첫 수업
   auto nextDayText = [&]() -> String {
@@ -600,11 +604,12 @@ static void renderBand() {
     JsonArray c = cells[nowP];
     now = String(nowP + 1) + "교시 ";
     now += *(const char *)(c[0] | "") ? classText(c) : (teacher ? sub + "공강#" : sub + "수업 없음#");
-    now += exam ? String(" · 시험") : " · " + hm(toMin(PERIOD_START[nowP]) + 50) + "까지";
-  } else if (nm >= toMin("12:30") && nm < toMin("13:30")) {
-    now = (teacher && *(const char *)(day["lunch"] | "")) ? hi + "급식지도# · 13:30까지" : String("점심시간 · 13:30까지");
+    now += exam ? String(" · 시험") : " · " + hm(toMin(PERIOD_START[nowP]) + PERIOD_MIN) + "까지";
+  } else if (nm >= toMin(LUNCH_FROM) && nm < toMin(LUNCH_TO)) {
+    now = (teacher && *(const char *)(day["lunch"] | "")) ? hi + "급식지도# · " + LUNCH_TO + "까지" : String("점심시간 · ") + LUNCH_TO + "까지";
   } else if (nm < toMin(PERIOD_START[0])) now = "수업 전";
   else if (nm >= lastEnd || nextP < 0) now = hi + "오늘 수업 끝#";
+  else if (ELEM && nextP >= 0) now = "쉬는 시간 · " + String(toMin(PERIOD_START[nextP]) - nm) + "분 남음";
   else now = "쉬는 시간";
 
   if (nextP >= 0) {
@@ -648,7 +653,7 @@ static void renderDuty() {
     const bool tomorrow = !isToday && td.length() && isoAddDays(td, 1) == date;
     showDay = isToday || skipped;
     if (showDay) {
-      if (teacher && *(const char *)(day["lunch"] | "")) add("급식지도 12:30");
+      if (teacher && *(const char *)(day["lunch"] | "")) add(String("급식지도 ") + LUNCH_FROM);
       JsonArray cells = day["cells"].as<JsonArray>();
       for (int p = 0; p < 7; p++) {
         JsonArray c = cells[p];
@@ -714,6 +719,29 @@ static void renderDday() {
           if (ddOn) break;
         }
       }
+      if (ELEM && !ddOn) {   // 초등: 45일 안의 행사(체험학습·방학·운동회 …)나 평일 휴일. 오늘이면 '오늘 ○○'
+        static const char *KW[] = {"체험", "방학", "개학", "졸업", "입학", "운동회", "체육대회", "학예", "축제", "수련", "소풍", "발표회", "재량", "단축", "종업", "시업"};
+        auto hit = [&](JsonObject d) {
+          const char *tg = d["tag"] | "";
+          if (!*tg) return false;
+          if (!strcmp(d["type"] | "", "holiday")) return true;
+          for (const char *k : KW) if (strstr(tg, k)) return true;
+          return false;
+        };
+        for (JsonObject w : s_tt["weeks"].as<JsonArray>()) {
+          for (JsonObject d : w["days"].as<JsonArray>()) {
+            const char *ds = d["date"] | "";
+            if (strcmp(ds, td.c_str()) < 0 || !hit(d)) continue;
+            const long l2 = dayNo(ds) - dayNo(td.c_str());
+            if (l2 > 45) break;
+            char tg[40]; snprintf(tg, sizeof tg, "%s", d["tag"] | "");
+            if (l2 == 0) { snprintf(dd, sizeof dd, "오늘 %s", tg); ddHot = true; }
+            else { snprintf(dd, sizeof dd, "%s D-%ld", tg, l2); ddHot = l2 <= 3; }
+            ddOn = true; break;
+          }
+          if (ddOn) break;
+        }
+      }
     }
   }
   s_ddayForce = false;
@@ -761,10 +789,10 @@ static void renderToday() {
   if (isToday && !holiday)
     for (int p = 0; p < 7; p++) {
       int st = toMin(PERIOD_START[p]);
-      if (nm >= st && nm < st + 50) nowP = p;
+      if (nm >= st && nm < st + PERIOD_MIN) nowP = p;
       if (nextP < 0 && st > nm && *(const char *)(cells[p][0] | "")) nextP = p;   // 다음에 들어갈 수업(공강 건너뜀)
     }
-  const bool lunchNow = isToday && !holiday && nm >= toMin("12:30") && nm < toMin("13:30");
+  const bool lunchNow = isToday && !holiday && nm >= toMin(LUNCH_FROM) && nm < toMin(LUNCH_TO);
   for (int r = 0; r < 8; r++) {
     int p = periodOfRow(r);
     bool now = (p >= 0 && p == nowP) || (p < 0 && lunchNow);
@@ -776,7 +804,7 @@ static void renderToday() {
       bool duty = teacher && *lunch;
       textA = duty ? "급식지도" : "";   // 급식지도가 없으면 점심 줄도 배경과 같게
       if (!duty) { free = true; border = D_PANEL; }
-      textB = teacher ? "12:30~13:30" : lunch;
+      { static char lt[16]; snprintf(lt, sizeof lt, "%s~%s", LUNCH_FROM, LUNCH_TO); textB = teacher ? lt : lunch; }
       if (duty) { border = NEXT_BD; colA = C_DUTY; } else colA = D_MUTED;
       colB = D_MUTED;
     } else {
@@ -787,7 +815,7 @@ static void renderToday() {
       textTag = c[3] | "";
       if (*t) border = styleOf(*t).border; else { colA = D_MUTED; colB = D_MUTED; free = true; border = D_PANEL; }
     }
-    const bool past = isToday && !holiday && nm >= 0 && !now && !free && (p >= 0 ? nm >= toMin(PERIOD_START[p]) + 50 : nm >= toMin("13:30"));
+    const bool past = isToday && !holiday && nm >= 0 && !now && !free && (p >= 0 ? nm >= toMin(PERIOD_START[p]) + PERIOD_MIN : nm >= toMin(LUNCH_TO));
     if (past) { colA = colB = D_MUTED; border = D_LINE; }            // 지난 교시는 흐리게, 테두리 색도 끈다
     if (now) { border = D_NOW; colA = C_TEXT; colB = C_MUTED; }
     setBgIf(s_row[r], now ? D_NOW : (free ? D_PANEL : D_ROW));
@@ -806,9 +834,9 @@ static void renderToday() {
     lv_obj_t *pl = lv_obj_get_child(s_rowP[r], 0);
     setTextColIf(pl, now ? NOW_TX : (free ? D_MUTED : D_SUB));
     // 교시 칸: 평소에는 시작 시각, 지금 교시(점심)에는 남은 시간(시험 날은 '시험')
-    if (p < 0) { if (now) setTextFmtIf(pl, "점심\n%d분", toMin("13:30") - nm); else setTextIf(pl, "점심"); }
+    if (p < 0) { if (now) setTextFmtIf(pl, "점심\n%d분", toMin(LUNCH_TO) - nm); else setTextIf(pl, "점심"); }
     else if (now && exam) setTextFmtIf(pl, "%d교시\n시험", p + 1);
-    else if (now) setTextFmtIf(pl, "%d교시\n%d분 남음", p + 1, toMin(PERIOD_START[p]) + 50 - nm);
+    else if (now) setTextFmtIf(pl, "%d교시\n%d분 남음", p + 1, toMin(PERIOD_START[p]) + PERIOD_MIN - nm);
     else setTextFmtIf(pl, "%d교시\n%s", p + 1, PERIOD_START[p]);
   }
 }
@@ -822,7 +850,7 @@ static void renderWeek() {
   JsonArray days = wk["days"].as<JsonArray>();
   String today = todayIso();
   int nm = timeValid() ? nowMin() : -1, nowP = -1;
-  for (int p = 0; p < 7; p++) if (nm >= toMin(PERIOD_START[p]) && nm < toMin(PERIOD_START[p]) + 50) nowP = p;
+  for (int p = 0; p < 7; p++) if (nm >= toMin(PERIOD_START[p]) && nm < toMin(PERIOD_START[p]) + PERIOD_MIN) nowP = p;
   const char *d0 = days[0]["date"] | "", *d4 = days[days.size() - 1]["date"] | "";
   setTextFmtIf(s_weekLbl, "%s · %d/%d ~ %d/%d", s_ttName.c_str(), atoi(d0 + 5), atoi(d0 + 8), atoi(d4 + 5), atoi(d4 + 8));
   bool anyToday = false;
@@ -1107,7 +1135,7 @@ static void loadMealFromFile() {
 static void renderMeal() {
   const bool today = s_mealDate.length() && s_mealDate == todayIso();
   const int nm = timeValid() ? nowMin() : 0;
-  bool dinner = today && nm >= toMin("13:30") && s_mDinner.length();
+  bool dinner = today && nm >= toMin(LUNCH_TO) && s_mDinner.length();
   if (today && !s_mLunch.length() && s_mDinner.length()) dinner = true;
   if (!MEAL_ON) { setTextIf(s_mealTitle, "급식"); setTextIf(s_meal, "급식을 쓰지 않습니다"); return; }
   setTextIf(s_mealTitle, dinner ? "저녁" : "점심");
@@ -1233,6 +1261,7 @@ static void renderAir() {
   int g = g10 > g25 ? g10 : g25;
   static const char *NAME[4] = {"좋음", "보통", "나쁨", "매우 나쁨"};
   static const char *COLOR[4] = {"60a5fa", "34d399", "fb923c", "ef4444"};
+  if (ELEM && g >= 2) { setTextFmtIf(s_dust, "#%s ● 미세먼지 %s · 실내놀이 권장#", COLOR[g], NAME[g]); return; }
   setTextFmtIf(s_dust, "#%s ● 미세먼지 %s#  #%s · PM10 %d · 초미세 %d#", COLOR[g], NAME[g], D_MUTED_S,
                isnan(s_pm10) ? 0 : (int)lroundf(s_pm10), isnan(s_pm25) ? 0 : (int)lroundf(s_pm25));
 }
@@ -1288,7 +1317,7 @@ static void renderFinder() {
   if (isToday)
     for (int p = 0; p < 7; p++) {
       int st = toMin(PERIOD_START[p]);
-      if (nm >= st && nm < st + 50) nowP = p;
+      if (nm >= st && nm < st + PERIOD_MIN) nowP = p;
       if (nextP < 0 && st > nm && whereKind(day[p] | "")) nextP = p;
     }
   if (!isToday && todayIn && after) { setTextIf(s_findNowT, "지금"); setTextIf(s_findNow, "수업 끝"); }
@@ -1297,7 +1326,7 @@ static void renderFinder() {
     const char *c = day[nowP] | "";
     setTextFmtIf(s_findNowT, "지금 · %d교시 %s", nowP + 1, PERIOD_START[nowP]);
     setTextIf(s_findNow, whereKind(c) ? whereText(c) : "공강 (교무실)");
-  } else if (nm >= toMin("12:30") && nm < toMin("13:30")) { setTextIf(s_findNowT, "지금"); setTextIf(s_findNow, "점심시간"); }
+  } else if (nm >= toMin(LUNCH_FROM) && nm < toMin(LUNCH_TO)) { setTextIf(s_findNowT, "지금"); setTextIf(s_findNow, "점심시간"); }
   else if (nm < toMin(PERIOD_START[0])) { setTextIf(s_findNowT, "지금"); setTextIf(s_findNow, "수업 전"); }
   else if (nm >= toMin("16:30")) { setTextIf(s_findNowT, "지금"); setTextIf(s_findNow, "수업 끝"); }
   else { setTextIf(s_findNowT, "지금"); setTextIf(s_findNow, "쉬는 시간 (교무실)"); }
@@ -1513,7 +1542,7 @@ static bool examTodayAcad() {
 // 일정의 '시간' 글("7교시", "점심시간", "13:00~13:30", "")을 정렬용 분으로
 static int schedMin(const char *t) {
   if (!*t) return -1;                                          // 종일 → 맨 앞
-  if (strstr(t, "점심")) return toMin("12:30");
+  if (strstr(t, "점심")) return toMin(LUNCH_FROM);
   const char *g = strstr(t, "교시");
   if (g && g > t && isdigit((unsigned char)g[-1])) { const int p = g[-1] - '1'; if (p >= 0 && p < 7) return toMin(PERIOD_START[p]); }
   if (isdigit((unsigned char)t[0]) && t[1] && (t[2] == ':' || t[1] == ':')) { const int h = atoi(t), m = atoi(strchr(t, ':') + 1); return h * 60 + m; }
@@ -1524,7 +1553,7 @@ static int schedEnd(const char *t, int st) {
   if (st < 0 || st >= 24 * 60) return -1;
   const char *sep = strpbrk(t, "~-");
   if (sep) { const char *q = sep + 1; while (*q == ' ') q++; if (isdigit((unsigned char)q[0]) && strchr(q, ':')) { const int e = atoi(q) * 60 + atoi(strchr(q, ':') + 1); if (e > st) return e; } }
-  if (strstr(t, "교시")) return st + 50;
+  if (strstr(t, "교시")) return st + PERIOD_MIN;
   return st + 60;
 }
 static const char *DOW7[7] = {"일", "월", "화", "수", "목", "금", "토"};
@@ -1565,8 +1594,8 @@ static void renderPrincipal() {
   { String d = String(principalName()) + " · " + lv_label_get_text(s_bigDate); setTextIf(s_pDate, d.c_str()); }
   // 학교 지금
   int nowP = -1, nextP = -1;
-  for (int p = 0; p < 7; p++) { const int st = toMin(PERIOD_START[p]); if (nm >= st && nm < st + 50) nowP = p; if (nextP < 0 && st > nm) nextP = p; }
-  const bool lunch = nm >= toMin("12:30") && nm < toMin("13:30");
+  for (int p = 0; p < 7; p++) { const int st = toMin(PERIOD_START[p]); if (nm >= st && nm < st + PERIOD_MIN) nowP = p; if (nextP < 0 && st > nm) nextP = p; }
+  const bool lunch = nm >= toMin(LUNCH_FROM) && nm < toMin(LUNCH_TO);
   const String &offName = s_offName; const bool off = s_offToday;   // 주말·휴업일(분이 바뀔 때 계산해 둔 값)
   const bool exam = !off && examTodayAcad();                         // 시험 날: '분 남음' 대신 '시험 기간'
   char a[48] = "", b[96] = "", c[128] = "";
@@ -1578,11 +1607,11 @@ static void renderPrincipal() {
     else snprintf(b, sizeof b, "%d교시 %s", nextP >= 0 ? nextP + 1 : 5, nextP >= 0 ? PERIOD_START[nextP] : PERIOD_START[4]);
   }
   else if (nowP >= 0) {
-    const int end = toMin(PERIOD_START[nowP]) + 50;
+    const int end = toMin(PERIOD_START[nowP]) + PERIOD_MIN;
     snprintf(a, sizeof a, "%d교시 수업 중", nowP + 1);
     if (nextP >= 0) snprintf(b, sizeof b, "%d분 남음 · 다음 %d교시 %s", end - nm, nextP + 1, PERIOD_START[nextP]);
     else snprintf(b, sizeof b, "%d분 남음 · 마지막 교시", end - nm);
-  } else if (lunch) { snprintf(a, sizeof a, "%s", "점심시간"); snprintf(b, sizeof b, "%d분 남음 · 5교시 %s", toMin("13:30") - nm, PERIOD_START[4]); }
+  } else if (lunch) { snprintf(a, sizeof a, "%s", "점심시간"); snprintf(b, sizeof b, "%d분 남음 · 5교시 %s", toMin(LUNCH_TO) - nm, PERIOD_START[4]); }
   else if (nextP >= 0) { snprintf(a, sizeof a, "%s", nm < toMin(PERIOD_START[0]) ? "수업 전" : "쉬는 시간"); snprintf(b, sizeof b, "%d교시 %s 시작", nextP + 1, PERIOD_START[nextP]); }
   else { snprintf(a, sizeof a, "%s", "수업 끝"); snprintf(b, sizeof b, "%s", "방과 후"); }
   setTextIf(s_pNowA, a); setTextIf(s_pNowB, b);
@@ -1804,6 +1833,7 @@ static void refreshStale() {   // 받기가 끝날 때·분이 바뀔 때만 부
     if (st) setTextIf(x, b);
     showIf(x, st);
   }
+  if (s_hello) showIf(s_hello, !st && *MY_HELLO);   // 경고가 없을 때만 한마디
 }
 static bool quietNow() {   // 밤(22:00~07:00)·주말은 2시간마다만 받는다
   if (!timeValid()) return false;
@@ -1815,7 +1845,7 @@ static bool inClassNow() {   // 수업 중(평일, 교시 시작 1분 전~끝)�
   time_t t = time(nullptr); struct tm tm; localtime_r(&t, &tm);
   if (tm.tm_wday == 0 || tm.tm_wday == 6) return false;
   const int nm = tm.tm_hour * 60 + tm.tm_min;
-  for (int p = 0; p < 7; p++) { const int st = toMin(PERIOD_START[p]); if (nm >= st - 1 && nm < st + 50) return true; }
+  for (int p = 0; p < 7; p++) { const int st = toMin(PERIOD_START[p]); if (nm >= st - 1 && nm < st + PERIOD_MIN) return true; }
   return false;
 }
 static uint32_t syncWaitMs() {
@@ -2543,8 +2573,9 @@ static void onTile(lv_event_t *) {
   lv_obj_t *t = lv_tileview_get_tile_act(s_tv);
   for (int i = 0; i < P_COUNT; i++) if (s_tile[i] == t) s_page = i;
   markDots();
-  if (s_page == P_FIND && s_findGridDirty) fillFinderGrid();
-  if (s_page == P_FIND) renderFinder();
+  if (!ELEM && s_page == P_FIND && s_findGridDirty) fillFinderGrid();
+  if (!ELEM && s_page == P_FIND) renderFinder();
+  if (ELEM && s_setLock && s_page != P_SET) show(s_setLock, true);   // 설정 장을 떠나면 다시 잠근다
   if (s_page == P_SET) refreshWifiLabel();
   if (s_page == P_DECK) deckStateText();      // 들어오기 전에 신호가 바뀌었을 수 있다
   if (s_page == P_WEEK && s_principal) { s_sPg = 0; renderSchedList(); }
@@ -2576,7 +2607,7 @@ static lv_obj_t *panel(int page) {
 // 초를 분 오른쪽에 70% 크기로 붙인다. 글꼴 상자에 빛 여백(base_line 과 같은 값)이 있어 글자 좌우에 같은 여백(pad)을 준다.
 // 숫자 폭이 모두 같아(고정폭) 자리는 처음 한 번만 정한다.
 static lv_obj_t *s_bigGlow, *s_sec, *s_secGlow;
-static const uint32_t NIX_GLOW = 0xFF4A0A, NIX_CORE = 0xFFA24C;
+static const uint32_t NIX_GLOW = MY_CLOCK_GLOW, NIX_CORE = MY_CLOCK_CORE;   // my_custom.h
 static char s_secTxt[3] = "--";   // 빛·심지 라벨이 함께 보는 글(set_text_static). 매초 이것만 고친다
 // 초를 sec 로. 바뀐 숫자 칸만 다시 그린다(대개 일의 자리 칸만 → 매초 다시 쓰는 양이 작다). LVGL 잠금 안에서 부른다
 static void nixSecShow(int sec, bool force) {
@@ -2621,6 +2652,8 @@ static void buildClock() {
   }
   s_stale = label(p, &kr14, C_WARN, "");   // 맨 위 왼쪽: '자료 갱신 안 됨 · M/D HH:MM · 까닭'(받기가 계속 실패할 때만)
   lv_obj_set_width(s_stale, CW - 120); lv_label_set_long_mode(s_stale, LV_LABEL_LONG_DOT); lv_obj_set_pos(s_stale, P, 3); show(s_stale, false);
+  s_hello = label(p, &kr14, D_SUB, MY_HELLO);   // 맨 위 왼쪽: 내 한마디(my_custom.h · 경고가 뜨면 잠깐 가려짐)
+  lv_obj_set_width(s_hello, CW - 120); lv_label_set_long_mode(s_hello, LV_LABEL_LONG_DOT); lv_obj_set_pos(s_hello, P, 3); show(s_hello, *MY_HELLO);
   s_bat = label(p, &kr14, D_MUTED, "");      // 맨 위 오른쪽: 배터리(읽을 수 있을 때만)
   lv_obj_align(s_bat, LV_ALIGN_TOP_RIGHT, -12, 3); show(s_bat, false);
   s_bigDate = label(p, &kr20, D_SUB, "");
@@ -2835,6 +2868,160 @@ static void buildFinder() {
     lv_obj_set_width(s_findRowT[r], PW - 26 - 80); lv_label_set_long_mode(s_findRowT[r], LV_LABEL_LONG_DOT);
     lv_obj_align(s_findRowT[r], LV_ALIGN_LEFT_MID, 66, 0);
   }
+}
+
+// ── 초등 모드(BOARD_ELEM, 사용자 지시 2026-11-27): '선생님 찾기' 장 자리에 수업 도구(타이머 · 번호 뽑기) ──
+// 숫자는 닉시 70 글꼴(고정폭). 타이머는 도는 동안 1초에 한 번 숫자만 바꾼다(화면 흔들림을 줄이려고 작은 칸만).
+static lv_obj_t *s_toolBox, *s_tmBox, *s_tmCore, *s_tmGlow, *s_tmRun, *s_tmMsg, *s_drCore, *s_drGlow, *s_drMax, *s_drInfo, *s_drNoRep;
+static int s_tmSet = 300, s_tmLeft = 300;          // 맞춘 시간 · 남은 초
+static bool s_tmOn = false, s_tmDone = false;
+static uint32_t s_tmEnd = 0;                        // 끝나는 millis
+static int s_drN = MY_DRAW_N, s_drLast = 0;                // 번호 1~N · 마지막 뽑은 번호
+static bool s_drOnce = true;                        // 겹치지 않게
+static uint8_t s_drUsed[100];                       // 뽑은 번호(겹치지 않게일 때)
+static void tmShow() {
+  if (!s_tmCore) return;
+  char b[8]; snprintf(b, sizeof b, "%02d:%02d", s_tmLeft / 60, s_tmLeft % 60);
+  setTextIf(s_tmCore, b); setTextIf(s_tmGlow, b);
+  setTextIf(lv_obj_get_child(s_tmRun, 0), s_tmOn ? "멈춤" : (s_tmLeft < s_tmSet && s_tmLeft > 0 ? "계속" : "시작"));
+  setTextIf(s_tmMsg, s_tmDone ? "시간이 끝났어요!" : s_tmOn ? "도는 중" : "시간을 고르고 [시작]");
+  setTextColIf(s_tmMsg, s_tmDone ? NOW_TAG : D_MUTED);
+  lv_obj_set_style_border_color(s_tmBox, lv_color_hex(s_tmDone ? NOW_TAG : D_LINE), 0);
+  lv_obj_set_style_border_width(s_tmBox, s_tmDone ? 3 : 1, 0);
+}
+static void onTmPreset(lv_event_t *e) {
+  s_tmSet = s_tmLeft = (int)(intptr_t)lv_event_get_user_data(e) * 60;
+  s_tmOn = false; s_tmDone = false; tmShow();
+}
+static void onTmRun(lv_event_t *) {
+  if (s_tmOn) { s_tmOn = false; }                                   // 멈춤: 남은 시간은 그대로
+  else { if (s_tmLeft <= 0) s_tmLeft = s_tmSet; s_tmOn = true; s_tmDone = false; s_tmEnd = millis() + (uint32_t)s_tmLeft * 1000UL; }
+  tmShow();
+}
+static void onTmReset(lv_event_t *) { s_tmOn = false; s_tmDone = false; s_tmLeft = s_tmSet; tmShow(); }
+// loop 에서 부른다: 도는 동안 남은 초가 바뀔 때만 그린다. 끝나면 도구 장을 띄우고 화면을 켠다
+static void tmPoll(uint32_t ms) {
+  if (!s_tmOn) return;
+  const long left = (long)(s_tmEnd - ms);
+  const int sec = left <= 0 ? 0 : (int)((left + 999) / 1000);
+  if (sec == s_tmLeft) return;
+  lock();
+  s_tmLeft = sec;
+  if (sec == 0) { s_tmOn = false; s_tmDone = true; lv_disp_trig_activity(NULL); if (s_page != P_FIND) goPage(P_FIND); }
+  tmShow();
+  unlock();
+}
+static void drShow() {
+  if (!s_drCore) return;
+  char b[8]; if (s_drLast) snprintf(b, sizeof b, "%d", s_drLast); else snprintf(b, sizeof b, "--");
+  setTextIf(s_drCore, b); setTextIf(s_drGlow, b);
+  setTextFmtIf(s_drMax, "1 ~ %d번", s_drN);
+  int used = 0; for (int i = 1; i <= s_drN; i++) used += s_drUsed[i] ? 1 : 0;
+  if (s_drOnce) setTextFmtIf(s_drInfo, used >= s_drN ? "모두 뽑았어요 · [처음부터]" : "남은 번호 %d개", s_drN - used);
+  else setTextIf(s_drInfo, "같은 번호가 다시 나올 수 있어요");
+  setTextIf(lv_obj_get_child(s_drNoRep, 0), s_drOnce ? "겹치지 않게: 켬" : "겹치지 않게: 끔");
+}
+static void drClear() { memset(s_drUsed, 0, sizeof s_drUsed); s_drLast = 0; }
+static void onDrPick(lv_event_t *) {
+  int pool[100], n = 0;
+  for (int i = 1; i <= s_drN; i++) if (!s_drOnce || !s_drUsed[i]) pool[n++] = i;
+  if (!n) { drShow(); return; }
+  s_drLast = pool[esp_random() % n];
+  s_drUsed[s_drLast] = 1;
+  drShow();
+}
+static void onDrStep(lv_event_t *e) {
+  const int d = (int)(intptr_t)lv_event_get_user_data(e);
+  const int n = constrain(s_drN + d, 2, 99);
+  if (n == s_drN) return;
+  s_drN = n; s_prefs.putInt("drN", n); drClear(); drShow();
+}
+static void onDrReset(lv_event_t *) { drClear(); drShow(); }
+static void onDrNoRep(lv_event_t *) { s_drOnce = !s_drOnce; drClear(); drShow(); }
+// 닉시 숫자 한 벌(빛 아래 · 심지 위). 가운데 정렬은 폭을 고정한 라벨의 글 가운데 맞춤으로
+static void nixPair(lv_obj_t *p, int w, int y, lv_obj_t **glow, lv_obj_t **core) {
+  *glow = label(p, &nix70g, NIX_GLOW, "--");
+  *core = label(p, &nix70c, NIX_CORE, "--");
+  for (lv_obj_t *o : {*glow, *core}) {
+    lv_obj_set_width(o, w); lv_obj_set_style_text_align(o, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_pos(o, 0, y);
+  }
+}
+static void buildTools() {
+  lv_obj_t *p = panel(P_FIND);
+  s_toolBox = p;
+  s_drN = constrain((int)s_prefs.getInt("drN", MY_DRAW_N), 2, 99);
+  lv_obj_clear_flag(p, LV_OBJ_FLAG_SCROLLABLE);
+  const int IW = PW - 20;
+  // 타이머
+  s_tmBox = box(p, D_ROW, D_LINE, 12);
+  lv_obj_set_size(s_tmBox, IW, 214); lv_obj_set_pos(s_tmBox, 9, 8);
+  lv_obj_clear_flag(s_tmBox, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_pos(label(s_tmBox, &kr16, D_TEXT, "타이머"), 12, 8);
+  s_tmMsg = label(s_tmBox, &kr14, D_MUTED, "");
+  lv_obj_align(s_tmMsg, LV_ALIGN_TOP_RIGHT, -12, 10);
+  nixPair(s_tmBox, IW - 2, 18, &s_tmGlow, &s_tmCore);
+  static const int MIN[4] = MY_TIMER_MIN;   // my_custom.h
+  for (int i = 0; i < 4; i++) {
+    char t[8]; snprintf(t, sizeof t, "%d분", MIN[i]);
+    lv_obj_t *b = button(s_tmBox, t, 64, 38, D_PANEL, D_TEXT);
+    lv_obj_set_pos(b, 10 + i * 70, 166);
+    lv_obj_add_event_cb(b, onTmPreset, LV_EVENT_CLICKED, (void *)(intptr_t)MIN[i]);
+  }
+  s_tmRun = button(s_tmBox, "시작", 74, 38, NEXT_BD, NOW_TX);
+  lv_obj_set_pos(s_tmRun, IW - 2 - 74 - 66 - 8, 166);
+  lv_obj_add_event_cb(s_tmRun, onTmRun, LV_EVENT_CLICKED, nullptr);
+  lv_obj_t *rs = button(s_tmBox, "다시", 66, 38, D_PANEL, D_SUB);
+  lv_obj_set_pos(rs, IW - 2 - 66 - 8, 166);
+  lv_obj_add_event_cb(rs, onTmReset, LV_EVENT_CLICKED, nullptr);
+  // 번호 뽑기
+  lv_obj_t *dr = box(p, D_ROW, D_LINE, 12);
+  lv_obj_set_size(dr, IW, 206); lv_obj_set_pos(dr, 9, 230);
+  lv_obj_clear_flag(dr, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_pos(label(dr, &kr16, D_TEXT, "번호 뽑기"), 12, 8);
+  s_drMax = label(dr, &kr16, D_SUB, "");
+  lv_obj_align(s_drMax, LV_ALIGN_TOP_RIGHT, -96, 8);
+  lv_obj_t *mi = button(dr, "-", 36, 30, D_PANEL, D_TEXT);
+  lv_obj_align(mi, LV_ALIGN_TOP_RIGHT, -52, 4);
+  lv_obj_add_event_cb(mi, onDrStep, LV_EVENT_CLICKED, (void *)(intptr_t)-1);
+  lv_obj_t *pl = button(dr, "+", 36, 30, D_PANEL, D_TEXT);
+  lv_obj_align(pl, LV_ALIGN_TOP_RIGHT, -10, 4);
+  lv_obj_add_event_cb(pl, onDrStep, LV_EVENT_CLICKED, (void *)(intptr_t)1);
+  nixPair(dr, 200, 30, &s_drGlow, &s_drCore);
+  s_drInfo = label(dr, &kr14, D_MUTED, "");
+  lv_obj_set_pos(s_drInfo, 12, 140);
+  lv_obj_t *pick = button(dr, "뽑기", 180, 64, NEXT_BD, NOW_TX);
+  lv_obj_set_pos(pick, IW - 2 - 180 - 10, 46);
+  lv_obj_add_event_cb(pick, onDrPick, LV_EVENT_CLICKED, nullptr);
+  s_drNoRep = button(dr, "", 180, 34, D_PANEL, D_SUB);
+  lv_obj_set_pos(s_drNoRep, IW - 2 - 180 - 10, 118);
+  lv_obj_add_event_cb(s_drNoRep, onDrNoRep, LV_EVENT_CLICKED, nullptr);
+  lv_obj_t *dz = button(dr, "처음부터", 180, 34, D_PANEL, D_SUB);
+  lv_obj_set_pos(dz, IW - 2 - 180 - 10, 160);
+  lv_obj_add_event_cb(dz, onDrReset, LV_EVENT_CLICKED, nullptr);
+  tmShow(); drShow();
+}
+
+// 초등 모드: 설정 장은 길게 눌러야 열린다(학생이 만져 바뀌지 않게). 다른 장으로 가면 다시 잠근다
+static void onSetLockLong(lv_event_t *) { show(s_setLock, false); }
+static void onSetLockTap(lv_event_t *) {   // 잠금 판이 누르기를 받으므로 장 넘기기(왼쪽·오른쪽 1/4)를 대신 한다
+  lv_point_t pt; lv_indev_t *in = lv_indev_get_act();
+  if (!in) return;
+  lv_indev_get_point(in, &pt);
+  if (pt.x < W / 4) goPage(s_page - 1);
+  else if (pt.x >= W * 3 / 4) goPage(s_page + 1);
+}
+static void buildSetLock() {
+  lv_obj_t *l = s_setLock = box(s_tile[P_SET], D_PANEL, D_LINE, 14);
+  lv_obj_set_size(l, PW, PH); lv_obj_set_pos(l, M, M);
+  lv_obj_add_flag(l, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_clear_flag(l, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_t *t = label(l, &kr20, D_TEXT, "설정");
+  lv_obj_align(t, LV_ALIGN_CENTER, 0, -30);
+  lv_obj_t *s = label(l, &kr16, D_MUTED, "가운데를 꾹 누르고 있으면 열립니다");
+  lv_obj_align(s, LV_ALIGN_CENTER, 0, 10);
+  lv_obj_add_event_cb(l, onSetLockLong, LV_EVENT_LONG_PRESSED, nullptr);
+  lv_obj_add_event_cb(l, onSetLockTap, LV_EVENT_SHORT_CLICKED, nullptr);
 }
 // 화면 색: 고른 테마 단추는 굵은 밝은 테두리. 누르면 저장하고 잠시 뒤 loop 가 화면을 새 색으로 다시 만든다(다시 켜지 않는다)
 static lv_obj_t *s_themeBtn[5];
@@ -3151,6 +3338,7 @@ static void buildUI() {
   }
   lv_obj_add_event_cb(s_tv, onTile, LV_EVENT_VALUE_CHANGED, nullptr);
   buildClock(); buildToday(); buildWeek(); buildDeck(); buildFinder(); buildSettings();
+  if (ELEM) { show(s_findList, false); show(s_findDetail, false); buildTools(); buildSetLock(); }   // 초등: 찾기 자리에 수업 도구 · 설정 잠금
   buildPrincipal(); buildSchedList(); buildTodayHint(); buildSchedDetail();   // 교장 모드용 겹침 판(숨긴 채 시작, 일반 판보다 뒤에 만들어 위에 쌓인다)
   // 아래 점: 지금 몇 번째 장인지
   lv_obj_t *dots = box(scr, D_BG, 0, 0);
@@ -3185,7 +3373,7 @@ static void tickMinute(const struct tm &tm) {
   renderTT();     // 교장 모드면 안에서 renderPrincipal·renderSchedList 만 그린다(위 시계 글을 먼저 바꿔야 한다)
   renderMeal();
   refreshStale();
-  if (s_page == P_FIND) renderFinder();
+  if (!ELEM && s_page == P_FIND) renderFinder();
   if (s_page == P_SET) refreshWifiLabel();   // '다음 받기' 시각
 }
 
@@ -3337,7 +3525,7 @@ static void pcFinish() {
     if (wx) renderWeather();
     if (meal) renderMeal();
     if (air) renderAir();
-    if (whr) { s_findGridDirty = true; if (s_page == P_FIND) { fillFinderGrid(); renderFinder(); } }
+    if (whr) { s_findGridDirty = true; if (!ELEM && s_page == P_FIND) { fillFinderGrid(); renderFinder(); } }
   }
   unlock();
   const bool ok = any;
@@ -3360,7 +3548,7 @@ static void pcSyncTick(uint32_t ms) {
     const uint32_t wait = s_pcMissN ? min(syncWaitMs(), (uint32_t)(RETRY_MIN[s_pcMissN - 1] * 60000UL)) : syncWaitMs();
     const bool want = s_syncReq || !s_triedOnce || ms - s_lastSync > wait;
     if (!want || !s_usbOn || !timeValid() || s_deckUp || ms < 5000) return;
-    if (!s_syncReq && s_triedOnce && inClassNow()) return;   // 수업 중에는 쉬는 시간까지 미룬다
+    if (!s_syncReq && s_triedOnce && !s_pcMissN && inClassNow()) return;   // 수업 중에는 쉬는 시간까지 미룬다. 못 받은 것이 있으면 수업 중에도 곧 다시(탭덱이 아이콘을 보내는 중이면 첫 부탁을 놓친다)
     s_syncReq = false;
     s_pcN = 0;
     static const char *ALL[PC_MAX] = {"idx", "tt", "whr", "wx", "meal", "air", "sch"};
@@ -3709,7 +3897,7 @@ void loop() {
         if (wx) renderWeather();
         if (newMeal) renderMeal();
         if (air) renderAir();
-        if (whr && !s_whereSame) { s_findGridDirty = true; if (s_page == P_FIND) { fillFinderGrid(); renderFinder(); } }
+        if (whr && !s_whereSame) { s_findGridDirty = true; if (!ELEM && s_page == P_FIND) { fillFinderGrid(); renderFinder(); } }
       }
       unlock();
       bool good; const char *msg;
@@ -3737,6 +3925,7 @@ void loop() {
   }
 
   // 시계 (분이 바뀔 때만 그린다). 화면 불이 꺼져 있으면 그리지 않는다(켤 때 한 번에 최신으로)
+  if (ELEM) tmPoll(ms);   // 초등 수업 도구 타이머
   // 시각을 알면 시스템 시각의 '초'가 바뀌는 순간에 맞춘다(millis 1000ms 간격은 밀려 닉시 초가 가끔 건너뛴다)
   static time_t lastSecT = 0;
   const time_t nowT = timeValid() ? time(nullptr) : 0;
