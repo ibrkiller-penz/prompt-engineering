@@ -27,8 +27,13 @@ if (-not (Test-Path $Image)) { Write-Host "X 이미지가 없어요: $Image" -Fo
 if (-not $Done) { $Done = Join-Path (Split-Path -Parent $Image) 'done.txt' }
 $stop = Join-Path $env:TEMP 'deck_helper.stop'
 function Say($t, $c = 'Gray') { Write-Host ("{0:HH:mm:ss} {1}" -f (Get-Date), $t) -ForegroundColor $c }
+$usbMac = @{}   # 포트 → USB 일련번호(ESP32-S3 칩 내장 USB 는 이것이 MAC 이다 — 보드를 건드리지 않고 '이미 구운 보드'를 알아본다)
 function Ports() {   # 칩 내장 USB(VID 303A) 포트 목록 — 목록만 읽는다
-  @(& python -c "import serial.tools.list_ports as l; [print(p.device) for p in l.comports() if p.vid == 0x303A]" 2>$null | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
+  $script:usbMac = @{}
+  @(& python -c "import serial.tools.list_ports as l; [print(p.device, p.serial_number or '') for p in l.comports() if p.vid == 0x303A]" 2>$null | ForEach-Object {
+    $f = "$_".Trim() -split '\s+'
+    if ($f[0]) { if ($f.Count -gt 1) { $script:usbMac[$f[0]] = $f[1].ToLower() }; $f[0] }
+  })
 }
 function RunPy([string]$code, [int]$sec) {   # 파이썬을 시간 제한 안에서(보드가 멈춰 있으면 포트 읽기가 걸린다)
   $j = Start-Job -ScriptBlock { param($c) $env:PYTHONIOENCODING = 'utf-8'; $c | python - 2>&1 } -ArgumentList $code
@@ -56,6 +61,8 @@ while ($true) {
     if ($known.ContainsKey($port)) { continue }
     $known[$port] = $true
     Say "새 보드: $port" 'Cyan'
+    # 오늘 구운 보드면 아무것도 하지 않는다(굽기 모드로 바꾸지 않으니 그대로 켜진다)
+    if ($usbMac[$port] -and $doneMacs.ContainsKey($usbMac[$port])) { Say "  건너뜀: 이미 구운 보드($($usbMac[$port])) — 그대로 켜져요" 'DarkYellow'; continue }
     $made = -not (Test-Path $stop); if ($made) { New-Item -ItemType File $stop -Force | Out-Null }; Start-Sleep 3   # 탭덱이 포트를 놓게
     try {
       # 1) 무슨 장치인지 4초 듣기(다시 시작시키지 않는다)
