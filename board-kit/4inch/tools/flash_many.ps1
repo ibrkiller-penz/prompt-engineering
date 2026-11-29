@@ -32,7 +32,7 @@ function Ports() {   # 칩 내장 USB(VID 303A) 포트 목록 — 목록만 읽�
   $script:usbMac = @{}
   @(& python -c "import serial.tools.list_ports as l; [print(p.device, p.serial_number or '') for p in l.comports() if p.vid == 0x303A]" 2>$null | ForEach-Object {
     $f = "$_".Trim() -split '\s+'
-    if ($f[0]) { if ($f.Count -gt 1) { $script:usbMac[$f[0]] = $f[1].ToLower() }; $f[0] }
+    if ($f[0] -match '^COM\d+$') { if ($f.Count -gt 1) { $script:usbMac[$f[0]] = $f[1].ToLower() }; $f[0] }
   })
 }
 function RunPy([string]$code, [int]$sec) {   # 파이썬을 시간 제한 안에서(보드가 멈춰 있으면 포트 읽기가 걸린다)
