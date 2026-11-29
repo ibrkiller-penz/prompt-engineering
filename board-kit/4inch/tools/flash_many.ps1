@@ -3,6 +3,7 @@
 #   ... -Max 15      # 15대 굽고 끝내기
 #   ... -Force       # 이미 알림판 펌웨어가 든 보드도 다시 굽기(펌웨어를 고친 뒤 다시 돌릴 때)
 # 순서: 보드를 꽂는다 → 저절로 굽는다(30초쯤) → "끝" 소리·글이 나오면 뽑고 다음 보드를 꽂는다.
+#       다 구운 보드는 화면이 꺼진 채 멈춰 있다(부저가 울리지 않게). 다시 꽂으면 켜진다.
 # 안전:
 #   - 이 스크립트를 켤 때 이미 꽂혀 있던 보드는 건드리지 않는다(새로 꽂힌 것만).
 #   - 새로 꽂힌 보드가 '@board ok' 로 답하면(이미 알림판 펌웨어 — 내 보드일 수 있다) 건너뛴다(-Force 면 굽는다).
@@ -70,18 +71,21 @@ s.close(); print(b.decode('utf-8','replace')[-600:])
       if ($probe -match 'IMU') { Say "  건너뜀: 알림판이 아닌 장치(리모컨 등)" 'DarkYellow'; continue }
       if ($probe -match '@board ok' -and -not $Force) { Say "  건너뜀: 이미 알림판 펌웨어가 들어 있어요(내 보드일 수 있음, 다시 구우려면 -Force)" 'DarkYellow'; continue }
       # 2) 칩 확인
-      $id = Esptool @('--port', $port, 'flash-id') 45
+      $id = Esptool @('--port', $port, '--after', 'no-reset', 'flash-id') 45   # 다 읽은 뒤 보드를 다시 시작시키지 않는다(아래 참고)
       $mac = if ($id -match 'MAC:\s*([0-9a-f:]{17})') { $Matches[1] } else { '' }
+      if ($id -notmatch 'Chip type') { Say "  보드와 연결이 안 됐어요 — 뽑았다 다시 꽂아 보세요" 'Red'; $known.Remove($port); continue }   # 칩이 다른 게 아니라 붙지 못한 것
       if ($id -notmatch 'ESP32-S3' -or $id -notmatch 'Embedded PSRAM 8MB' -or $id -notmatch 'flash size: 16MB') { Say "  건너뜀: 4인치 보드 칩이 아니에요(ESP32-S3·16MB·PSRAM 8MB 아님)" 'DarkYellow'; continue }
       if ($mac -and $doneMacs.ContainsKey($mac) -and -not $Force) { Say "  건너뜀: 이미 구운 보드($mac)" 'DarkYellow'; continue }
       # 3) 굽기
       Say "  굽는 중… ($mac)"
-      $w = Esptool @('--chip', 'esp32s3', '--port', $port, '--baud', '921600', 'write-flash', '0x0', $Image) 240
+      # 다 구운 뒤에도 USB(RTS)로 다시 시작시키지 않는다: 4인치는 그렇게 다시 켜면 도우미 칩(CH32)이 흔들려 부저가 울린다(사용자 지적 2026-11-29).
+      # 보드는 굽기 모드로 멈춰 있다가, 뽑았다 다시 꽂으면 새 펌웨어로 켜진다.
+      $w = Esptool @('--chip', 'esp32s3', '--port', $port, '--baud', '921600', '--after', 'no-reset', 'write-flash', '0x0', $Image) 240
       if ($w -match 'Hash of data verified') {
         $count++
         if ($mac) { $doneMacs[$mac] = $true }
         Add-Content $Done ("{0:yyyy-MM-dd HH:mm:ss} {1} {2} ok" -f (Get-Date), $mac, $port) -Encoding UTF8
-        Say "  O 끝! ($count 대째) 뽑고 다음 보드를 꽂으세요." 'Green'
+        Say "  O 끝! ($count 대째) 뽑고 다음 보드를 꽂으세요(화면은 다시 꽂으면 켜져요)." 'Green'
         [Console]::Beep(1200, 250); [Console]::Beep(1600, 250)
       } else {
         Say "  X 굽기 실패 — 선을 다시 꽂아 보세요(마지막 줄: $((($w -split "`n") | Where-Object { $_ } | Select-Object -Last 1)))" 'Red'
