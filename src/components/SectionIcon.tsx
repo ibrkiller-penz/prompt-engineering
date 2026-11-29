@@ -119,6 +119,19 @@ const ICONS: Record<string, { from: string; to: string; glyph: ReactNode }> = {
       </g>
     ),
   },
+  // 에듀테크 연수 — 전자칠판 화면 + 반짝임(AI)
+  "/edutech/": {
+    from: "#0b1633",
+    to: "#2547d0",
+    glyph: (
+      <g fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="8" y="12" width="32" height="20" rx="3" />
+        <path d="M24 32v5M17 38h14" />
+        <path d="M15 22l4 4 7-8" stroke="#ffc53d" />
+        <path d="M36 5.5v6M33 8.5h6" strokeWidth="2.2" />
+      </g>
+    ),
+  },
   // 레이저 이미지 변환기 — 사진 틀 + 점(디더링) + 레이저 빔
   "/laser/": {
     from: "#0f172a",
