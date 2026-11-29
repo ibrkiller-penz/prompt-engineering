@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>강사 체크리스트 · 에듀테크 기업이 되어 나만의 수업자료 만들기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --navy:#0b1633; --blue:#2547d0; --orange:#f2652f;
+  --ink:#1b2236; --muted:#5a6380; --line:#d9deea; --soft:#f3f5fb; --blue-soft:#eaf0ff; --orange-soft:#fff1ea;
+  --green:#14935b; --green-soft:#e6f6ee;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","맑은 고딕",system-ui,sans-serif;
+  color:var(--ink); background:#eef1f7; font-size:17px; line-height:1.6;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  word-break:keep-all; overflow-wrap:anywhere;
+}
+.topnav{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 16px;background:var(--navy);color:#fff}
+.topnav b{margin-right:auto;font-size:15px}
+.topnav a,.topnav button{font:inherit;font-size:14px;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:6px 12px;border-radius:8px;text-decoration:none;cursor:pointer}
+.topnav a.on{background:var(--blue);border-color:var(--blue)}
+.topnav button.print{background:var(--orange);border-color:var(--orange);font-weight:700}
+.wrap{max-width:920px;margin:0 auto;padding:18px 16px 50px}
+.head{background:var(--navy);color:#fff;border-radius:14px;padding:18px 22px}
+.head h1{margin:0 0 4px;font-size:26px}
+.head p{margin:2px 0;color:#dfe5fb;font-size:15px}
+.progress{display:flex;align-items:center;gap:12px;margin-top:10px}
+.progress .bar{flex:1;height:10px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden}
+.progress .bar i{display:block;height:100%;width:0;background:var(--orange);transition:width .2s}
+.progress span{font-weight:700;font-size:15px;white-space:nowrap}
+.card{background:#fff;border-radius:12px;padding:18px 22px;margin:16px 0;box-shadow:0 3px 14px rgba(11,22,51,.06)}
+.card h2{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:22px;color:var(--navy)}
+.card h2 .tag{background:var(--blue);color:#fff;border-radius:8px;padding:2px 10px;font-size:15px}
+.card.today h2 .tag{background:var(--orange)}
+.card h2 .cnt{margin-left:auto;font-size:14px;color:var(--muted);font-weight:600}
+h3{font-size:16px;color:var(--blue);margin:12px 0 4px}
+ul.ck{list-style:none;margin:0;padding:0}
+ul.ck li{border-bottom:1px solid var(--soft)}
+ul.ck label{display:flex;gap:10px;align-items:flex-start;padding:7px 2px;cursor:pointer}
+ul.ck input{flex:none;width:20px;height:20px;margin-top:3px;accent-color:var(--green)}
+ul.ck input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(90,99,128,.5)}
+ul.ck small{display:block;color:var(--muted);font-size:14.5px;text-decoration:none}
+code{font-family:Consolas,"D2Coding",monospace;font-size:.9em;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.tools button{font:600 14px "Pretendard Variable","Malgun Gothic",sans-serif;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer}
+.note{background:var(--orange-soft);border-left:4px solid var(--orange);border-radius:6px;padding:8px 12px;margin:8px 0;font-size:15.5px}
+.time{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;font-size:14.5px}
+.time div{background:var(--soft);border-radius:8px;padding:6px 10px}
+.time b{color:var(--blue)}
+@media (max-width:700px){ .card{padding:14px} .head h1{font-size:22px} }
+@page{size:A4;margin:12mm}
+@media print{
+  html,body{background:#fff}
+  body{font-size:12pt}
+  .topnav,.tools,.no-print{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .head{padding:10px 14px}
+  .card{box-shadow:none;border:1px solid var(--line);padding:10px 14px;margin:8px 0;break-inside:auto}
+  ul.ck li{break-inside:avoid;page-break-inside:avoid}
+  ul.ck input:checked + span{text-decoration:none;color:var(--ink)}
+  h2,h3{break-after:avoid;page-break-after:avoid}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav no-print" aria-label="연수 자료 이동">
+  <b>🧑‍🏫 강사 체크리스트</b>
+  <a href="index.html">슬라이드</a>
+  <a href="handout.html">실습지</a>
+  <a href="guide.html">안내서</a>
+  <a href="사전안내.html">사전 안내</a>
+  <a href="강사체크리스트.html" class="on">강사 체크</a>
+  <button class="print" type="button" onclick="window.print()">인쇄 / PDF</button>
+</nav>
+
+<main class="wrap">
+  <header class="head">
+    <h1>강사 체크리스트</h1>
+    <p>사직중학교 교원 연수 · 11/30(월) 오후 · 3시간 · 에듀테크 기업이 되어 나만의 수업자료 만들기</p>
+    <p>체크 상태는 이 브라우저에만 저장됩니다(다른 PC·시크릿 창에서는 비어 있음).</p>
+    <div class="progress"><div class="bar"><i id="pbar"></i></div><span id="ptxt">0 / 0</span></div>
+    <div class="tools no-print"><button type="button" id="resetAll">전체 체크 지우기</button></div>
+  </header>
+
+  <!-- D-7 -->
+  <section class="card" data-group="d7">
+    <h2><span class="tag">D-7</span>일주일 전 <span class="cnt"></span></h2>
+    <h3>참가자 안내</h3>
+    <ul class="ck">
+      <li><label><input type="checkbox"><span>참가 인원·명단 확정 (슬라이드 현황판 자리 수와 맞추기)<small>현황판 기본 24석 → 실제 인원으로 설정</small></span></label></li>
+      <li><label><input type="checkbox"><span><b>사전안내.html</b>의 <b>[강사 기입]</b> 칸 채우기: 시작 시각 · 장소 · 설치 클리닉 시각 · 연락처 · 메신저 방<small>채운 뒤 인쇄본·PDF 발송(메신저·메일) · 설치 완료 사진(Code 탭, cmd의 node -v) 회신 요청</small></span></label></li>
+      <li><label><input type="checkbox"><span><b>practice-kit.zip</b> 만들어 <code>https://penedu.web.app/edutech/practice-kit.zip</code> 에 올리기<small>휴대폰 LTE·학교망에서 실제로 받아지는지 확인 · 압축 풀면 demo-science·samples(14개)·prompts.txt·README가 보이는지 · 메신저·USB는 보조</small></span></label></li>
+      <li><label><input type="checkbox"><span><b>자리 번호 배정</b>: 명단(출석부) 순서로 01~ 번호를 정해 좌석표·명패 준비<small>프로젝트 ID <code>sajik-자리번호2자리-교과코드</code>에 씀 · 미리 알려 주면 사전 준비도 가능</small></span></label></li>
+      <li><label><input type="checkbox"><span>주소·자료 나눌 <b>메신저 방</b> 정하기 (업무 메신저 또는 오픈채팅)</span></label></li>
+      <li><label><input type="checkbox"><span>요금제 현황 조사: Claude Pro 이상 결제 여부<small>결제 못 한 분 명단 → 짝 배정(계정 공유 안내 금지, 약관 문제)</small></span></label></li>
+      <li><label><input type="checkbox"><span>개인 구글 계정(Gmail) 준비 안내 · 학교 Workspace 계정은 파이어베이스가 막힐 수 있음<small>없는 분은 본인이 직접 만들어 오기 · 비밀번호·2단계 인증(휴대폰) 확인 · 당일까지 없으면 시연 주소로 보고 집에서 이어 하기</small></span></label></li>
+      <li><label><input type="checkbox"><span>(권장) 사전 <code>npm install -g firebase-tools</code> + <code>firebase login</code> 해 오기 안내<small>PART 6에 30명이 동시에 설치·로그인하면 느려짐 · 사전안내 5번</small></span></label></li>
+    </ul>
+    <h3>학교·환경 확인</h3>
+    <ul class="ck">
+      <li><label><input type="checkbox"><span>연수실 PC 사용 여부 / 개인 노트북 여부 확인</span></label></li>
+      <li><label><input type="checkbox"><span>학교 PC라면: 설치 권한(관리자), 복원 프로그램(재부팅 시 설치 삭제) 여부 확인<small>가능 → 정보 담당자와 앱·Node.js·Git·firebase-tools 미리 설치 · 불가 → 개인 노트북 지참 안내, 못 하면 짝 화면</small></span></label></li>
+      <li><label><input type="checkbox"><span>학교망에서 열리는지 확인 (도메인 접속)<small>claude.ai · claude.com · api.anthropic.com · nodejs.org · registry.npmjs.org · git-scm.com · <b>github.com · objects.githubusercontent.com</b>(Git 설치 파일) · accounts.google.com · console.firebase.google.com · <b>firebase.google.com · *.firebaseapp.com · storage.googleapis.com</b> · *.googleapis.com · *.gstatic.com · *.web.app · penedu.web.app</small></span></label></li>
+      <li><label><input type="checkbox"><span><b>구글 로그인 허용</b> 확인: 학교망·보안 프로그램이 구글 로그인 창과 <code>firebase login</code> 브라우저 인증을 막지 않는지<small>한 공인 IP에서 30명이 동시에 로그인하면 추가 본인 확인이 뜰 수 있음 → 휴대폰 지참 안내</small></span></label></li>
+      <li><label><input type="checkbox"><span>Firebase 무료 Spark 요금제를 카드 없이 시작할 수 있는지 강사가 콘솔 화면으로 직접 확인 (확인 날짜 메모)</span></label></li>
+      <li><label><input type="checkbox"><span>프록시·인증서 오류 가능성 → 정보 담당자와 상의, 핫스팟 계획</span></label></li>
+      <li><label><input type="checkbox"><span>조교(보조 강사) 또는 "먼저 끝난 분 도우미" 2명 이상 확보</span></label></li>
+      <li><label><input type="checkbox"><span>리허설: 연수실과 같은 환경에서 처음부터 끝까지 한 번 완주, 시간 측정 (D-3까지)<small>리허설·시연용 프로젝트 ID는 <code>sajik-test-…</code>·<code>sajik-demo-…</code>처럼 규칙 밖으로(참가자 ID와 충돌 방지)</small></span></label></li>
+    </ul>
+  </section>
+
+  <!-- D-1 -->
+  <section class="card" data-group="d1">
+    <h2><span class="tag">D-1</span>전날 <span class="cnt"></span></h2>
+    <ul class="ck">
+      <li><label><input type="checkbox"><span>사전 설치 현황 취합: 설치 안 됨 / 로그인 안 됨 / 요금제 없음 명단</span></label></li>
+      <li><label><input type="checkbox"><span>미설치자 개별 연락 → <b>당일 30분 일찍</b> 설치 클리닉 안내</span></label></li>
+      <li><label><input type="checkbox"><span>강사 PC 시연 환경: Claude 구독·사용량 여유(전날·당일 대량 사용 금지), 시연용 <code>my-class-app</code> 폴더</span></label></li>
+      <li><label><input type="checkbox"><span>강사 PC에서 <code>firebase logout</code> 후 시연용 로그인 흐름 점검, 여분 프로젝트 ID 1개 준비</span></label></li>
+      <li><label><input type="checkbox"><span><b>시연 결과물 미리 배포</b>: 과학 상태변화 완성본을 <code>sajik-demo-…</code> 프로젝트에 올리고 주소 확인<small>결제 못 한 분·Gmail 없는 분이 이 시연 주소를 열어 프롬프트를 따라 읽음 · 칠판·메신저 방에 주소 공유</small></span></label></li>
+      <li><label><input type="checkbox"><span>예비 결과물: 과학 상태변화 완성본(public/index.html) 파일 준비 → 사용량 한도에 걸린 분·끝까지 못 간 분 업로드 연습용</span></label></li>
+      <li><label><input type="checkbox"><span>practice-kit USB 3~5개 + zip (인터넷 장애 대비 보조)</span></label></li>
+      <li><label><input type="checkbox"><span>실습지(handout.html) 인쇄 (최대 6쪽, 인원+여분), 안내서(guide.html) 링크/QR 준비</span></label></li>
+      <li><label><input type="checkbox"><span>프로젝트 ID 규칙 이름표 출력: <code>sajik-자리번호2자리-교과코드</code> (예: sajik-07-music)<small>교과 코드: 국어 korean · 영어 english · 수학 math · 과학 science · 사회 social · 역사 history · 도덕 ethics · 기술·가정 techhome · 정보 info · 음악 music · 미술 art · 체육 pe · 기타·창체 etc</small></span></label></li>
+      <li><label><input type="checkbox"><span>슬라이드·실습지 PDF 저장(인터넷 장애 대비), 참고 링크 살아 있는지 확인<small>휴대폰 LTE로 공개 주소의 index.html · handout.html · guide.html · practice-kit/prompts.txt · practice-kit.zip 열리는지</small></span></label></li>
+      <li><label><input type="checkbox"><span>핫스팟 2대 데이터 확인, 멀티탭·연장선</span></label></li>
+    </ul>
+  </section>
+
+  <!-- 당일 아침 -->
+  <section class="card today" data-group="am">
+    <h2><span class="tag">당일</span>아침 · 연수 1시간 전 <span class="cnt"></span></h2>
+    <ul class="ck">
+      <li><label><input type="checkbox"><span>연수실 와이파이 속도·동시 접속 확인, 가능하면 유선</span></label></li>
+      <li><label><input type="checkbox"><span>전자칠판 연결, 슬라이드(index.html) 글씨·해상도 확인</span></label></li>
+      <li><label><input type="checkbox"><span>현황판 자리 수 설정, 짝 배정(결제 못 한 분·설치 못 한 분 우선)</span></label></li>
+      <li><label><input type="checkbox"><span>칠판에 고정: 프로젝트 ID 규칙 · 자리 번호 좌석표 · 와이파이 정보 · 안내서 주소 · practice-kit.zip 주소 · 시연 주소</span></label></li>
+      <li><label><input type="checkbox"><span>설치 클리닉(30분 전): Code 탭 열림 · <code>node -v</code> · Git 필요 여부 · 콘솔 열림</span></label></li>
+      <li><label><input type="checkbox"><span>조교와 역할 분담: 순회 구역, 막힘 신호(🆘·손 들기) 약속</span></label></li>
+      <li><label><input type="checkbox"><span>강사 계정 사용량 확인(시연 1회 + 예비)</span></label></li>
+      <li><label><input type="checkbox"><span>공용 PC 안내 준비: 구글 로그인은 시크릿 창, 비밀번호 저장 팝업은 "안 함", 복원 프로그램 PC는 쉬는 시간에 재부팅 금지</span></label></li>
+    </ul>
+    <h3>시간표 (결정안)</h3>
+    <div class="time">
+      <div><b>0~10</b> 오프닝</div><div><b>10~25</b> AI 코딩·멀티 에이전트</div><div><b>25~31</b> 코워크·웹 기초</div>
+      <div><b>31~45</b> 준비·설치 점검</div><div><b>45~70</b> 함께 따라하기</div><div><b>70~80</b> 휴식</div>
+      <div><b>80~130</b> ★ 내 교과 단원</div><div><b>130~135</b> 쉬는 시간</div><div><b>135~165</b> 파이어베이스</div>
+      <div><b>165~180</b> 공유·마무리</div>
+    </div>
+  </section>
+
+  <!-- 연수 중 순회 -->
+  <section class="card today" data-group="tour">
+    <h2><span class="tag">연수 중</span>순회 점검 <span class="cnt"></span></h2>
+    <div class="note">원칙: 오류 화면은 "통째로 복사 → 클로드에게 붙여넣기"를 먼저 시켜 보고, 3분 넘게 막히면 짝 화면으로 이동시키기. 교사에게 <code>Set-ExecutionPolicy</code>를 치게 하지 않기.</div>
+    <h3>PART 3 · 설치 점검</h3>
+    <ul class="ck">
+      <li><label><input type="checkbox"><span>Code 탭에서 <b>Local</b>을 골랐는지 (Cloud면 내 폴더가 안 보임)</span></label></li>
+      <li><label><input type="checkbox"><span>폴더가 <code>my-class-app</code>인지 → "지금 폴더 어디야?"</span></label></li>
+      <li><label><input type="checkbox"><span>textbook 안에 상태변화.md가 들어 있는지</span></label></li>
+    </ul>
+    <h3>PART 4 · 함께 따라하기</h3>
+    <ul class="ck">
+      <li><label><input type="checkbox"><span>허락 질문에서 멈춘 분 → 기준 문장대로: 파일은 my-class-app 안이면 허용, 명령은 오늘 실습 단계의 것이면 허용, 다른 폴더·삭제·모르는 설치는 아니오, '항상 허용'은 누르지 않게(새 대화에서도 계속 허용됨)</span></label></li>
+      <li><label><input type="checkbox"><span>계획만 보여 주고 파일을 안 만드는 분 → "계획대로 실행해줘" 입력</span></label></li>
+      <li><label><input type="checkbox"><span>index.html이 메모장으로 열리는 분 → 연결 프로그램 Chrome/Edge</span></label></li>
+      <li><label><input type="checkbox"><span>사용량 한도 문구 → 재개 시각 메모, 짝 화면으로 · PART 6 업로드는 예비 결과물로 연습<small>한도가 걱정되는 분은 서브에이전트 없이 혼자 만드는 짧은 프롬프트로</small></span></label></li>
+      <li><label><input type="checkbox"><span>잘 된 화면 백업: "public/index.html을 public/index-백업.html로 복사해줘"</span></label></li>
+    </ul>
+    <h3>휴식 · PART 5 시작</h3>
+    <ul class="ck">
+      <li><label><input type="checkbox"><span>3단계 체크: ① 상태변화.md 삭제·이동 ② 내 자료 넣기 ③ 새 대화(New session / <code>/clear</code>)</span></label></li>
+      <li><label><input type="checkbox"><span>.hwp 넣은 분 → PDF로 저장 안내, 큰 PDF는 2~4쪽만</span></label></li>
+      <li><label><input type="checkbox"><span>계속 과학 화면이 나오는 분 → 상태변화.md 잔류·새 대화 여부 확인</span></label></li>
+    </ul>
+    <h3>쉬는 시간 · PART 6 파이어베이스</h3>
+    <ul class="ck">
+      <li><label><input type="checkbox"><span>쉬는 시간 5분에 개인 Gmail로 콘솔 프로젝트 만들기 (자리 번호 ID · 애널리틱스 끄기)</span></label></li>
+      <li><label><input type="checkbox"><span><b>30명 동시 배포 대책</b>: 사전 로그인 여부 손들어 확인 → 배포는 자리 번호 순서로 시차(1~10번 → 11~20번 → 21~30번)<small>firebase-tools를 당일 설치하는 분이 많으면 그분들 먼저 시작</small></span></label></li>
+      <li><label><input type="checkbox"><span>배포 전 백업 단계를 했는지("public/index.html을 public/index-백업.html로 복사해줘")</span></label></li>
+      <li><label><input type="checkbox"><span>프로젝트 ID 규칙대로 만들었는지 · <b>이름이 아니라 ID</b>를 프롬프트에 넣었는지 · 대괄호 지웠는지</span></label></li>
+      <li><label><input type="checkbox"><span>콘솔 계정 = <code>firebase login</code> 계정인지 (<code>firebase login:list</code>)</span></label></li>
+      <li><label><input type="checkbox"><span>학교 계정으로 콘솔이 막힌 분 → 개인 Gmail</span></label></li>
+      <li><label><input type="checkbox"><span>PowerShell 실행 정책 오류 → 클로드에게 시키기 / cmd / <code>npm.cmd</code>·<code>firebase.cmd</code></span></label></li>
+      <li><label><input type="checkbox"><span>로그인 멈춤(학교망) → <code>firebase login --no-localhost</code> → 그래도 안 되면 핫스팟</span></label></li>
+      <li><label><input type="checkbox"><span>init 덮어쓰기(Overwrite) <b>N</b> 확인 · 기본 화면만 뜨면 "public/index-백업.html을 public/index.html로 다시 복사해줘"</span></label></li>
+      <li><label><input type="checkbox"><span>ID 충돌("이미 사용 중") → 콘솔이 제안한 ID를 그대로 쓰고 전체를 메모</span></label></li>
+      <li><label><input type="checkbox"><span>새 프로젝트 404 → 1~2분 뒤 재배포, 그래도 안 되면 콘솔 Build → Hosting → 시작하기</span></label></li>
+      <li><label><input type="checkbox"><span>웹에 안 바뀜 → 새로고침(Ctrl+F5), 휴대폰은 창 닫았다 다시 열기, 그래도 안 되면 1~2분 뒤</span></label></li>
+    </ul>
+    <h3>PART 7 · 마무리</h3>
+    <ul class="ck">
+      <li><label><input type="checkbox"><span>주소를 메신저로 받기(갤러리 워크), 공개 웹 · 개인정보 금지 한 번 더</span></label></li>
+      <li><label><input type="checkbox"><span>검증팀 과제는 연수 후, "보고서 말고 직접 눌러 보기" 안내</span></label></li>
+      <li><label><input type="checkbox"><span><b>공용 PC 로그아웃</b>: 결과물 메일·USB로 챙기기 → <code>firebase logout</code> → 크롬·Claude 앱 로그아웃 → 바탕화면 my-class-app 폴더 삭제</span></label></li>
+      <li><label><input type="checkbox"><span>연수 후 연수실 PC를 한 대씩 돌며 로그아웃·폴더 삭제 확인</span></label></li>
+      <li><label><input type="checkbox"><span>못 끝낸 분께 guide.html 안내(연구실에서 다시)</span></label></li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(function(){
+  var KEY='trainer-checklist-v2';
+  var state={};
+  try{ state=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ state={}; }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+  var all=[];
+  document.querySelectorAll('section[data-group]').forEach(function(sec){
+    var g=sec.getAttribute('data-group');
+    sec.querySelectorAll('ul.ck input[type=checkbox]').forEach(function(cb,i){
+      var id=g+'-'+i; cb.id='ck-'+id; all.push({cb:cb,sec:sec});
+      cb.checked = !!state[id];
+      cb.addEventListener('change',function(){ if(cb.checked) state[id]=1; else delete state[id]; save(); update(); });
+    });
+  });
+  function update(){
+    var done=0;
+    all.forEach(function(x){ if(x.cb.checked) done++; });
+    document.getElementById('ptxt').textContent=done+' / '+all.length;
+    document.getElementById('pbar').style.width=(all.length? (done/all.length*100):0)+'%';
+    document.querySelectorAll('section[data-group]').forEach(function(sec){
+      var boxes=sec.querySelectorAll('ul.ck input'), d=0;
+      boxes.forEach(function(b){ if(b.checked) d++; });
+      var c=sec.querySelector('.cnt'); if(c) c.textContent=d+' / '+boxes.length;
+    });
+  }
+  document.getElementById('resetAll').addEventListener('click',function(){
+    if(!window.confirm('체크를 모두 지울까요?')) return;
+    state={}; save(); all.forEach(function(x){ x.cb.checked=false; }); update();
+  });
+  update();
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
-/* PART 1 · AI 코딩·멀티 에이전트 (20분)
-   원본 4~10장 → 섹션 표지 + 개념 8장 + 확인 퀴즈
+/* PART 1 · AI 코딩·멀티 에이전트 (15분, 1차 리뷰 반영: 조직도·요약 장을 축제·퀴즈 장으로 통합)
+   원본 4~10장 → 섹션 표지 + 개념 6장 + 확인 퀴즈 (어려운 용어 장에는 detail '자세히 보기')
    인터랙션: 멀티 에이전트 시뮬레이션, 기억 방화벽 체험, OX 확인 퀴즈 */
 (function(){
 const C = DECK.CONFIG;
@@ -136,47 +136,50 @@ if(!document.getElementById('p1-style')){
 
 /* ================= 0. 섹션 표지 ================= */
 DECK.add({
-  id:'p1-sec', part:1, layout:'dark', raw:true, minutes:1,
+  id:'p1-sec', part:1, layout:'dark', raw:true, minutes:0.5,
   title:'PART 01 · AI 코딩과 멀티 에이전트',
   html:`
   <div class="slide-inner" style="justify-content:center">
     <div class="section-num">01</div>
     <div class="section-title">AI 코딩과 <span style="color:var(--yellow)">멀티 에이전트</span></div>
-    <div class="subtitle" style="font-size:36px;margin-top:22px">선생님은 <b style="color:#fff">대표</b>, AI는 <b style="color:#fff">부서별 직원</b> — 개념은 20분이면 충분합니다</div>
+    <div class="subtitle" style="font-size:36px;margin-top:22px">선생님은 <b style="color:#fff">대표</b>, AI는 <b style="color:#fff">부서별 직원</b> — 개념은 15분만 짧게</div>
     <div class="p1-agenda">
       <span><b>①</b>AI 코딩, 뭐가 달라졌나</span>
       <span><b>②</b>멀티 에이전트 = 학교 축제</span>
       <span><b>③</b>직접 주문 넣어 보기</span>
       <span><b>④</b>기억 방화벽</span>
       <span><b>⑤</b>챗봇 vs 클로드 코드</span>
-      <span><b>⑥</b>OX 확인 퀴즈</span>
+      <span><b>⑥</b>두 가지 방식</span>
+      <span><b>⑦</b>OX 확인 퀴즈</span>
     </div>
   </div>`,
-  notes:`이제 첫 번째 파트, <b>AI 코딩과 멀티 에이전트</b>입니다. 용어가 어려워 보이지만 오늘 20분 동안은 딱 하나만 기억하시면 됩니다. <b>"선생님은 대표, AI는 직원"</b>입니다.<br>
-  중간에 직접 주문을 넣어 보는 시뮬레이션과, 마지막에 OX 퀴즈 세 문제가 있으니 가볍게 따라오세요.<br>
-  [진행 팁] 이 파트는 20분입니다. 오른쪽 아래 시계가 '늦음'이면 ⑤·⑥번 장을 짧게 줄이세요.`
+  notes:`이제 첫 번째 파트, <b>AI 코딩과 멀티 에이전트</b>입니다. 용어가 어려워 보이지만 오늘 15분 동안은 딱 하나만 기억하시면 됩니다. <b>"선생님은 대표, AI는 직원"</b>입니다.<br>
+  중간에 직접 주문을 넣어 보는 시뮬레이션과, 마지막에 OX 퀴즈 세 문제가 있으니 가볍게 따라오세요. 어려운 낱말이 나오는 장은 오른쪽 위 <b>📖 자세히 보기</b>에 풀이가 있어, 연수 후에 혼자 다시 읽으셔도 됩니다.<br>
+  [진행 팁] 이 파트는 15분입니다. 오른쪽 아래 시계가 '늦음'이면 ⑥번(두 가지 방식) 장은 표의 '비유' 줄만 읽고 넘기세요.`
 });
 
 /* ================= 1. AI 코딩, 무엇이 달라졌나 ================= */
 DECK.add({
-  id:'p1-change', part:1, minutes:2,
+  id:'p1-change', part:1, minutes:1.5,
   kicker:'PART 01 · AI 코딩의 변화', title:'AI 코딩, <em>무엇이 달라졌을까요?</em>',
   subtitle:'문법을 외워 타이핑하는 시대 → 말로 기획하고 검토하는 시대',
   html:`
   <div class="grid-2 fill">
     <div class="card red frag">
       <h3>⌨️ 예전의 코딩 <span class="muted" style="font-size:27px">· 직접 작성</span></h3>
-      <div class="p1-code">&lt;button onclick="chek()"&gt;정답 확인&lt;/buton&gt;
+      <div class="p1-code">&lt;button onclick="<span class="e">chek</span>()"&gt;정답 확인&lt;/button&gt;
+function check(){ … }
+<span style="color:#8f98b3">▶ 버튼을 누르면 뜨는 오류(예시)</span>
 <span class="e">✖ Uncaught ReferenceError: chek is not defined</span></div>
       <ul class="list x">
-        <li>철자·괄호 하나만 틀려도 에러</li>
+        <li>이름 한 글자만 달라도 버튼이 먹통</li>
         <li>화면 하나 만들려면 몇 달 문법 공부</li>
         <li>오류 원인 찾다 보면 반나절이 훌쩍</li>
       </ul>
     </div>
     <div class="card soft frag">
       <h3>🗣️ 오늘의 AI 코딩 <span class="muted" style="font-size:27px">· 대표처럼 지시</span></h3>
-      <div class="p1-say"><small>선생님이 한국어로 한 줄</small>“중1 과학 ‘물질의 상태 변화’ 단원, 전자칠판용 O/X 퀴즈 5문제 만들어줘”</div>
+      <div class="p1-say" data-say style="cursor:pointer" title="누르면 다른 교과 예시"><small>선생님이 한국어로 한 줄 <span style="color:var(--blue)">· 🔄 눌러서 다른 교과</span></small><span data-saytx></span></div>
       <ul class="list check">
         <li>원하는 <b>수업 장면</b>을 말로 설명하면 완성</li>
         <li>교과서 파일을 넣으면 <b>AI가 읽고</b> 화면 구현</li>
@@ -185,17 +188,46 @@ DECK.add({
     </div>
   </div>
   <div class="callout blue frag"><span class="ci">🎯</span><div>선생님의 일은 딱 두 가지: <b>무엇을 가르칠지 기획</b>하고, <b>교실에 써도 되는지 확인</b>하기. 타이핑은 AI가 합니다.</div></div>`,
-  notes:`(→ 왼쪽 카드) 예전 코딩은 이렇습니다. 보시는 코드, 어디가 틀렸는지 보이세요? check를 chek로, button을 buton으로 썼습니다. 철자 두 개 때문에 버튼이 안 움직입니다. 이런 걸 찾느라 반나절이 갑니다.<br>
-  (→ 오른쪽 카드) 오늘의 AI 코딩은 다릅니다. "중1 과학 상태 변화 단원, 전자칠판용 OX 퀴즈 5문제 만들어줘" — 이 한 줄이면 됩니다. 에러가 나도 빨간 글씨를 그대로 붙여넣으면 AI가 스스로 고칩니다.<br>
+  mount(el){
+    const SAY=[
+      '“중1 수학 ‘정수와 유리수’ 단원, 전자칠판용 O/X 퀴즈 5문제 만들어줘”',
+      '“중1 영어 My School Life 핵심 단어 10개로 듣고 뜻 고르기 퀴즈 만들어줘”',
+      '“중1 국어 ‘비유와 상징’ 단원, 표현법 찾기 활동 화면 만들어줘”',
+      '“중1 체육 준비운동 5가지를 30초씩 넘겨 주는 타이머 만들어줘”',
+      '“중1 과학 ‘물질의 상태 변화’ 단원, 입자 배열 보기 화면 만들어줘”',
+      '“중2 역사 조선 전기 사건 6개를 순서대로 놓는 연표 퀴즈 만들어줘”'
+    ];
+    const box=el.querySelector('[data-say]'), tx=el.querySelector('[data-saytx]');
+    let k=0; tx.textContent=SAY[0];
+    box.onclick=()=>{ k=(k+1)%SAY.length; tx.textContent=SAY[k]; };
+  },
+  notes:`(→ 왼쪽 카드) 예전 코딩은 이렇습니다. 보시는 코드, 어디가 틀렸는지 보이세요? 아래에 <b>check</b>라는 이름으로 기능을 만들어 놓고, 버튼에는 <b>chek</b>라고 적었습니다. 글자 하나 차이 때문에 버튼을 누르면 "chek라는 것은 정의되지 않았다(chek is not defined)"는 빨간 오류가 뜨고 아무 일도 일어나지 않습니다. 이런 걸 찾느라 반나절이 갑니다.<br>
+  (→ 오른쪽 카드) 오늘의 AI 코딩은 다릅니다. 말풍선을 누르면 다른 교과 예시가 나옵니다 — 수학, 영어, 국어, 체육, 과학, 역사. 이런 한 줄이면 됩니다. 에러가 나도 빨간 글씨를 그대로 붙여넣으면 AI가 스스로 고칩니다.<br>
   (→ 아래) 그래서 AI 코딩의 핵심은 '개발자가 되는 것'이 아닙니다. 선생님은 <b>1인 에듀테크 기업의 대표</b>로서 "이런 수업을 하고 싶다"고 말하고, 결과를 확인하시면 됩니다.<br>
-  [진행 팁] → 키 3번으로 단계 공개. "틀린 곳 찾기"를 청중에게 10초 정도 물어보면 분위기가 풀립니다.`
+  [진행 팁] → 키 3번으로 단계 공개. "틀린 곳 찾기"를 청중에게 10초 정도 물어본 뒤, 말풍선을 두세 번 눌러 청중 교과 예시를 보여 주세요. (정보 선생님 질문 대비: 닫는 태그 철자 오류는 브라우저가 대부분 그냥 넘기기 때문에 예시에서 뺐습니다.)`,
+  detail:`
+  <h3>이 코드는 꼭 이해해야 하나요?</h3>
+  <p>아니요. 오늘 선생님은 코드를 한 줄도 직접 쓰지 않습니다. 이 예시는 "예전에는 글자 하나 틀려도 멈췄다"는 것을 보여 주는 그림일 뿐입니다.</p>
+  <h3>빨간 영어 문장은 무슨 뜻이에요?</h3>
+  <table><tr><th>화면에 뜨는 영어</th><th>뜻</th></tr>
+  <tr><td><code>Uncaught ReferenceError: chek is not defined</code></td><td>"chek라는 이름을 찾을 수 없습니다(정의되지 않았습니다)." 기능 이름은 <code>check</code>인데 버튼에는 <code>chek</code>라고 적어서 생긴 오류입니다.</td></tr></table>
+  <div class="tip">💡 오늘 이런 빨간 글씨를 보면 <b>읽으려 애쓰지 말고, 드래그해서 복사 → 클로드 입력창에 붙여넣기 → "이 오류 고쳐줘"</b>라고 쓰면 됩니다.</div>
+  <h3>그럼 오늘 저는 무엇을 하나요?</h3>
+  <ol><li>무엇을 가르칠지 <b>한국어로 짧게 지시</b>합니다. (예: “중1 수학 정수 단원, O/X 퀴즈 5문제 만들어줘”)</li>
+  <li>AI가 만든 화면을 <b>교사의 눈으로 확인</b>합니다. 용어·정답이 교과서와 맞는지 보는 것이 선생님 몫입니다.</li>
+  <li>고칠 점을 <b>한 줄씩</b> 말합니다. (예: “글씨 더 크게 해줘”)</li></ol>
+  <h3>용어 풀이</h3>
+  <ul><li><b>코딩</b>: 컴퓨터가 알아듣는 말(코드)로 프로그램을 쓰는 일</li>
+  <li><b>HTML</b>: 웹 화면을 만드는 언어. 오늘 만드는 수업자료가 HTML 파일입니다.</li>
+  <li><b>에러(오류)</b>: 코드가 잘못되어 프로그램이 멈추거나 이상하게 동작하는 것</li>
+  <li><b>프롬프트</b>: AI에게 주는 지시 문장</li></ul>`
 });
 
 /* ================= 2. 멀티 에이전트 = 학교 축제 ================= */
 DECK.add({
   id:'p1-festival', part:1, minutes:2,
   kicker:'PART 01 · 멀티 에이전트란?', title:'멀티 에이전트, <em>학교 축제 준비</em>와 똑같습니다',
-  subtitle:'AI 한 명에게 다 시키지 않고, 역할별 팀으로 나눠 동시에 일하게 합니다',
+  subtitle:'AI 한 명에게 다 시키지 않고, 역할별 팀으로 나눠 맡깁니다 (동시에 또는 차례로)',
   html:`
   <div class="p1-fest">
     <div class="lbl" style="background:var(--orange-soft);color:var(--orange)">🎪<br>학교 축제</div>
@@ -211,43 +243,21 @@ DECK.add({
     <div class="cell"><span class="em">🎨</span><b>전자칠판 디자인</b><p>뒷자리에서도 보이는 글씨·큰 버튼</p></div>
     <div class="cell"><span class="em">💻</span><b>웹 개발</b><p>눌러지고 반응하는 HTML 만들기</p></div>
   </div>
-  <div class="callout frag"><span class="ci">💡</span><div>혼자 다 하면 헷갈리고 지칩니다. <b>역할을 나누면 동시에, 더 깔끔하게</b> — 이것이 ‘멀티 에이전트’의 전부입니다.</div></div>`,
+  <div class="callout frag"><span class="ci">💡</span><div>혼자 다 하면 헷갈리고 지칩니다. <b>역할을 나누면 더 깔끔하게</b> — 이것이 ‘멀티 에이전트’의 전부입니다. <span class="muted" style="font-size:24px">(🔍 품질 검증팀은 마지막 추가 과제 때 투입)</span></div></div>`,
   notes:`멀티 에이전트, 말은 거창하지만 우리 학교 축제 준비와 똑같습니다. 축제 담당 부장님이 공연·홍보·먹거리를 혼자 다 하시면 어떻게 될까요? 지치고, 빠뜨리고, 헷갈리죠. 그래서 팀을 나눕니다.<br>
-  (→) AI도 똑같습니다. 선생님이 대표로 "이런 수업자료 만들어줘"라고 하면, 교과서 분석 담당·디자인 담당·개발 담당이 <b>동시에</b> 일합니다.<br>
-  (→) 혼자 다 하는 AI보다 역할을 나눈 AI가 더 빠르고 깔끔합니다. 이게 멀티 에이전트의 전부입니다.<br>
-  [진행 팁] "축제 준비해 보신 분?" 하고 손을 들게 하면 비유가 바로 와닿습니다. 다음 장에서 오늘 우리 회사의 실제 조직도를 봅니다.`
-});
-
-/* ================= 3. 1인 에듀테크 기업 조직도 (team.jpg) ================= */
-DECK.add({
-  id:'p1-org', part:1, minutes:1.5,
-  kicker:'PART 01 · 오늘의 조직도', title:'선생님이 지휘할 <em>1인 에듀테크 기업</em>',
-  html:`
-  <div class="row fill">
-    <div class="p1-orgimg">
-      <img src="assets/img/team.jpg" alt="부서별 책상에서 일하는 AI 직원들과 가운데의 대표">
-      <span class="p1-pin" style="left:20%;top:14%;background:var(--blue)">1</span>
-      <span class="p1-pin" style="left:80%;top:15%;background:var(--orange)">2</span>
-      <span class="p1-pin" style="left:13%;top:58%;background:var(--green)">3</span>
-      <span class="p1-pin" style="left:82%;top:56%;background:#7d869e">4</span>
-    </div>
-    <div class="col fill" style="gap:16px">
-      <div class="card navy" style="padding:20px 28px;display:flex;align-items:center;gap:20px">
-        <span style="font-size:52px">👩‍🏫</span>
-        <div><b style="font-size:32px;color:var(--yellow)">대표 = 선생님</b><div style="font-size:26px;color:#c5d0f0">방향을 짧게 지시하고, 교실에 쓸 수 있는지 마지막에 확인</div></div>
-      </div>
-      <div class="card p1-team frag"><span class="no" style="background:var(--blue)">1</span><div><h3>📖 콘텐츠 기획팀</h3><p>교과서 PDF·사진에서 핵심 개념, 활동 질문, 퀴즈를 뽑아냅니다</p></div></div>
-      <div class="card p1-team frag"><span class="no" style="background:var(--orange)">2</span><div><h3>🎨 전자칠판 디자인팀</h3><p>대형 화면용 고대비 색과 큼직한 터치 버튼을 배치합니다</p></div></div>
-      <div class="card p1-team frag"><span class="no" style="background:var(--green)">3</span><div><h3>💻 웹 개발팀</h3><p>브라우저에서 바로 돌아가는 인터랙티브 수업자료를 코딩합니다</p></div></div>
-      <div class="card p1-team off frag"><span class="no" style="background:#9aa2b8">4</span><div><h3>🔍 품질 검증팀 <span class="badge" style="background:#e4e7ef;color:#6b7590">추가 과제</span></h3><p>업로드 후, 혼자서 완성도를 2회 더 끌어올릴 때 투입</p></div></div>
-    </div>
-  </div>`,
-  notes:`오늘 선생님이 지휘하실 회사의 조직도입니다. 그림 가운데 서 있는 분이 대표, 바로 선생님입니다.<br>
-  (→) 1번 책 읽는 직원은 <b>콘텐츠 기획팀</b>, 교과서 자료에서 핵심 개념과 퀴즈를 뽑습니다.<br>
-  (→) 2번 색상표를 든 직원은 <b>전자칠판 디자인팀</b>, 교실 뒷자리에서도 보이도록 꾸밉니다.<br>
-  (→) 3번 퍼즐을 맞추는 직원은 <b>웹 개발팀</b>, 실제로 눌러지는 화면을 만듭니다.<br>
-  (→) 4번 돋보기를 든 <b>품질 검증팀</b>은 오늘은 쉬고, 연수 뒤 추가 과제로 두 번 더 다듬을 때 투입합니다.<br>
-  [진행 팁] 오늘 실습은 1~3번 팀으로 빠르게 첫 작품을 만들어 배포까지 끝내는 것이 목표라고 강조하세요.`
+  (→) AI도 똑같습니다. 선생님이 대표로 "이런 수업자료 만들어줘"라고 하면, 교과서 분석 담당·디자인 담당·개발 담당에게 일이 나뉩니다. 공연팀과 홍보팀이 동시에 움직이기도 하고, 공연 순서가 정해져야 홍보 포스터를 만들 수 있듯 <b>차례로</b> 일하기도 하죠. AI도 일에 맞게 <b>동시에 또는 차례로</b> — 그건 클로드가 알아서 정합니다.<br>
+  (→) 혼자 다 하는 AI보다 역할을 나눈 AI가 더 깔끔합니다. 이게 멀티 에이전트의 전부입니다. 돋보기를 든 품질 검증팀은 오늘 마지막 추가 과제 때 투입합니다.<br>
+  [진행 팁] "축제 준비해 보신 분?" 하고 손을 들게 하면 비유가 바로 와닿습니다. 다음 장에서 직접 주문을 넣어 봅니다.`,
+  detail:`
+  <h3>'에이전트'가 뭐예요?</h3>
+  <p>스스로 계획을 세우고, 파일을 읽고, 작업을 실제로 해내는 AI를 말합니다. 질문에 답만 하는 챗봇보다 한 걸음 더 나간 'AI 직원'이라고 생각하시면 됩니다.</p>
+  <h3>'멀티 에이전트'와 '서브에이전트'는요?</h3>
+  <ul><li><b>멀티 에이전트</b>: 여러 AI 직원이 역할을 나눠 일하는 방식 (축제의 여러 팀)</li>
+  <li><b>서브에이전트</b>: 메인 AI(팀장)가 일을 나눠 맡기는 보조 AI 직원. 일을 마치면 결과 요약만 팀장에게 보고합니다.</li></ul>
+  <h3>제가 따로 설치하거나 설정해야 하나요?</h3>
+  <p>아니요. 클로드 코드에 처음부터 들어 있습니다. 프롬프트에 <b>“기획·디자인·개발 서브에이전트로 나눠 작업해”</b>라고 쓰기만 하면 됩니다.</p>
+  <h3>정말 세 팀이 동시에 일하나요?</h3>
+  <p>일에 따라 다릅니다. <b>동시에(병렬)</b> 일할 수도, <b>순서대로(순차)</b> 일할 수도 있습니다. 클로드가 작업에 맞게 정합니다. 간단한 일이면 서브에이전트를 쓰지 않고 혼자 끝내기도 하는데, <b>결과 파일이 나오면 정상</b>입니다.</p>`
 });
 
 /* ================= 4. 멀티 에이전트 시뮬레이션 ================= */
@@ -257,12 +267,14 @@ const SUBJ = [
   {k:'수학', g:'중1', u:'일차방정식', cc:['등식의 성질','이항','해 구하기'], q:'2x + 3 = 11 의 해는?', o:['x = 3','x = 7','x = 4'], a:2},
   {k:'과학', g:'중1', u:'물질의 상태 변화', cc:['융해·응고','기화·액화','승화'], q:'얼음이 녹아 물이 되는 변화는?', o:['융해','응고','기화'], a:0},
   {k:'사회', g:'중1', u:'위도와 경도', cc:['적도','본초 자오선','위치 표현'], q:'적도의 위도는 몇 도일까요?', o:['0°','90°','180°'], a:0},
-  {k:'음악', g:'중1', u:'음표와 쉼표', cc:['온음표','2분음표','4분음표'], q:'4분음표 2개와 길이가 같은 음표는?', o:['온음표','8분음표','2분음표'], a:2}
+  {k:'음악', g:'중1', u:'음표와 쉼표', cc:['온음표','2분음표','4분음표'], q:'4분음표 2개와 길이가 같은 음표는?', o:['온음표','8분음표','2분음표'], a:2},
+  {k:'도덕', g:'중1', u:'도덕적 추론', cc:['도덕 원리','사실 판단','도덕 판단'], q:'“지수가 친구 물건을 허락 없이 가져간 것은 옳지 않다”는?', o:['사실 판단','도덕 판단','도덕 원리'], a:1},
+  {k:'체육', g:'중1', u:'건강 체력', cc:['근력','심폐지구력','유연성'], q:'오래달리기로 주로 기르는 체력 요소는?', o:['유연성','심폐지구력','순발력'], a:1}
 ];
 
 DECK.add({
-  id:'p1-sim', part:1, minutes:3.5,
-  kicker:'PART 01 · 체험 ① 멀티 에이전트 시뮬레이션', title:'주문 한 줄에 <em>세 팀이 동시에</em> 움직입니다',
+  id:'p1-sim', part:1, minutes:3,
+  kicker:'PART 01 · 체험 ① 멀티 에이전트 시뮬레이션', title:'주문 한 줄에 <em>세 팀이 나눠</em> 움직입니다',
   html:`<div class="row fill p1-simwrap" style="gap:26px">
     <div class="col" style="flex:1.3;gap:16px;min-width:0">
       <div class="p1-order">
@@ -275,7 +287,7 @@ DECK.add({
       <div class="p1-agents" data-agents></div>
     </div>
     <div class="col" style="flex:1;gap:10px;min-width:0">
-      <div class="p1-tvlbl">🖥️ 합쳐진 결과 → 전자칠판 수업 화면 (미리보기)</div>
+      <div class="p1-tvlbl">🖥️ 합쳐진 결과 = 전자칠판 화면 <span style="font-weight:600">(실제는 3~10분)</span></div>
       <div class="p1-tv">
         <div class="p1-scr" data-scr></div>
         <div class="p1-merge"><span data-m="a">📖 개념 반영</span><span data-m="d">🎨 디자인 반영</span><span data-m="v">💻 동작 반영</span></div>
@@ -284,7 +296,7 @@ DECK.add({
   </div>`,
   mount(el, api){
     const $=s=>el.querySelector(s);
-    let si=api.store.get('p1.subj',3); if(!SUBJ[si]) si=3;
+    let si=api.store.get('p1.subj',0); if(!SUBJ[si]) si=0;
     let timer=null, running=false;
     const AG=[
       {k:'a', em:'📖', n:'교과서 분석', col:'var(--blue)', sp:2.4, logs:s=>[`📂 교과서 ‘${s.u}’ 읽는 중…`,`🔎 핵심 개념: ${s.cc.join(', ')}`,'📝 확인 퀴즈 1문항 초안 작성','✔ 요약 보고 → 대표']},
@@ -348,7 +360,7 @@ DECK.add({
       if(running) return;
       reset(); running=true; drawSubj();
       $('[data-go]').disabled=true; $('[data-go]').textContent='⏳ 작업 중…';
-      const scr=$('[data-scr]'); scr.querySelector('.fb').textContent='📨 주문 접수! 세 팀이 동시에 출발합니다';
+      const scr=$('[data-scr]'); scr.querySelector('.fb').textContent='📨 주문 접수! 세 팀에 일을 나눠 맡깁니다';
       const st=AG.map(()=>({p:0,li:0,done:false}));
       const t0=Date.now();
       timer=setInterval(()=>{
@@ -382,16 +394,28 @@ DECK.add({
     return ()=>{ clearInterval(timer); timer=null; running=false; };
   },
   notes:`직접 주문을 넣어 보겠습니다. 위쪽 남색 띠가 대표, 선생님의 주문입니다.<br>
-  먼저 아래에서 교과를 하나 골라 볼까요? (청중에게 교과를 물어 국어·영어·수학·과학·사회·음악 중 하나를 누름)<br>
-  이제 <b>주문 넣기</b>를 누릅니다. 보세요, 교과서 분석·디자인·개발 세 팀이 <b>동시에</b> 출발합니다. 각자 작은 작업 기록을 남기면서 일하죠. 회색 품질 검증팀은 오늘은 대기, 추가 과제 때 투입됩니다.<br>
+  먼저 아래에서 교과를 하나 골라 볼까요? (청중에게 교과를 물어 국어·영어·수학·과학·사회·음악·도덕·체육 중 하나를 누름)<br>
+  이제 <b>주문 넣기</b>를 누릅니다. 교과서 분석·디자인·개발 세 팀에 일이 나뉩니다. 각자 작은 작업 기록을 남기면서 일하죠. 회색 품질 검증팀은 오늘은 대기, 추가 과제 때 투입됩니다.<br>
   오른쪽 전자칠판을 보시면 팀이 하나씩 끝날 때마다 결과가 합쳐집니다. 분석팀이 끝나면 내용이, 디자인팀이 끝나면 색과 큰 글씨가, 개발팀이 끝나면 버튼이 실제로 눌러집니다.<br>
   다 끝나면 대표가 할 일은? <b>확인</b>입니다. 보기 버튼을 눌러 정답이 맞게 반응하는지 확인해 봅니다.<br>
-  [진행 팁] 시뮬레이션은 5초 정도지만 실제로는 몇 분 걸린다고 꼭 말해 주세요. 교과를 바꿔 '다시'를 눌러 2~3번 돌려 보면 좋습니다. 실제 클로드 코드는 이런 역할 분담을 '서브에이전트'로 합니다(뒤에서 설명).`
+  한 가지 꼭 말씀드릴 것: 이 그림은 세 팀이 한꺼번에 움직이지만, 실제 클로드는 일에 따라 <b>동시에 하기도, 차례로 하기도</b> 합니다. 실제 화면에 팀 이름이 안 보여도 결과 파일이 나오면 정상입니다.<br>
+  [진행 팁] 시뮬레이션은 5초 정도지만 실제로는 <b>보통 3~10분(내용 양·서버 혼잡·네트워크에 따라 다름)</b> 걸린다고 꼭 말해 주세요. 교과를 바꿔 '다시'를 눌러 2~3번 돌려 보면 좋습니다. 실제 클로드 코드는 이런 역할 분담을 '서브에이전트'로 합니다. (도덕 문항 참고: 구체적인 행동에 대한 결론 "지수가 ~한 것은 옳지 않다"는 <b>도덕 판단</b>, 일반 규범 "남의 물건을 허락 없이 가져가면 안 된다"는 <b>도덕 원리</b>입니다.)`,
+  detail:`
+  <h3>실제 클로드 화면에도 이렇게 팀 세 개가 보이나요?</h3>
+  <p>아닙니다. 이 장은 이해를 돕는 <b>그림(시뮬레이션)</b>입니다. 실제 화면에는 글자로 진행 상황이 나오고, 서브에이전트를 쓰면 <code>Task</code>나 <code>Agent</code> 같은 줄, 또는 에이전트 이름이 잠깐 보일 수 있습니다. <b>안 보여도 결과 파일이 만들어지면 정상</b>입니다.</p>
+  <h3>세 팀이 꼭 동시에 일하나요?</h3>
+  <p>일에 따라 다릅니다. 서브에이전트는 <b>동시에(병렬)</b> 일할 수도, <b>순서대로(순차)</b> 일할 수도 있습니다. 예를 들어 "기획이 끝나야 개발을 시작"하는 식으로 차례대로 하기도 합니다. 어떻게 할지는 클로드가 작업에 맞게 정합니다.</p>
+  <h3>실제로는 얼마나 걸려요?</h3>
+  <p><b>보통 3~10분</b>입니다. 내용 양·서버 혼잡·학교 네트워크 상태에 따라 더 걸릴 수 있습니다. 글자가 계속 올라가고 있으면 일하는 중이니 기다리시면 됩니다.</p>
+  <h3>용어 풀이</h3>
+  <ul><li><b>대표(메인 에이전트)</b>: 선생님의 주문을 받아 일을 나누고 결과를 합치는 AI</li>
+  <li><b>서브에이전트</b>: 나눠 받은 일만 하고 결과 요약을 보고하는 보조 AI</li>
+  <li><b>결과 합치기</b>: 팀별 결과를 하나의 수업 화면(HTML 파일)으로 모으는 것</li></ul>`
 });
 
 /* ================= 5. 기억 방화벽 체험 ================= */
 const FW = [
-  {t:'시작: 두 방식 모두 같은 주문 — “중1 과학 ‘상태 변화’ 수업자료 만들어줘”', L:96, R:96,
+  {t:'시작: 두 방식 모두 같은 주문 — “중1 국어 ‘비유와 상징’ 수업자료 만들어줘”', L:96, R:96,
    left:[], desks:[[],[],[]], sum:null, lb:'🤖 네, 시작하겠습니다!', rb:'🤖 세 팀에 나눠 맡기겠습니다!'},
   {t:'① 교과서 읽기 — 교과서 원문 12쪽이 통째로 들어옵니다', L:86, R:96,
    left:[['교과서 p.84~95 원문 전체',''],['삽화 설명 메모','b'],['성취기준 목록','']], desks:[[['교과서 원문',''],['성취기준','']],[],[]], sum:'📄 개념 3개 요약', lb:'🤖 교과서 내용을 기억해 둘게요', rb:'🤖 분석팀: 요약 3줄만 올립니다'},
@@ -404,19 +428,19 @@ const FW = [
 ];
 
 DECK.add({
-  id:'p1-firewall', part:1, minutes:3,
+  id:'p1-firewall', part:1, minutes:2.5,
   kicker:'PART 01 · 체험 ② 기억(컨텍스트) 방화벽', title:'왜 팀으로 나누면 <em>AI가 더 똑똑해질까요?</em>',
   html:`
   <div class="p1-fw">
     <div class="p1-pan">
       <div class="hd"><h3>😵 한 대화창에 다 몰아넣기</h3>
-        <div class="p1-meter" data-ml><div class="l">AI 집중도(비유) <b>96%</b></div><div class="bar"><i style="width:96%"></i></div></div></div>
+        <div class="p1-meter" data-ml><div class="l">집중도 <span style="font-weight:600">(비유)</span> <b>또렷</b></div><div class="bar"><i style="width:96%"></i></div></div></div>
       <div class="p1-desk" data-dl><span class="nm">책상 1개 = 대화창 1개</span></div>
       <div class="p1-bub" data-bl></div>
     </div>
     <div class="p1-pan">
       <div class="hd"><h3>🧹 역할별 깨끗한 책상</h3>
-        <div class="p1-meter" data-mr><div class="l">AI 집중도(비유) <b>96%</b></div><div class="bar"><i style="width:96%"></i></div></div></div>
+        <div class="p1-meter" data-mr><div class="l">집중도 <span style="font-weight:600">(비유)</span> <b>또렷</b></div><div class="bar"><i style="width:96%"></i></div></div></div>
       <div class="p1-clean">
         <div class="p1-main" data-main><span class="nm">👩‍🏫 메인 대화창 (요약만 도착)</span></div>
         <div class="p1-minis">
@@ -455,7 +479,7 @@ DECK.add({
       box.appendChild(n);
     }
     function meter(m,v){
-      m.querySelector('b').textContent=v+'%';
+      m.querySelector('b').textContent= v>=80?'또렷':v>=60?'흐려짐':'헷갈림';   // 숫자 대신 말로 (실제 측정값이 아니므로)
       const i=m.querySelector('.bar i'); i.style.width=v+'%';
       const col=v>=80?'var(--green)':v>=60?'var(--yellow)':'var(--red)';
       i.style.background=col; m.querySelector('b').style.color=col;
@@ -488,83 +512,107 @@ DECK.add({
   (③) 코딩하다 에러가 납니다. 에러 기록 수십 줄이 또 쌓입니다. 왼쪽 집중도가 떨어집니다.<br>
   (④) 이제 "버튼 색 바꿔줘"라고 하면, 왼쪽 AI는 버린 시안과 최종안이 뒤섞여 헷갈립니다. 오른쪽은 메인 책상에 요약 네 장뿐이라 깔끔합니다.<br>
   한 줄로 기억하세요. <b>서브에이전트는 기억이 섞이지 않게 막아 주는 '기억 방화벽'</b>입니다. 시행착오는 각자 책상에 두고, 메인에는 결과 요약만 돌아옵니다.<br>
-  [진행 팁] 집중도 숫자는 실제 측정값이 아니라 이해를 돕는 비유라고 말해 주세요. 오래 한 대화창에서 작업하면 실수가 늘어나는 것은 실제로 자주 겪는 현상입니다. 실습 중에도 대화가 너무 길어지면 새 대화를 시작하면 된다고 미리 알려 두면 좋습니다.`
+  [진행 팁] 집중도 막대는 실제 측정값이 아니라 이해를 돕는 비유라고 말해 주세요(그래서 숫자 대신 '또렷·흐려짐·헷갈림'으로만 표시). 오래 한 대화창에서 작업하면 실수가 늘어나는 것은 실제로 자주 겪는 현상입니다. 실습 중에도 대화가 너무 길어지면 새 대화를 시작하면 된다고 미리 알려 두면 좋습니다. 시간이 부족하면 ②·③ 단계는 말로만 넘기고 ④로 바로 가세요.`,
+  detail:`
+  <h3>'컨텍스트(기억)'가 뭐예요?</h3>
+  <p>AI가 지금 대화에서 <b>한꺼번에 들고 있는 내용</b>입니다. 선생님이 한 말, AI가 읽은 파일, 오류 기록이 모두 여기에 쌓입니다. 책상 위에 쌓인 메모라고 생각하시면 됩니다.</p>
+  <h3>왜 대화가 길어지면 AI가 헷갈려요?</h3>
+  <p>책상 위 메모가 많아질수록 버린 시안과 최종안이 섞이듯, 대화가 길어지면 AI도 앞뒤 내용을 헷갈려 실수가 늘 수 있습니다. 막대의 '또렷·헷갈림'은 이것을 보여 주는 <b>비유</b>이고 실제 측정값은 아닙니다.</p>
+  <h3>'기억 방화벽'은요?</h3>
+  <p>서브에이전트는 자기 책상(따로 된 기억)에서 일하고, 메인 대화에는 <b>결과 요약만</b> 돌려줍니다. 시행착오가 메인 대화에 섞이지 않게 막아 주니 '기억 방화벽'이라고 부릅니다.</p>
+  <h3>실습 중 대화가 너무 길어지면 어떻게 해요?</h3>
+  <ol><li>지금까지 만든 <b>파일은 폴더에 그대로 남습니다</b>. 대화를 새로 시작해도 지워지지 않습니다.</li>
+  <li>데스크톱 앱 Code 탭: <b>새 대화(새 세션)</b> 버튼을 누릅니다. <span class="muted">(버전에 따라 "New session", "새 대화", ＋ 모양 등 비슷한 이름)</span></li>
+  <li>터미널에서 쓰는 분: 입력창에 <code>/clear</code> 입력 → Enter</li></ol>
+  <div class="tip">💡 PART 05에서 내 교과로 넘어갈 때도 이렇게 <b>새 대화</b>로 시작합니다.</div>`
 });
 
 /* ================= 6. 챗봇 vs 클로드 코드 ================= */
 DECK.add({
   id:'p1-vs', part:1, minutes:2,
-  kicker:'PART 01 · 도구 비교', title:'클로드 코드, <em>일반 챗봇</em>과 무엇이 다를까요?',
-  subtitle:'조언만 해 주는 상담원이 아니라, 내 폴더에서 직접 일하는 실무 직원',
+  kicker:'PART 01 · 도구 비교', title:'클로드 코드, <em>챗GPT</em>와 무엇이 다를까요?',
+  subtitle:'둘 다 코드를 잘 씁니다. 차이는 “누가 파일을 저장·실행·수정하느냐”입니다',
   html:`
   <div class="grid-2 fill">
-    <div class="card frag" style="border-top:8px solid #9aa2b8">
-      <h3>💬 일반 웹 챗봇 <span class="muted" style="font-size:27px">= 상담원</span></h3>
-      <ul class="list x" style="margin-top:22px;gap:30px">
-        <li><b>복사·붙여넣기 반복</b><br><span class="muted" style="font-size:27px">코드를 받아 메모장에 직접 저장</span></li>
-        <li><b>파일은 따로따로</b><br><span class="muted" style="font-size:27px">교과서·웹 파일을 내가 일일이 올리고 관리</span></li>
-        <li><b>오류도 수동</b><br><span class="muted" style="font-size:27px">에러를 매번 복사해서 다시 질문</span></li>
+    <div class="card frag" style="border-top:8px solid #9aa2b8;padding:28px 34px">
+      <h3>💬 웹 챗봇 <span class="muted" style="font-size:26px">(챗GPT·웹 Claude 등)</span></h3>
+      <ul class="list" style="margin-top:14px;gap:22px">
+        <li style="font-size:28px"><b>코드는 잘 써 줍니다</b> ✔<br><span class="muted" style="font-size:25px">수업 퀴즈 HTML도 충분히 만들어 줌</span></li>
+        <li style="font-size:28px"><b>저장·정리는 내가</b><br><span class="muted" style="font-size:25px">받은 코드를 복사 → 메모장 → index.html로 저장</span></li>
+        <li style="font-size:28px"><b>고칠 때마다 다시 복사</b><br><span class="muted" style="font-size:25px">오류·수정 요청 → 새 코드 → 또 붙여넣기</span></li>
       </ul>
     </div>
-    <div class="card top-blue frag">
-      <h3>🛠️ 클로드 코드 <span class="muted" style="font-size:27px">= 실무 직원</span></h3>
-      <ul class="list check" style="margin-top:22px;gap:30px">
-        <li><b>내 폴더를 직접 읽음</b><br><span class="muted" style="font-size:27px">폴더 속 교과서 PDF·메모를 스스로 파악</span></li>
-        <li><b>파일을 직접 만들고 고침</b><br><span class="muted" style="font-size:27px">HTML·CSS·JS 파일이 폴더에 바로 생김</span></li>
-        <li><b>실행·배포까지 도움</b><br><span class="muted" style="font-size:27px">명령 실행 전엔 <b class="c-blue">선생님께 허락</b>을 묻습니다</span></li>
+    <div class="card top-blue frag" style="padding:28px 34px">
+      <h3>🛠️ 클로드 코드 <span class="muted" style="font-size:26px">= 내 폴더의 실무 직원</span></h3>
+      <ul class="list check" style="margin-top:14px;gap:22px">
+        <li style="font-size:28px"><b>내 폴더를 직접 읽음</b><br><span class="muted" style="font-size:25px">textbook 폴더 속 교과서 PDF·메모를 스스로 파악</span></li>
+        <li style="font-size:28px"><b>파일을 직접 만들고 고침</b><br><span class="muted" style="font-size:25px">“글씨 키워줘” 한 줄이면 그 파일을 바로 수정</span></li>
+        <li style="font-size:28px"><b>실행·배포까지 도움</b><br><span class="muted" style="font-size:25px">기본 설정에서는 파일·명령 전에 <b class="c-blue">허락</b>을 물음</span></li>
       </ul>
     </div>
   </div>
-  <div class="callout blue frag" style="padding:20px 30px"><span class="ci">🖥️</span><div style="flex:1"><b>Claude 데스크톱 앱의 ‘Code’ 탭</b>에서도, <b>터미널</b>에서 <code>claude</code> 입력으로도 — 같은 클로드 코드입니다</div><span class="badge orange" style="font-size:24px;padding:10px 20px;flex:none">유료 요금제(Pro 이상)</span></div>`,
-  notes:`"그냥 챗GPT나 웹 챗봇에 물어보면 안 되나요?" 많이 받는 질문입니다.<br>
-  (→) 웹 챗봇은 <b>상담원</b>입니다. 코드를 알려 주면 제가 복사해서 메모장에 저장하고, 에러가 나면 또 복사해서 물어봐야 합니다.<br>
-  (→) 클로드 코드는 <b>내 폴더에서 일하는 실무 직원</b>입니다. 폴더 속 교과서 PDF를 직접 읽고, HTML 파일을 직접 만들고 고칩니다. 그리고 파일을 고치거나 명령을 실행하기 전에는 선생님께 "해도 될까요?" 하고 허락을 구합니다. 그러니 걱정 마세요.<br>
-  (→) 클로드 코드는 <b>Claude 데스크톱 앱의 Code 탭</b>에서도 쓸 수 있고, 터미널에서 <code>claude</code>라고 입력해서도 쓸 수 있습니다. 둘 다 같은 클로드 코드이고, Pro 이상 유료 요금제가 필요합니다.<br>
-  [진행 팁] 설치·로그인은 PART 03 준비 단계에서 함께 확인합니다. 여기서는 "직접 파일을 만든다"는 차이만 강조하세요.`
+  <div class="row frag" style="gap:20px">
+    <div class="callout blue" style="flex:1.25;padding:18px 26px"><span class="ci">🖥️</span><div style="font-size:26px">오늘은 <b>Claude 데스크톱 앱의 ‘Code’ 탭</b>으로 씁니다 <span class="badge orange" style="font-size:21px">유료 Pro 이상</span></div></div>
+    <div class="callout" style="flex:1;padding:18px 26px"><span class="ci">⏳</span><div style="font-size:26px">첫 단원은 시간이 더 들고, <b>익숙해지면 다음 단원부터 빨라집니다</b></div></div>
+  </div>`,
+  notes:`"그냥 챗GPT에 물어보면 안 되나요?" 가장 많이 받는 질문입니다. 솔직하게 말씀드리면, <b>챗GPT도 코드를 아주 잘 써 줍니다.</b> 수업 퀴즈 HTML도 만들어 줍니다.<br>
+  (→) 차이는 그다음입니다. 웹 챗봇이 써 준 코드는 제가 복사해서 메모장에 붙이고, index.html로 저장하고, 고칠 때마다 다시 받아서 또 붙여넣어야 합니다. 요즘은 웹 챗봇에도 파일을 만들어 주거나 미리보기를 보여 주는 기능이 있지만, <b>내 컴퓨터 폴더의 파일을 직접 고치지는 않습니다.</b><br>
+  (→) 클로드 코드는 <b>내 폴더에서 일하는 실무 직원</b>입니다. 폴더 속 교과서 PDF를 직접 읽고, HTML 파일을 직접 만들고 고칩니다. 기본 설정에서는 파일을 만들거나 명령을 실행하기 전에 "해도 될까요?" 하고 허락을 구합니다.<br>
+  (→) 오늘은 <b>Claude 데스크톱 앱의 Code 탭</b>으로 씁니다(터미널에서 <code>claude</code>로 써도 같은 도구지만, 익숙한 분용 대안입니다). Pro 이상 유료 요금제가 필요합니다.<br>
+  "그럼 수업 준비 시간이 줄어드나요?"도 정직하게 답하겠습니다. <b>처음 한 단원은 오히려 시간이 더 듭니다.</b> 설치하고, 확인하고, 고치는 데 시간이 들죠. 익숙해지면 다음 단원부터 빨라집니다. 다만 교사의 확인 시간은 늘 필요합니다.<br>
+  [진행 팁] 설치·로그인은 PART 03에서 함께 확인합니다. 챗GPT를 깎아내리지 말고 "역할이 다르다"로 정리하세요.`,
+  detail:`
+  <h3>챗GPT랑 정말 뭐가 달라요? 저도 받은 코드를 파일로 저장해서 쓰는데요.</h3>
+  <p>코드를 '써 주는' 능력은 둘 다 좋습니다. 차이는 <b>파일을 누가 다루느냐</b>입니다.</p>
+  <table><tr><th>할 일</th><th>웹 챗봇</th><th>클로드 코드</th></tr>
+  <tr><td>교과서 자료 읽기</td><td>파일을 대화창에 직접 올림</td><td>폴더에 넣어 두면 스스로 찾아 읽음</td></tr>
+  <tr><td>파일 저장</td><td>복사해서 내가 저장</td><td>내 폴더에 직접 만듦</td></tr>
+  <tr><td>수정</td><td>새 코드를 받아 다시 붙여넣기</td><td>그 파일을 직접 고침</td></tr>
+  <tr><td>배포(인터넷에 올리기)</td><td>내가 명령을 찾아 실행</td><td>명령 실행을 도와줌 (허락을 받고)</td></tr></table>
+  <h3>수업 준비 시간이 정말 줄어드나요?</h3>
+  <p>솔직히 <b>처음 한 단원은 오늘 연수 시간만큼 걸립니다</b>(설치·확인·수정). 두 번째 단원부터는 프롬프트와 흐름이 익숙해져 빨라집니다. 다만 AI가 만든 내용을 <b>교과서와 대조하는 교사의 확인 시간</b>은 꼭 필요합니다.</p>
+  <h3>Code 탭은 어디 있어요? 터미널은 꼭 써야 해요?</h3>
+  <ul><li><b>Code 탭</b>: Claude 데스크톱 앱 안에서 클로드 코드를 쓰는 화면입니다. 앱 왼쪽(또는 위쪽)에 <b>Chat · Code</b>처럼 메뉴가 있고 그중 <b>Code</b>를 누릅니다. <span class="muted">(버전에 따라 위치·이름이 조금 다를 수 있음)</span></li>
+  <li><b>터미널</b>: 글자로 명령을 치는 검은 창. 오늘은 쓰지 않아도 됩니다. 터미널용 <code>claude</code> 명령은 따로 설치해야 하는 대안이라, <b>데스크톱 앱 Code 탭만 쓰면 설치할 필요가 없습니다</b>(그래서 오늘은 설치 안내를 생략합니다).</li></ul>
+  <h3>돈이 드나요?</h3>
+  <p>클로드 코드는 <b>유료 요금제(Pro 이상)</b>가 필요합니다. 금액·조건은 바뀔 수 있으니 <b>claude.com 요금 안내</b>에서 확인하세요. 짧은 시간에 많이 쓰면 <b>사용량 한도</b> 때문에 잠시 멈출 수 있습니다(PART 03에서 자세히).</p>
+  <h3>'허락을 묻는다'는 게 뭐예요?</h3>
+  <p>기본 설정에서 클로드 코드는 파일을 만들거나 명령을 실행하기 전에 "해도 될까요?"를 묻습니다. 오늘의 기준은 이렇습니다.</p>
+  <div class="tip">파일 만들기·고치기는 my-class-app 안이면 <b>허용(Yes)</b>. 명령 실행(npm, firebase, node 등)은 오늘 실습 단계에서 나오는 것이면 <b>허용</b>. 다른 폴더·삭제(delete, rm, del)·모르는 프로그램 설치는 <b>아니오(No)</b> 후 손 들기. '항상 허용'은 누르지 않기.</div>`
 });
 
 /* ================= 7. 서브에이전트 vs 에이전트 팀 ================= */
 DECK.add({
-  id:'p1-modes', part:1, minutes:2,
+  id:'p1-modes', part:1, minutes:1.5,
   kicker:'PART 01 · 두 가지 멀티 에이전트 방식', title:'<em>서브에이전트</em> vs 에이전트 팀',
-  subtitle:'오늘은 가볍고 빠른 ‘서브에이전트’ 방식으로 출발합니다',
+  subtitle:'오늘은 설정 없이 바로 쓰는 ‘서브에이전트’ 방식으로 출발합니다',
   html:`
   <table class="tbl" style="font-size:27px">
     <thead><tr><th style="width:230px;padding:16px 24px">구분</th><th style="padding:16px 24px">📋 서브에이전트 (Subagents)</th><th style="padding:16px 24px">🗣️ 에이전트 팀 (Agent Teams)</th></tr></thead>
     <tbody>
-      <tr><th style="padding:19px 24px">비유</th><td style="padding:19px 24px">심부름 보내고 <b>보고서만</b> 받기</td><td style="padding:19px 24px">팀원끼리 <b>회의하며</b> 함께 일하기</td></tr>
-      <tr><th style="padding:19px 24px">협업 구조</th><td style="padding:19px 24px">메인 AI에게 결과 보고 (수직형)</td><td style="padding:19px 24px">팀원끼리 직접 메시지 (수평형)</td></tr>
-      <tr><th style="padding:19px 24px">기억</th><td style="padding:19px 24px">각자 따로 쓰고 <b>결과 요약만</b> 메인에 전달</td><td style="padding:19px 24px">팀원마다 독립된 대화 + 공유 작업 목록</td></tr>
-      <tr><th style="padding:19px 24px">토큰 비용</th><td style="padding:19px 24px">상대적으로 가볍고 경제적</td><td style="padding:19px 24px">팀원 수만큼 늘어나 <b>더 큼</b></td></tr>
-      <tr><th style="padding:19px 24px">사용 상태</th><td class="pick" style="padding:19px 24px">기본 기능 — 바로 사용</td><td style="padding:19px 24px">실험적 기능 — 설정으로 켜야 함</td></tr>
-      <tr><th style="padding:19px 24px">언제?</th><td class="pick" style="padding:19px 24px">✅ 오늘 수업자료 제작</td><td style="padding:19px 24px">큰 프로젝트·심화 확장</td></tr>
+      <tr><th style="padding:17px 24px">비유</th><td style="padding:17px 24px">심부름 보내고 <b>보고서만</b> 받기</td><td style="padding:17px 24px">팀원끼리 <b>회의하며</b> 함께 일하기</td></tr>
+      <tr><th style="padding:17px 24px">일하는 순서</th><td style="padding:17px 24px"><b>동시에 또는 차례로</b> — 클로드가 정함</td><td style="padding:17px 24px">팀원끼리 직접 메시지 주고받음</td></tr>
+      <tr><th style="padding:17px 24px">기억</th><td style="padding:17px 24px">각자 따로 쓰고 <b>결과 요약만</b> 메인에 전달</td><td style="padding:17px 24px">팀원마다 독립된 대화 + 공유 작업 목록</td></tr>
+      <tr><th style="padding:17px 24px">사용량</th><td style="padding:17px 24px">팀보다 가볍지만, <b>혼자 할 때보다는 더 듦</b></td><td style="padding:17px 24px">팀원 수만큼 늘어나 <b>더 큼</b></td></tr>
+      <tr><th style="padding:17px 24px">사용 상태</th><td class="pick" style="padding:17px 24px">기본 기능 — 설치 없이 바로</td><td style="padding:17px 24px">실험적 기능 — 설정으로 켜야 함</td></tr>
+      <tr><th style="padding:17px 24px">언제?</th><td class="pick" style="padding:17px 24px">✅ 오늘 수업자료 제작</td><td style="padding:17px 24px">큰 프로젝트·심화 확장</td></tr>
     </tbody>
   </table>
-  <div class="callout frag"><span class="ci">🙂</span><div>어렵게 설정할 필요 없습니다. “<b>역할을 나눠서 서브에이전트로 해줘</b>”라고 말하면 클로드 코드가 알아서 나눠 맡깁니다.</div></div>`,
+  <div class="callout frag"><span class="ci">🙂</span><div>설정할 필요 없습니다. “<b>기획·디자인·개발 서브에이전트로 나눠 작업해</b>”라고 쓰면 클로드 코드가 알아서 나눠 맡깁니다.</div></div>`,
   notes:`클로드 코드에서 여러 AI가 함께 일하는 방식은 크게 두 가지입니다.<br>
-  <b>서브에이전트</b>는 심부름을 보내고 보고서만 받는 방식입니다. 각자 자기 책상에서 일하고, 메인에게는 결과 요약만 돌려줍니다. 앞에서 본 '기억 방화벽'이 바로 이것이고, 클로드 코드에 <b>기본으로 들어 있는 기능</b>입니다.<br>
-  <b>에이전트 팀</b>은 팀원끼리 직접 메시지를 주고받으며 공유 작업 목록으로 함께 일합니다. 더 강력하지만 팀원 수만큼 토큰(사용량)이 더 들고, 아직 <b>실험적 기능</b>이라 설정으로 켜야 합니다.<br>
-  (→) 오늘은 가볍고 경제적인 서브에이전트로 시작합니다. "역할을 나눠서 서브에이전트로 해줘" 한마디면 됩니다.<br>
-  [진행 팁] 표를 다 읽지 말고 '비유' 줄과 '언제?' 줄만 짚으세요. 에이전트 팀 질문이 나오면 "연수 뒤 심화 과제로 해 보시라"고 넘기면 됩니다.`
-});
-
-/* ================= 8. 핵심 요약 ================= */
-DECK.add({
-  id:'p1-summary', part:1, minutes:1,
-  kicker:'PART 01 · 핵심 요약', title:'이것만 기억하면 <em>끝!</em>',
-  subtitle:'어려운 이론은 여기까지 — 퀴즈 3문제로 확인하고 바로 넘어갑니다',
-  html:`
-  <div class="grid-2 fill">
-    <div class="card top-blue frag" style="display:flex;gap:24px;align-items:center"><span style="font-size:72px">👩‍🏫</span><div><h3>선생님은 대표, AI는 직원</h3><p class="muted">문법 공부 대신 수업 아이디어와 방향만</p></div></div>
-    <div class="card top-orange frag" style="display:flex;gap:24px;align-items:center"><span style="font-size:72px">🎪</span><div><h3>멀티 에이전트 = 역할 분담</h3><p class="muted">분석·디자인·개발을 나누면 더 깔끔</p></div></div>
-    <div class="card top-green frag" style="display:flex;gap:24px;align-items:center"><span style="font-size:72px">🧹</span><div><h3>서브에이전트 = 기억 방화벽</h3><p class="muted">시행착오는 각자 책상에, 메인엔 요약만</p></div></div>
-    <div class="card frag" style="display:flex;gap:24px;align-items:center;border-top:8px solid var(--yellow)"><span style="font-size:72px">🛠️</span><div><h3>클로드 코드 = 손발 달린 AI</h3><p class="muted">내 폴더를 읽고 웹 파일을 직접 만든다</p></div></div>
-  </div>
-  <div class="callout blue frag"><span class="ci">🪣</span><div><b>마중물 하나만 성공하자!</b> 오늘 딱 하나 만들어 올려 보면, 다음 단원은 혼자서도 충분합니다.</div></div>`,
-  notes:`여기까지 개념을 정리하면 네 가지입니다.<br>
-  (→) 선생님은 대표, AI는 직원. (→) 멀티 에이전트는 역할 분담. (→) 서브에이전트는 기억 방화벽. (→) 클로드 코드는 내 폴더에서 직접 파일을 만드는 손발 달린 AI.<br>
-  (→) 그리고 오늘의 목표는 마중물 하나. 딱 하나만 만들어 올려 보시면 나머지는 혼자 하실 수 있습니다.<br>
-  [진행 팁] 시간이 부족하면 frag를 한 번에 넘기고 바로 퀴즈로 갑니다.`
+  <b>서브에이전트</b>는 심부름을 보내고 보고서만 받는 방식입니다. 각자 자기 책상에서 일하고, 메인에게는 결과 요약만 돌려줍니다. 앞에서 본 '기억 방화벽'이 바로 이것이고, 클로드 코드에 <b>기본으로 들어 있는 기능</b>입니다. 서브에이전트는 동시에 일할 수도, 차례로 일할 수도 있는데 그건 클로드가 정합니다.<br>
+  <b>에이전트 팀</b>은 팀원끼리 직접 메시지를 주고받으며 공유 작업 목록으로 함께 일합니다. 더 강력하지만 사용량이 더 들고, 아직 <b>실험적 기능</b>이라 설정으로 켜야 합니다.<br>
+  (→) 오늘은 설정 없이 바로 쓰는 서브에이전트로 시작합니다. 프롬프트에 "서브에이전트로 나눠 작업해" 한마디면 됩니다. 다만 서브에이전트도 각자 자료를 읽기 때문에 <b>혼자 할 때보다는 사용량이 더 듭니다.</b> 아주 간단한 자료이거나 사용량 한도가 걱정되면 조립기의 '👤 혼자서'를 고르시면 됩니다.<br>
+  [진행 팁] 표를 다 읽지 말고 '비유' 줄과 '언제?' 줄만 짚으세요. 에이전트 팀 질문이 나오면 "연수 뒤 심화 과제로 해 보시라"고 넘기면 됩니다.`,
+  detail:`
+  <h3>서브에이전트를 따로 설치해야 하나요?</h3>
+  <p>아니요. 클로드 코드에 기본으로 들어 있습니다. 프롬프트에 “서브에이전트로 나눠 작업해”라고 쓰면 됩니다.</p>
+  <h3>“서브에이전트로 해줘”라고 했는데 화면에 안 보여요.</h3>
+  <p>정상일 수 있습니다. 클로드는 일이 간단하면 혼자 끝내기도 하고, 동시에 또는 차례로 맡기기도 합니다. <b>결과 파일(public/index.html)이 생기면 성공</b>입니다.</p>
+  <h3>용어 풀이</h3>
+  <ul><li><b>토큰 / 사용량</b>: AI가 읽고 쓰는 글자 양을 재는 단위. 많이 쓸수록 요금제의 <b>사용량 한도</b>에 빨리 닿습니다.</li>
+  <li><b>실험적 기능</b>: 아직 시험 중이라 기본으로 꺼져 있고, 바뀌거나 불안정할 수 있는 기능</li>
+  <li><b>병렬 / 순차</b>: 동시에 여러 일을 하는 것 / 하나씩 차례로 하는 것</li></ul>`
 });
 
 /* ================= 9. OX 확인 퀴즈 ================= */
@@ -619,7 +667,7 @@ DECK.add({
     el.querySelector('[data-qreset]').onclick=draw;
     draw();
   },
-  notes:`마지막으로 세 문제만 확인하겠습니다. 다 같이 팔로 O나 X를 만들어 주세요.<br>
+  notes:`개념 정리는 네 줄이면 됩니다. <b>선생님은 대표, AI는 직원. 멀티 에이전트는 역할 분담. 서브에이전트는 기억 방화벽. 클로드 코드는 내 폴더에서 직접 파일을 만드는 AI.</b> 이제 세 문제로 확인하겠습니다. 다 같이 팔로 O나 X를 만들어 주세요.<br>
   Q1. 클로드 코드는 내 폴더에 파일을 직접 만들고 고칠 수 있다 — 정답 <b>O</b>. 웹 챗봇과 가장 큰 차이입니다.<br>
   Q2. 한 대화창에서 오래 시킬수록 정확해진다 — 정답 <b>X</b>. 책상에 메모가 쌓이면 헷갈렸죠.<br>
   Q3. 서브에이전트가 메인에게 돌려주는 것은 — 정답 <b>② 결과 요약</b>. 이게 기억 방화벽입니다.<br>

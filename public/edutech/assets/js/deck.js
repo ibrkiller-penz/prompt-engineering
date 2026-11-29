@@ -18,13 +18,14 @@ const CONFIG = {
 /* ---- 3시간 진행 구간 (분 단위). 휴식은 break:true ---- */
 const PARTS = [
   {id:0, name:'오프닝',               min:10},
-  {id:1, name:'AI 코딩·멀티 에이전트', min:20},
-  {id:2, name:'코워크·웹 기초',        min:8},
-  {id:3, name:'준비·짧은 프롬프트',     min:12},
+  {id:1, name:'AI 코딩·멀티 에이전트', min:15},
+  {id:2, name:'코워크·웹 기초',        min:6},
+  {id:3, name:'준비·설치 점검·프롬프트', min:14},
   {id:4, name:'함께 따라하기',          min:25},
   {id:'b', name:'휴식',                min:10, brk:true},
-  {id:5, name:'★ 내 교과 단원 만들기',  min:55},
-  {id:6, name:'파이어베이스 업로드',     min:25},
+  {id:5, name:'★ 내 교과 단원 만들기',  min:50},
+  {id:'b2', name:'쉬는 시간',           min:5, brk:true},
+  {id:6, name:'파이어베이스 업로드',     min:30},
   {id:7, name:'공유·추가과제·마무리',    min:15}
 ];
 
@@ -79,6 +80,12 @@ function build(){
           </div>`:''}
           <div class="slide-body">${s.html||''}</div>
         </div>${footer}`;
+    }
+    // '자세히 보기' 버튼 (초보 선생님용 상세 설명)
+    if(s.detail){
+      const db=document.createElement('button'); db.className='detail-btn'; db.innerHTML='📖 자세히 보기';
+      db.onclick=(e)=>{ e.stopPropagation(); openDetail(i); };
+      el.appendChild(db);
     }
     // 프롬프트 박스에 복사 버튼 자동 부착
     $$('.prompt',el).forEach(p=>{
@@ -287,6 +294,20 @@ function drawQR(){
   $('#qrBox').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true});
 }
 
+/* ---------- 자세히 보기 ---------- */
+function openDetail(i){
+  const s=slides[i==null?cur:i]; if(!s||!s.detail) { toast('이 장에는 자세한 설명이 없습니다'); return; }
+  const o=$('#detail');
+  $('#detailTitle').textContent='📖 '+stripTags(s.title||s.kicker||'자세히 보기');
+  const body=$('#detailBody'); body.innerHTML=s.detail;
+  $$('.prompt',body).forEach(p=>{ if(p.querySelector('.copy-btn')) return;
+    const b=document.createElement('button'); b.className='copy-btn'; b.textContent='복사';
+    b.onclick=(e)=>{ e.stopPropagation(); copyText((p.dataset.copy||p.innerText.replace(/복사(됨 ✓)?$/,'')).trim(), b); }; p.appendChild(b); });
+  body.style.setProperty('--dfs', LS.get('dfs',22)+'px');
+  o.classList.add('open'); body.scrollTop=0;
+}
+function detailFont(d){ const v=Math.max(18,Math.min(36,LS.get('dfs',22)+d)); LS.set('dfs',v); $('#detailBody').style.setProperty('--dfs',v+'px'); }
+
 /* ---------- 개요 ---------- */
 function openOverview(){
   const o=$('#overview'); const box=$('#ovList'); box.innerHTML='';
@@ -319,6 +340,7 @@ function onKey(e){
   else if(k==='t'||k==='T') timerShow();
   else if(k==='r'||k==='R') { openPicker(); }
   else if(k==='q'||k==='Q') openQR();
+  else if(k==='i'||k==='I') openDetail();
   else if(k==='p'||k==='P') openPresenter();
   else if(k==='b'||k==='B'){ const s=$('#blackout'); s.classList.toggle('open'); }
   else if(k==='?'||k==='h'||k==='H') $('#help').classList.add('open');
@@ -336,7 +358,7 @@ let idleH;
 function poke(){ $('#toolbar').classList.remove('idle'); clearTimeout(idleH); idleH=setTimeout(()=>$('#toolbar').classList.add('idle'),3500); }
 
 /* ---------- 슬라이드에서 쓰는 API ---------- */
-DECK.api = { toast, copyText, timer:timerSet, pick:openPicker, qr:openQR, next, prev, go, beep, store:LS, config:CONFIG };
+DECK.api = { toast, copyText, detail:openDetail, timer:timerSet, pick:openPicker, qr:openQR, next, prev, go, beep, store:LS, config:CONFIG };
 
 /* ---------- 시작 ---------- */
 window.addEventListener('DOMContentLoaded',()=>{
@@ -359,6 +381,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   };
   $('#pickGo').onclick=pick; $('#pickReset').onclick=()=>{ LS.set('picked',[]); $('#pickInfo').textContent='초기화했습니다'; };
   $('#qrUrl').addEventListener('input',drawQR);
+  $('#fsUp').onclick=()=>detailFont(2); $('#fsDown').onclick=()=>detailFont(-2);
   $$('.overlay').forEach(o=>o.addEventListener('click',e=>{ if(e.target===o||e.target.classList.contains('x')) o.classList.remove('open'); }));
   window.addEventListener('hashchange',()=>{ const n=parseInt(location.hash.slice(1)); if(n>0 && n-1!==cur) go(n-1); });
   const h=parseInt(location.hash.slice(1)); go(h>0?h-1:LS.get('cur',0));
