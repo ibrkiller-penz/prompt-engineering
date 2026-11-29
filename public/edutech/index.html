@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>에듀테크 기업이 되어 나만의 수업자료 만들기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/css/deck.css">
+</head>
+<body>
+<div id="progress"></div>
+<div id="viewport"><div id="stage"><canvas id="ink"></canvas></div></div>
+
+<div id="toolbar">
+  <button id="bPrev" title="이전 (←)">◀</button>
+  <span class="pg" id="pgNum">1 / 1</span>
+  <button id="bNext" title="다음 (→)">▶</button>
+  <span class="sep"></span>
+  <button id="bOv" title="전체 목록 (O)">☰</button>
+  <button id="bDraw" title="판서 펜 (D)">✏️</button>
+  <button id="bTimer" title="활동 타이머 (T)">⏱️</button>
+  <button id="bPick" title="랜덤 뽑기 (R)">🎲</button>
+  <button id="bQR" title="QR 코드 (Q)">▦</button>
+  <button id="bNotes" title="발표자 노트 (N)">📝</button>
+  <button id="bFS" title="전체화면 (F)">⛶</button>
+  <button id="bHelp" title="단축키 (?)">?</button>
+  <span class="sep"></span>
+  <span class="clock" id="clock" title="연수 경과 시간 · 클릭하면 시작"></span>
+</div>
+<div id="penbar"></div>
+<div id="timerW"></div>
+<div id="notes"></div>
+<div id="toast"></div>
+
+<div class="overlay" id="overview"><div class="modal"><button class="x">✕</button><h2>전체 슬라이드 · 3시간 진행표</h2><div id="ovList"></div></div></div>
+<div class="overlay" id="picker"><div class="modal"><button class="x">✕</button>
+  <h2>🎲 랜덤 발표자 뽑기</h2>
+  <div>참여 인원 <input id="pickMax" type="number" min="1" max="200" style="width:110px"> 명 (자리 번호 기준, 중복 없이)</div>
+  <div id="pickNum">?</div>
+  <button class="btn" id="pickGo">뽑기!</button> <button class="btn ghost sm" id="pickReset">기록 초기화</button>
+  <p class="muted" id="pickInfo" style="font-size:16px"></p>
+</div></div>
+<div class="overlay" id="qr"><div class="modal" style="text-align:center"><button class="x">✕</button>
+  <h2>▦ QR 코드로 링크 나누기</h2>
+  <input id="qrUrl" style="width:560px" placeholder="https://내프로젝트.web.app">
+  <div id="qrBox"></div><p class="muted" style="font-size:16px;margin:0">스마트폰 카메라로 비추면 바로 열립니다</p>
+</div></div>
+<div class="overlay" id="help"><div class="modal"><button class="x">✕</button><h2>단축키</h2>
+  <div class="keys">
+    <kbd>→ / Space</kbd><span>다음 (단계 공개 → 다음 장)</span>
+    <kbd>←</kbd><span>이전</span>
+    <kbd>O</kbd><span>전체 목록 · 파트로 바로 이동</span>
+    <kbd>N</kbd><span>발표자 노트 열기/닫기</span>
+    <kbd>P</kbd><span>발표자 창(확장 모니터용) 열기</span>
+    <kbd>D</kbd><span>판서 펜 (전자칠판 터치 가능)</span>
+    <kbd>T</kbd><span>활동 타이머</span>
+    <kbd>R</kbd><span>랜덤 발표자 뽑기</span>
+    <kbd>Q</kbd><span>QR 코드 만들기</span>
+    <kbd>B</kbd><span>화면 잠시 가리기</span>
+    <kbd>F</kbd><span>전체화면</span>
+    <kbd>Esc</kbd><span>창 닫기 · 펜 끄기</span>
+  </div>
+  <p class="muted" style="font-size:15px">오른쪽 아래 시계를 누르면 3시간 경과 시간과 계획 대비 진행(늦음/여유)을 보여 줍니다. 전자칠판에서는 화면을 좌우로 밀어도 넘어갑니다.</p>
+</div></div>
+<div class="overlay" id="blackout" style="background:#000"></div>
+
+<script src="assets/vendor/qrcode.js"></script>
+<script src="assets/js/deck.js"></script>
+<script src="assets/data/subjects.js"></script>
+<!-- 슬라이드 (순서대로) -->
+<script src="slides/p0-opening.js"></script>
+<script src="slides/p1-concepts.js"></script>
+<script src="slides/p2-p3-prep.js"></script>
+<script src="slides/p4-follow.js"></script>
+<script src="slides/p5-my-unit.js"></script>
+<script src="slides/p6-firebase.js"></script>
+<script src="slides/p7-closing.js"></script>
+</body>
+</html>
