@@ -1,7 +1,7 @@
 ﻿# 여러 대 한꺼번에 굽기(4인치) — 새로 꽂는 보드마다 같은 펌웨어를 저절로 굽는다(학교 15대 세팅용, 2026-11-29)
 #   powershell -ExecutionPolicy Bypass -File tools\flash_many.ps1 -Image <firmware.factory.bin>
 #   ... -Max 15      # 15대 굽고 끝내기
-#   ... -Force       # 이미 알림판 펌웨어가 든 보드도 다시 굽기(펌웨어를 고친 뒤 다시 돌릴 때)
+#   ... -Force       # 이미 알림판 펌웨어가 든 보드도 다시 굽기(펌웨어를 고친 뒤 다시 돌릴 때). done 파일에 있는 보드는 그래도 건너뜀(처음부터 다시 하려면 done 파일을 지운다)
 # 순서: 보드를 꽂는다 → 저절로 굽는다(30초쯤) → "끝" 소리·글이 나오면 뽑고 다음 보드를 꽂는다.
 #       다 구운 보드는 화면이 꺼진 채 멈춰 있다(부저가 울리지 않게). 다시 꽂으면 켜진다.
 # 안전:
@@ -75,7 +75,8 @@ s.close(); print(b.decode('utf-8','replace')[-600:])
       $mac = if ($id -match 'MAC:\s*([0-9a-f:]{17})') { $Matches[1] } else { '' }
       if ($id -notmatch 'Chip type') { Say "  보드와 연결이 안 됐어요 — 뽑았다 다시 꽂아 보세요" 'Red'; $known.Remove($port); continue }   # 칩이 다른 게 아니라 붙지 못한 것
       if ($id -notmatch 'ESP32-S3' -or $id -notmatch 'Embedded PSRAM 8MB' -or $id -notmatch 'flash size: 16MB') { Say "  건너뜀: 4인치 보드 칩이 아니에요(ESP32-S3·16MB·PSRAM 8MB 아님)" 'DarkYellow'; continue }
-      if ($mac -and $doneMacs.ContainsKey($mac) -and -not $Force) { Say "  건너뜀: 이미 구운 보드($mac)" 'DarkYellow'; continue }
+      # -Force 여도: 오늘 구운 보드를 켜려고 다시 꽂으면 또 굽지 않게
+      if ($mac -and $doneMacs.ContainsKey($mac)) { Say "  건너뜀: 이미 구운 보드($mac)" 'DarkYellow'; continue }
       # 3) 굽기
       Say "  굽는 중… ($mac)"
       # 다 구운 뒤에도 USB(RTS)로 다시 시작시키지 않는다: 4인치는 그렇게 다시 켜면 도우미 칩(CH32)이 흔들려 부저가 울린다(사용자 지적 2026-11-29).
