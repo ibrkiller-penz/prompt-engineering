@@ -25,6 +25,7 @@ import BoardShake from "./pages/board/Shake";
 import BoardTapDeck from "./pages/board/TapDeck";
 import BoardHelp from "./pages/board/Help";
 import BoardBrief from "./pages/board/Brief";
+import BoardNaeseong from "./pages/board/Naeseong";
 import MathplayHome from "./pages/mathplay/MathplayHome";
 import NotFound from "./pages/NotFound";
 import PromptLayout from "./components/PromptLayout";
@@ -72,6 +73,7 @@ export default function App() {
         <Route path="shake" element={<BoardShake />} />
         <Route path="help" element={<BoardHelp />} />
         <Route path="brief" element={<BoardBrief />} />
+        <Route path="naeseong" element={<BoardNaeseong />} />
       </Route>
       <Route path="/deck" element={<DeckGet />} />
       <Route path="/mathplay" element={<MathplayHome />} />

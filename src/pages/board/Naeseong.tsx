@@ -1,0 +1,65 @@
+import { Callout, H2, P, PageNav, PageTitle, Steps, Table } from "./kit";
+
+// 내성초 연수 꼭지(2026-12-02) — 웹에서 굽기·연수 교안·이어서 하기 md 를 한곳에.
+// 굽기 쪽·교안·md 는 public/board/naeseong/ 의 정적 파일(굽기는 ESP Web Tools, 판은 board-kit 5c732ba)
+const BTN = "inline-flex min-h-[48px] items-center rounded-card px-5 font-bold";
+
+export default function Naeseong() {
+  return (
+    <>
+      <PageTitle
+        tag="연수 · 내성초"
+        title="내성초 알림판 연수"
+        lead="부산 내성초 4인치 알림판(초등 모드 + 교장·교감실 화면)을 굽고, 연수 교안을 보고, 이어서 고칠 때 쓰는 쪽이에요."
+      />
+
+      <div className="flex flex-wrap gap-3">
+        <a href="/board/naeseong/flash/" className={`${BTN} bg-accent text-accent-ink hover:brightness-110`}>
+          웹에서 바로 굽기
+        </a>
+        <a href="/board/naeseong/gyoan/" className={`${BTN} border border-line bg-surface hover:border-accent`}>
+          연수 교안(발표 16장 + 따라 하기)
+        </a>
+        <a href="/board/naeseong/next.md" className={`${BTN} border border-line bg-surface hover:border-accent`}>
+          이어서 하기 md
+        </a>
+      </div>
+
+      <H2 id="flash">웹에서 굽기</H2>
+      <P>설치할 것 없이 크롬·엣지에서 바로 보드에 넣어요. USB 메모리나 굽기 묶음이 없어도 돼요.</P>
+      <Steps>
+        {[
+          <>컴퓨터의 <b>크롬</b> 또는 <b>엣지</b>로 굽기 쪽을 열어요(휴대폰·사파리는 안 돼요).</>,
+          <>보드를 <b>데이터</b> USB-C 케이블로 꽂아요.</>,
+          <>[알림판 굽기] → ‘USB JTAG/serial debug unit’ 고르기 → [연결] → [INSTALL].</>,
+          <>지울지 묻는 칸은 <b>체크하지 않아요</b>. 체크하면 보드에 저장한 와이파이·[컴퓨터만]·볼 시간표가 지워져요.</>,
+          <>30초쯤 뒤 끝나면 USB를 뽑았다 꽂거나 PWR 단추로 켜요.</>,
+        ]}
+      </Steps>
+      <Callout tone="info" title="알아 둘 것">
+        <p>굽는 동안 삐 소리는 보드 안 부저예요(고장 아님). 배터리로 쓰려면 켠 뒤 PWR을 한 번 누르고 뽑아요. 끄기는 두 번.</p>
+      </Callout>
+
+      <H2 id="new">이번 판에 들어간 것</H2>
+      <Table
+        head={["화면", "무엇"]}
+        rows={[
+          ["교장·교감실", "학교 일정·행사, 학사 D-day, 미세먼지·실외활동 권장, 수업일수(예: 158/190), 급식·알레르기 — 설정 [항목]에서 골라 켜고 끔"],
+          ["담임 교실", "‘지금’ 줄 아래 남은 시간 막대, 점심에 알레르기 번호, 마지막 수업이 끝나면 하교 전 점검표"],
+          ["학사일정", "나이스에서 매일 자동. 겨울방학처럼 며칠 이어지는 일정은 한 줄로"],
+        ]}
+      />
+      <P>
+        교장·교감실로 쓰려면 설정 장을 <b>길게 눌러</b> 열고 → 볼 시간표 <b>‘교장실’</b> → 옆 <b>[항목]</b>. 와이파이가 없는 곳은 [컴퓨터만]을 켜고 컴퓨터에{" "}
+        <a href="/deck" className="font-semibold text-accent underline">탭덱</a>을 켜 둬요.
+      </P>
+
+      <H2 id="next">다음에 만들 것</H2>
+      <P>
+        <b>학교에서 입력하기</b> — 탭덱에서 써서 모든 보드에 긴급 알림 한 줄(예: “오늘 미세먼지 나쁨, 실내 체육”)과 이번 주 메모를 띄우고, 담임이 오늘 준비물·1인1역을 넣는 기능이에요.
+      </P>
+
+      <PageNav current="/board/naeseong" />
+    </>
+  );
+}

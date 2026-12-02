@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내성초 알림판 굽기</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10.1.1/dist/web/install-button.js?module"></script>
+<style>
+  :root { --bg: #f6f4ef; --card: #fff; --ink: #1f2328; --muted: #5b6168; --accent: #c2410c; --line: #e3ded4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #17181b; --card: #212328; --ink: #eceae6; --muted: #a3a8ae; --accent: #fb923c; --line: #34373d; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Pretendard", "Malgun Gothic", system-ui, sans-serif; line-height: 1.65; }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { font-size: 1.7rem; margin: 0 0 6px; }
+  .lead { color: var(--muted); margin: 0 0 22px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 14px 0; }
+  ol { padding-left: 1.3em; margin: 6px 0; } li { margin: 6px 0; }
+  .btn { margin: 18px 0 8px; }
+  esp-web-install-button button { font: inherit; font-size: 1.15rem; font-weight: 700; padding: 14px 26px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; cursor: pointer; }
+  .warn { color: var(--accent); font-weight: 600; }
+  small { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>내성초 알림판 굽기</h1>
+  <p class="lead">4인치 보드에 새 프로그램(초등 모드 + 관리자 화면)을 올립니다. 설치할 것 없이 이 쪽에서 바로 굽습니다.</p>
+
+  <div class="card">
+    <ol>
+      <li><b>크롬</b> 또는 <b>엣지</b>로 이 쪽을 엽니다(휴대폰·사파리는 안 됩니다).</li>
+      <li>보드를 <b>USB-C 단자</b>에 <b>데이터 케이블</b>로 컴퓨터에 꽂습니다.</li>
+      <li>아래 <b>[알림판 굽기]</b>를 누르고, 목록에서 <b>'USB JTAG/serial debug unit'</b> 또는 <b>'USB 직렬 장치'</b>를 고른 뒤 <b>[연결]</b>.</li>
+      <li><b>[INSTALL]</b> → 지울지 묻는 칸이 나오면 <b>체크하지 않고</b> 진행합니다(저장한 와이파이를 지키려면). 30초쯤 걸립니다.</li>
+      <li>끝나면 USB 를 <b>뽑았다 다시 꽂거나 PWR 단추</b>로 켭니다.</li>
+    </ol>
+    <div class="btn">
+      <esp-web-install-button manifest="manifest.json">
+        <button slot="activate">알림판 굽기</button>
+        <span slot="unsupported">이 브라우저는 굽기를 못 합니다. 컴퓨터의 크롬·엣지로 열어 주세요.</span>
+        <span slot="not-allowed">https 주소로 열어야 합니다.</span>
+      </esp-web-install-button>
+    </div>
+    <small><a href="/board/naeseong">← 내성초 연수 첫 쪽</a> · 판: 2026-12-02 · 내성초 설정(6학년1반, 40분 수업, 점심 12:20~13:20) · 나이스 학사일정·급식</small>
+  </div>
+
+  <div class="card">
+    <b>알아 둘 것</b>
+    <ul>
+      <li>굽는 동안 보드에서 <span class="warn">삐 소리</span>가 날 수 있어요. 고장이 아니고, USB 를 뽑으면 멎습니다.</li>
+      <li>교장·교감실로 쓰려면: 설정 장을 <b>길게 눌러</b> 열고 → 볼 시간표 <b>'교장실'</b> → 옆의 <b>[항목]</b>에서 보일 것을 고릅니다.</li>
+      <li>와이파이가 없는 곳은 설정의 <b>[컴퓨터만]</b>을 켜고 컴퓨터에 탭덱을 켜 둡니다(<a href="https://penedu.web.app/deck">penedu.web.app/deck</a>).</li>
+      <li>배터리로 쓰려면 USB 로 켠 뒤 <b>PWR 단추를 한 번</b> 누르고 뽑습니다(끄기는 두 번).</li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>
