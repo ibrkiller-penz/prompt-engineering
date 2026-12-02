@@ -10,6 +10,7 @@
 | 웹에서 굽기(크롬·엣지) | https://penedu.web.app/board/naeseong/flash/ |
 | 연수 교안(발표 화면 + 따라 하기) | https://penedu.web.app/board/naeseong/gyoan/ |
 | 학사일정 자료(보드가 받는 것) | https://seontaek4-board.web.app/naeseong/sched.json |
+| 다른 Claude 작업 안내(소스·빌드·고치기) | https://penedu.web.app/board/naeseong/claude.md |
 | 탭덱(컴퓨터 도우미) | https://penedu.web.app/deck |
 
 ## 웹 굽기 순서 (다른 컴퓨터에서)

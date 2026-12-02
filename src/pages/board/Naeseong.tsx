@@ -1,4 +1,4 @@
-import { Callout, H2, P, PageNav, PageTitle, Steps, Table } from "./kit";
+import { Callout, Code, Ext, H2, P, PageNav, PageTitle, Steps, Table } from "./kit";
 
 // 내성초 연수 꼭지(2026-12-02) — 웹에서 굽기·연수 교안·이어서 하기 md 를 한곳에.
 // 굽기 쪽·교안·md 는 public/board/naeseong/ 의 정적 파일(굽기는 ESP Web Tools, 판은 board-kit 5c732ba)
@@ -27,6 +27,16 @@ export default function Naeseong() {
           이어서 하기 md
         </a>
       </div>
+
+      <H2 id="claude">다른 컴퓨터의 Claude로 빌드하고 고쳐 쓰기</H2>
+      <P>
+        다른 컴퓨터의 Claude 데스크톱 앱(Code 탭)에 아래 한 줄을 붙여 넣으면, Claude가 소스를 가져와 첫 빌드(35~45분)를 걸고 보드에 굽고, 그다음 부탁대로 고쳐 줘요.
+        소스는 공개 저장소 <Ext href="https://github.com/ibrkiller-penz/prompt-engineering/tree/main/board-kit/4inch">prompt-engineering / board-kit/4inch</Ext> 이고, 고친 것은 내 가지(branch)에 쌓여요.
+      </P>
+      <Code label="부탁 문장 복사">{"https://penedu.web.app/board/naeseong/claude.md 를 읽고 차례대로 해 줘. 소스 가져오기 → 첫 빌드 → 보드에 굽기까지 하고, 그다음 내가 부탁하는 대로 고쳐 줘."}</Code>
+      <P>
+        Claude가 읽는 안내서: <a href="/board/naeseong/claude.md" className="font-semibold text-accent underline">claude.md</a> (가져오기 명령, 빌드·굽기, 고칠 곳, 지킬 것). 필요한 것: 윈도 노트북, 파이썬(PATH 체크), git, 데이터 USB-C 케이블.
+      </P>
 
       <H2 id="class">수업 화면 쓰는 법(전자칠판)</H2>
       <P>
