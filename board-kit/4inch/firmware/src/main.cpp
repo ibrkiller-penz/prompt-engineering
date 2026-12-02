@@ -471,6 +471,10 @@ static int s_batPct = -1;                               // -1: 배터리 없음�
 static lv_obj_t *s_pClock, *s_pDate, *s_pNowA, *s_pNowB, *s_pNowC;
 static const int PRIN_ROWS = 5;   // 교장 화면 일정 줄 수(480 폭·446 높이 판에 맞춤)
 static lv_obj_t *s_pRow[PRIN_ROWS], *s_pRowT[PRIN_ROWS], *s_pRowA[PRIN_ROWS], *s_pRowB[PRIN_ROWS], *s_pAcad[3];
+// 관리자 화면 항목(교장·교감실, 설정 [항목]에서 켜고 끔, NVS "adm") — docs/설계_초등_관리자세팅.md 2장(2026-12-02)
+enum : uint8_t { ADM_EVENTS = 1, ADM_DDAY = 2, ADM_AIR = 4, ADM_DAYS = 8, ADM_MEAL = 16 };
+static uint8_t s_adm = ADM_EVENTS | ADM_DDAY | ADM_AIR | ADM_DAYS | ADM_MEAL;
+static lv_obj_t *s_pAcadBox = nullptr, *s_pMealBox = nullptr, *s_pMealT, *s_pMeal, *s_pMealA, *s_admBtn = nullptr;
 static lv_obj_t *s_pDetail, *s_dDate, *s_dTitle, *s_dInfo;   // 일정 자세히 창(맨 위 층)
 static lv_obj_t *s_sTitle, *s_sPage, *s_sRow[7], *s_sRowT[7], *s_sRowA[7], *s_sRowB[7];   // 주간 장: 학교 일정 목록
 static int s_sPg = 0;
@@ -1079,7 +1083,7 @@ static bool downloadIndex(uint32_t budget = 60000) {
 // ── 급식 (나이스, 인증키 없이 하루치) — 13:30 전 점심, 뒤 저녁 ──
 static const bool MEAL_ON = sizeof(NEIS_ATPT_CODE) > 1 && sizeof(NEIS_SCHOOL_CODE) > 1;   // 코드가 비면 급식을 쓰지 않는다
 static const char *MEAL_URL = "https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&ATPT_OFCDC_SC_CODE=" NEIS_ATPT_CODE "&SD_SCHUL_CODE=" NEIS_SCHOOL_CODE "&MLSV_YMD=";
-static String s_mealDate, s_mLunch, s_mDinner;
+static String s_mealDate, s_mLunch, s_mDinner, s_mAllergy;   // s_mAllergy: 점심 알레르기 번호(관리자 화면)
 static String cleanMenu(const char *raw) {   // 알레르기 번호 괄호는 뺀다
   String s(raw), out, item;
   s.replace("<br/>", "\n");
@@ -1100,17 +1104,33 @@ static String cleanMenu(const char *raw) {   // 알레르기 번호 괄호는 �
   }
   return out;
 }
+static String allergyOf(const char *raw) {   // 메뉴 괄호 속 알레르기 번호(1~19)를 모아 '1·2·5' 로
+  bool has[20] = {false};
+  for (const char *p = raw; *p; p++) {
+    if (*p != '(') continue;
+    const char *q = p + 1; bool num = true;
+    while (*q && *q != ')') { if (!(isdigit((uint8_t)*q) || *q == '.' || *q == ',' || *q == ' ')) num = false; q++; }
+    if (!num || *q != ')') continue;
+    int v = 0; bool in = false;
+    for (const char *r = p + 1; r <= q; r++) {
+      if (r < q && isdigit((uint8_t)*r)) { v = v * 10 + (*r - '0'); in = true; }
+      else { if (in && v > 0 && v < 20) has[v] = true; v = 0; in = false; }
+    }
+  }
+  String s; for (int i = 1; i < 20; i++) if (has[i]) { if (s.length()) s += "·"; s += i; }
+  return s;
+}
 static bool parseMeal(const String &body, const String &date) {
   JsonDocument d(&s_alloc);
   if (deserializeJson(d, body)) return false;
-  String lunch, dinner;
+  String lunch, dinner, allergy;
   for (JsonObject r : d["mealServiceDietInfo"][1]["row"].as<JsonArray>()) {
     const char *kind = r["MMEAL_SC_NM"] | "";
     String menu = cleanMenu(r["DDISH_NM"] | "");
-    if (strcmp(kind, "중식") == 0) lunch = menu;
+    if (strcmp(kind, "중식") == 0) { lunch = menu; allergy = allergyOf(r["DDISH_NM"] | ""); }
     else if (strcmp(kind, "석식") == 0) dinner = menu;
   }
-  lock(); s_mLunch = lunch; s_mDinner = dinner; s_mealDate = date; unlock();   // 바꾸는 순간만 잠근다
+  lock(); s_mLunch = lunch; s_mDinner = dinner; s_mAllergy = allergy; s_mealDate = date; unlock();   // 바꾸는 순간만 잠근다
   return true;   // 급식이 없는 날(주말)도 '받음'으로 본다
 }
 static bool s_mealCached = false;   // 마지막 급식 받기가 '오늘 이미 받음'이었나(받지 않았으니 점검표 시각을 새로 찍지 않는다)
@@ -1373,6 +1393,7 @@ static void applyMode() {
     if (!s_principal && s_pDetail) show(s_pDetail, false);
   }
   if (s_sTitle) { String t = String(principalName()) + " · 학교 일정 (30일)"; setTextIf(s_sTitle, t.c_str()); }
+  if (s_admBtn) show(s_admBtn, s_principal);
 }
 // 학교 일정 사이트(Apps Script)는 JSON 주소가 따로 없어서 페이지 안의 init-data JSON 을 꺼내 쓴다(7인치와 같은 순서):
 //   ① goog.script.init(" ... ", " 사이 ② JS 이스케이프 풀기 ③ "userHtml":" 문자열 ④ JSON 이스케이프 풀기 ⑤ init-data JSON
@@ -1422,6 +1443,22 @@ static bool applySchedule(JsonDocument &src) {
   const String from = addDays(today, -1), to = addDays(today, 30), to2 = addDays(today, 60);
   JsonDocument out(&s_alloc);
   JsonArray items = out["items"].to<JsonArray>(), acad = out["acad"].to<JsonArray>();
+  {   // 수업일수: 'year'{start,end,total} 이 있으면(나이스로 만든 자료) 오늘까지 지난 수업일을 센다(주말·휴업일·공휴일 뺌)
+    const String ys = src["year"]["start"] | "", ye = src["year"]["end"] | "";
+    const int tot = src["year"]["total"] | 0;
+    if (ys.length() == 10 && ye.length() == 10 && tot > 0 && today.length() == 10) {
+      const String last = ye < today ? ye : today;
+      int done = 0;
+      for (String d = ys; d <= last; d = addDays(d, 1)) {
+        struct tm t = {}; t.tm_year = d.substring(0, 4).toInt() - 1900; t.tm_mon = d.substring(5, 7).toInt() - 1; t.tm_mday = d.substring(8, 10).toInt(); t.tm_hour = 12; mktime(&t);
+        if (t.tm_wday == 0 || t.tm_wday == 6) continue;
+        bool off = false;
+        for (JsonObject x : src["academic"].as<JsonArray>()) if (d == (const char *)(x["date"] | "") && strstr(x["type"] | "", "휴")) { off = true; break; }
+        if (!off) done++;
+      }
+      out["sd"] = done; out["st"] = tot;
+    }
+  }
   for (JsonObject x : src["schedules"].as<JsonArray>()) {
     const char *sd = x["startDate"] | "", *ed = x["endDate"] | "";
     const String end = *ed ? String(ed) : String(sd);
@@ -1640,6 +1677,19 @@ static void renderPrincipal() {
     else if (total && di >= 0 && bp >= 0) snprintf(c, sizeof c, "다음 %d교시 수업 %d명 · 누르면 선생님 찾기  " LV_SYMBOL_RIGHT, bp + 1, inClass);
     else if (total) snprintf(c, sizeof c, "선생님 %d명 · 누르면 선생님 찾기  " LV_SYMBOL_RIGHT, total);
   }
+  if (ELEM || !c[0]) {   // 초등·선생님 자료 없음: 미세먼지 · 실외활동 안내 + 수업일수(관리자 항목)
+    String L;
+    if ((s_adm & ADM_AIR) && !(isnan(s_pm10) && isnan(s_pm25))) {
+      const int g10 = isnan(s_pm10) ? 0 : s_pm10 <= 30 ? 0 : s_pm10 <= 80 ? 1 : s_pm10 <= 150 ? 2 : 3;
+      const int g25 = isnan(s_pm25) ? 0 : s_pm25 <= 15 ? 0 : s_pm25 <= 35 ? 1 : s_pm25 <= 75 ? 2 : 3;
+      static const char *GN[] = {"좋음", "보통", "나쁨", "매우나쁨"};
+      const int g = g10 > g25 ? g10 : g25;
+      L = String("미세먼지 ") + GN[g] + (g >= 2 ? " · 실외활동 자제 권장" : " · 실외활동 가능");
+    }
+    const int st = s_sched["st"] | 0, sd = s_sched["sd"] | 0;
+    if ((s_adm & ADM_DAYS) && st > 0) { if (L.length()) L += "  ·  "; L += String("수업일 ") + sd + "/" + st; }
+    snprintf(c, sizeof c, "%s", L.c_str());
+  }
   setTextIf(s_pNowC, c);
   // 학교 일정: 오늘 진행 중인 것부터 다가오는 날 차례로 PRIN_ROWS 줄
   const String td = todayIso();
@@ -1660,11 +1710,40 @@ static void renderPrincipal() {
     cand[cn].idx = ii; cand[cn].key = key; cand[cn].m = m; cand[cn].e = e; cand[cn].today = today; cn++;
   }
   for (int x = 1; x < cn; x++) { Cand v = cand[x]; int y = x - 1; while (y >= 0 && cand[y].key > v.key) { cand[y + 1] = cand[y]; y--; } cand[y + 1] = v; }
-  const int n = cn < PRIN_ROWS ? cn : PRIN_ROWS;
+  const bool evOn = s_adm & ADM_EVENTS;
+  const int maxRows = (s_adm & ADM_MEAL) ? 3 : PRIN_ROWS;   // 급식 칸을 켜면 일정은 3줄
+  int n = !evOn ? 0 : cn < maxRows ? cn : maxRows;
   int nextI = -1;
   for (int i = 0; i < n; i++) if (cand[i].today && cand[i].m > nm && cand[i].m < 24 * 60 && nextI < 0) nextI = i;
   JsonArray its = s_sched["items"].as<JsonArray>();
-  for (int i = 0; i < PRIN_ROWS; i++) {
+  static String shownAcad[PRIN_ROWS]; int shownN = 0;   // 학사 일정으로 채운 줄(아래 D-day 에서 겹치지 않게)
+  if (evOn && !cn) {   // 학교 일정 사이트가 없으면(나이스 학사일정만) 다가오는 학사 일정으로 줄을 채운다. 같은 이름이 이어지면 묶는다
+    JsonArray ac0 = s_sched["acad"].as<JsonArray>();
+    for (int ai = 0; ai < (int)ac0.size() && shownN < maxRows; ai++) {
+      const String dt = ac0[ai][0] | "";
+      if (dt < td) continue;
+      const char *nmA = ac0[ai][1] | "", *ty = ac0[ai][2] | "";
+      String endD = dt;
+      while (ai + 1 < (int)ac0.size() && !strcmp(ac0[ai + 1][1] | "", nmA) && dayNoOf(String((const char *)(ac0[ai + 1][0] | ""))) - dayNoOf(endD) == 1) { ai++; endD = (const char *)(ac0[ai][0] | ""); }
+      const int i = shownN++;
+      shownAcad[i] = dt + nmA;
+      showIf(s_pRow[i], true);
+      lv_obj_clear_flag(s_pRow[i], LV_OBJ_FLAG_CLICKABLE);   // 자세히 창은 학교 일정 사이트 일정만
+      const bool isToday = dt == td;
+      setTextIf(s_pRowT[i], isToday ? "오늘" : mdOf(dt).c_str());
+      setTextIf(s_pRowA[i], nmA);
+      String sub = endD != dt ? "~" + String(endD.substring(5, 7).toInt()) + "/" + endD.substring(8, 10).toInt() : String(strstr(ty, "휴") ? ty : "");
+      setTextIf(s_pRowB[i], sub.c_str());
+      setWidthIf(s_pRowA[i], sub.length() ? 254 : 354);
+      setBgIf(s_pRow[i], D_ROW); setBorderIf(s_pRow[i], D_LINE); setBorderWIf(s_pRow[i], 1);
+      setBgIf(lv_obj_get_parent(s_pRowT[i]), isToday ? NOW_TAG : D_LINE);
+      setTextColIf(s_pRowT[i], isToday ? NOW_TX : D_SUB);
+      setTextColIf(s_pRowA[i], D_TEXT); setTextColIf(s_pRowB[i], D_MUTED);
+    }
+    n = shownN;
+    for (int i = n; i < PRIN_ROWS; i++) showIf(s_pRow[i], false);
+  }
+  for (int i = 0; i < PRIN_ROWS && !shownN; i++) {
     if (i >= n) { showIf(s_pRow[i], false); continue; }
     showIf(s_pRow[i], true);
     const Cand &q = cand[i];
@@ -1692,7 +1771,7 @@ static void renderPrincipal() {
     setTextColIf(s_pRowA[i], cur ? C_TEXT : past ? D_MUTED : D_TEXT);
     setTextColIf(s_pRowB[i], cur ? C_MUTED : D_MUTED);
   }
-  if (!n) {   // 일정이 없거나 주소가 없을 때 안내 한 줄
+  if (!n && evOn) {   // 일정이 없거나 주소가 없을 때 안내 한 줄
     showIf(s_pRow[0], true);
     lv_obj_clear_flag(s_pRow[0], LV_OBJ_FLAG_CLICKABLE);
     setTextIf(s_pRowT[0], "-");
@@ -1713,6 +1792,8 @@ static void renderPrincipal() {
     const String dt = ac[ai][0] | "";
     if (dt < td) continue;
     const char *nmA = ac[ai][1] | "";
+    { bool dup = false; for (int q = 0; q < shownN; q++) if (shownAcad[q] == dt + nmA) dup = true;
+      if (dup) { while (ai + 1 < (int)ac.size() && !strcmp(ac[ai + 1][1] | "", nmA)) ai++; continue; } }   // 위 줄에 이미 나온 것
     String endD = dt;
     while (ai + 1 < (int)ac.size() && !strcmp(ac[ai + 1][1] | "", nmA) && dayNoOf(String((const char *)(ac[ai + 1][0] | ""))) - dayNoOf(endD) == 1) { ai++; endD = (const char *)(ac[ai][0] | ""); }
     const long left = dayNoOf(dt) - dayNoOf(td);
@@ -1726,6 +1807,16 @@ static void renderPrincipal() {
   }
   if (!k && s_pAcad[0]) { setTextIf(s_pAcad[0], "다가오는 학사 일정이 없습니다"); setTextColIf(s_pAcad[0], D_MUTED); showIf(s_pAcad[0], true); k = 1; }
   for (; k < 3; k++) showIf(s_pAcad[k], false);
+  showIf(s_pAcadBox, s_adm & ADM_DDAY);
+  // 급식 칸(관리자 항목): 오늘 점심 + 알레르기 번호
+  const bool mealOn = (s_adm & ADM_MEAL) && MEAL_ON;
+  showIf(s_pMealBox, mealOn);
+  if (mealOn) {
+    const bool mt = s_mealDate.length() && s_mealDate == td;
+    setTextIf(s_pMeal, !mt ? "급식 정보를 받는 중입니다" : s_mLunch.length() ? s_mLunch.c_str() : "오늘은 급식이 없습니다");
+    String al = mt && s_mAllergy.length() ? "알레르기 " + s_mAllergy : String("");
+    setTextIf(s_pMealA, al.c_str());
+  }
 }
 static int s_detailIdx = -1;                                   // 자세히 창에 보이는 일정(s_sched["items"] 번호)
 static lv_obj_t *s_dScroll = nullptr, *s_dPrev = nullptr, *s_dNext = nullptr;
@@ -3065,6 +3156,43 @@ static void onPcOnly(lv_event_t *) {   // [컴퓨터만]: 누를 때마다 켜�
   setStatus(s_pcOnly ? "컴퓨터만 연결합니다 · 와이파이를 쓰지 않아요" : "와이파이로 받습니다");
 }
 // 설정 장(460×446): 와이파이(점검표·목록·지우기·다시 켜기) · 볼 시간표 · 지금 받기 · 화면 색 · 상태 · 버전
+// 관리자 화면 항목 고르기(설정 [항목], 교장·교감실일 때만 보임). 고르면 바로 그리고 보드에 남긴다(NVS "adm")
+static lv_obj_t *s_admPop = nullptr;
+static void closeAdmPop() { if (s_admPop) { lv_obj_del_async(s_admPop); s_admPop = nullptr; } }
+static void showAdmPop() {
+  if (s_admPop) return;
+  s_admPop = box(lv_layer_top(), 0x000000, 0, 0);
+  lv_obj_set_style_bg_opa(s_admPop, LV_OPA_70, 0);
+  lv_obj_set_size(s_admPop, W, H); lv_obj_set_pos(s_admPop, 0, 0);
+  lv_obj_add_flag(s_admPop, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_event_cb(s_admPop, [](lv_event_t *) { closeAdmPop(); }, LV_EVENT_CLICKED, nullptr);
+  lv_obj_t *card = box(s_admPop, D_PANEL, D_SUB, 14);
+  lv_obj_set_size(card, W - 40, LV_SIZE_CONTENT); lv_obj_center(card);
+  lv_obj_add_flag(card, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_style_pad_all(card, 18, 0); lv_obj_set_style_pad_row(card, 10, 0);
+  label(card, &kr20, D_TEXT, "관리자 화면 항목");
+  label(card, &kr14, D_MUTED, "교장·교감실 화면에 보일 것을 고르세요");
+  static const struct { uint8_t bit; const char *name; } IT[] = {
+    {ADM_EVENTS, "학교 일정 · 행사"}, {ADM_DDAY, "학사일정 D-day"}, {ADM_AIR, "미세먼지 · 실외활동 안내"},
+    {ADM_DAYS, "수업일수(지난 날 / 전체)"}, {ADM_MEAL, "오늘 급식 · 알레르기"}};
+  for (const auto &it : IT) {
+    lv_obj_t *cb = lv_checkbox_create(card);
+    lv_checkbox_set_text(cb, it.name);
+    lv_obj_set_style_text_font(cb, &kr16, 0);
+    lv_obj_set_style_text_color(cb, lv_color_hex(D_TEXT), 0);
+    if (s_adm & it.bit) lv_obj_add_state(cb, LV_STATE_CHECKED);
+    lv_obj_add_event_cb(cb, [](lv_event_t *e) {
+      const uint8_t bit = (uint8_t)(uintptr_t)lv_event_get_user_data(e);
+      lv_obj_t *t = lv_event_get_target(e);
+      if (lv_obj_has_state(t, LV_STATE_CHECKED)) s_adm |= bit; else s_adm &= (uint8_t)~bit;
+      s_prefs.putUChar("adm", s_adm);
+      renderPrincipal();
+    }, LV_EVENT_VALUE_CHANGED, (void *)(uintptr_t)it.bit);
+  }
+  lv_obj_t *cb = mainButton(card, "닫기", 100, 36);
+  lv_obj_add_event_cb(cb, [](lv_event_t *) { closeAdmPop(); }, LV_EVENT_CLICKED, nullptr);
+}
 static void buildSettings() {
   lv_obj_t *p = panel(P_SET);
   lv_obj_set_pos(label(p, &kr20, D_TEXT, "와이파이"), 14, 12);
@@ -3101,7 +3229,11 @@ static void buildSettings() {
   lv_obj_set_style_text_font(lv_dropdown_get_list(s_ttPick), &kr16, 0);
   lv_dropdown_set_options(s_ttPick, "교장실 · 학교 일정\n교감실 · 학교 일정");   // 목록(index.json)을 받으면 fillPicker 가 채운다
   lv_obj_set_style_max_height(lv_dropdown_get_list(s_ttPick), 300, 0);
-  lv_obj_set_size(s_ttPick, PW - 12 - 104, 40); lv_obj_set_pos(s_ttPick, 104, 246);
+  lv_obj_set_size(s_ttPick, PW - 12 - 104 - 70, 40); lv_obj_set_pos(s_ttPick, 104, 246);
+  s_admBtn = button(p, "항목", 62, 40, D_ROW, D_TEXT);   // 관리자 화면 항목(교장·교감실일 때만)
+  lv_obj_set_pos(s_admBtn, PW - 12 - 62, 246);
+  lv_obj_add_event_cb(s_admBtn, [](lv_event_t *) { showAdmPop(); }, LV_EVENT_CLICKED, nullptr);
+  show(s_admBtn, s_principal);
   lv_obj_add_event_cb(s_ttPick, onPickTT, LV_EVENT_VALUE_CHANGED, nullptr);
   lv_obj_add_event_cb(s_ttPick, [](lv_event_t *) { s_idxReq = true; }, LV_EVENT_READY, nullptr);   // 목록을 열었다 → 다음 받기 때 목록도 새로
   lv_obj_t *bSync = mainButton(p, "지금 받기", PW - 24 - 130 - 6, 34);
@@ -3249,7 +3381,19 @@ static void buildPrincipal() {
     lv_obj_set_style_text_align(s_pRowB[i], LV_TEXT_ALIGN_RIGHT, 0); lv_obj_align(s_pRowB[i], LV_ALIGN_RIGHT_MID, -8, 0);
     show(s_pRow[i], false);
   }
-  lv_obj_t *ac = box(p, D_ROW, D_LINE, 12);   // 학사 D-day 3줄
+  {   // 급식 칸(관리자 항목 '급식'을 켜면 일정 4·5번째 줄 자리에)
+    s_pMealBox = box(p, D_ROW, D_LINE, 8);
+    lv_obj_set_size(s_pMealBox, RW, 2 * RP - 2); lv_obj_set_pos(s_pMealBox, RX, RY0 + 3 * RP);
+    lv_obj_t *tb = box(s_pMealBox, D_LINE, 0, 6);
+    lv_obj_set_size(tb, TW, 2 * RP - 8); lv_obj_align(tb, LV_ALIGN_LEFT_MID, 3, 0);
+    s_pMealT = label(tb, &kr14, D_SUB, "점심"); lv_obj_center(s_pMealT);
+    s_pMeal = label(s_pMealBox, &kr14, D_TEXT, "");
+    lv_obj_set_width(s_pMeal, RW - TW - 22); lv_label_set_long_mode(s_pMeal, LV_LABEL_LONG_DOT); lv_obj_set_pos(s_pMeal, TW + 10, 5);
+    s_pMealA = label(s_pMealBox, &kr14, D_MUTED, "");
+    lv_obj_set_width(s_pMealA, RW - TW - 22); lv_label_set_long_mode(s_pMealA, LV_LABEL_LONG_DOT); lv_obj_set_pos(s_pMealA, TW + 10, 29);
+    show(s_pMealBox, false);
+  }
+  lv_obj_t *ac = s_pAcadBox = box(p, D_ROW, D_LINE, 12);   // 학사 D-day 3줄
   lv_obj_set_size(ac, CW, 70); lv_obj_set_pos(ac, P, 366);
   for (int i = 0; i < 3; i++) {
     s_pAcad[i] = label(ac, &kr14, D_SUB, "");
@@ -3401,7 +3545,7 @@ static void rebuildUi() {
   s_th = &THEMES[s_themeIdx];
   lv_obj_clean(lv_layer_top());          // 덮개 창(비밀번호·자판·일정 자세히)은 맨 위 층에 있다
   lv_obj_clean(lv_scr_act());
-  s_pwBg = s_pwBox = s_kb = s_pDetail = s_deckHelp = nullptr;
+  s_pwBg = s_pwBox = s_kb = s_pDetail = s_deckHelp = s_admPop = nullptr;
   for (int i = 0; i < THEME_N; i++) s_themeBtn[i] = nullptr;
   s_modeShown = -1;                      // 교장·일반 판을 새 물체에 다시 적용
   buildUI();
@@ -3608,6 +3752,7 @@ void setup() {
   s_pickName = s_prefs.getString("ttname", BOARD_DEFAULT_TT);
   s_lastOkT = (time_t)s_prefs.getULong("lastok", 0);
   s_pcOnly = s_prefs.getBool("pconly", false);
+  s_adm = s_prefs.getUChar("adm", s_adm);   // 관리자 화면 항목
   s_themeIdx = constrain(s_prefs.getInt("theme", 0), 0, THEME_N - 1);   // 화면 색(buildUI 전에)
   s_th = &THEMES[s_themeIdx];
   s_ttFileKnown = s_prefs.isKey("ttfile");                               // 지난번 받던 시간표 파일(이름이 바뀌어도 찾는다)
