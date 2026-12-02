@@ -11,8 +11,11 @@
 #   - ESP32-S3 · 플래시 16MB · PSRAM 8MB 가 아니면 건너뛴다.
 #   - 구운 보드의 MAC 은 done 파일에 남겨, 다시 꽂아도 또 굽지 않는다.
 #   - 굽는 동안 탭덱이 포트를 놓도록 %TEMP%\deck_helper.stop 을 만들었다가 지운다.
-# 이미지(firmware.factory.bin)는 부트로더·파티션·앱을 합친 것이라 0x0 에 한 번에 쓴다(새 보드의 공장 파티션도 바뀐다).
-# 저장한 와이파이(NVS)는 지우지 않는다(지우기 명령을 쓰지 않는다).
+# -Image 는 둘 중 하나:
+#   폴더(권장) — bootloader.bin·partitions.bin·boot_app0.bin·firmware.bin 을 0x0·0x8000·0xe000·0x10000 에 따로 쓴다.
+#                설정 자리(NVS 0x9000~0xdfff)는 건드리지 않아, 이미 쓰던 보드의 와이파이·컴퓨터만·볼 시간표가 남는다.
+#   파일 firmware.factory.bin — 0x0 에 한 번에 쓴다. 이 합친 그림은 NVS 자리를 빈칸(FF)으로 채워서
+#                설정이 모두 지워진다(새 보드만 괜찮다, 2026-12-02 확인).
 # 이 파일은 UTF-8 BOM 으로 저장해야 한다(Windows PowerShell 5.1 이 한글을 깨뜨리지 않게).
 param(
   [Parameter(Mandatory = $true)][string]$Image,
@@ -24,7 +27,16 @@ $ErrorActionPreference = 'Continue'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $env:PYTHONIOENCODING = 'utf-8'; $env:PYTHONUTF8 = '1'
 if (-not (Test-Path $Image)) { Write-Host "X 이미지가 없어요: $Image" -ForegroundColor Red; exit 1 }
-if (-not $Done) { $Done = Join-Path (Split-Path -Parent $Image) 'done.txt' }
+$isDir = Test-Path $Image -PathType Container
+if ($isDir) {
+  $parts = @('bootloader.bin', 'partitions.bin', 'boot_app0.bin', 'firmware.bin') | ForEach-Object { Join-Path $Image $_ }
+  foreach ($f in $parts) { if (-not (Test-Path $f)) { Write-Host "X 폴더에 $([IO.Path]::GetFileName($f)) 가 없어요" -ForegroundColor Red; exit 1 } }
+  $flashArgs = @('0x0', $parts[0], '0x8000', $parts[1], '0xe000', $parts[2], '0x10000', $parts[3])
+} else {
+  Write-Host "! 합친 그림(파일)으로 구우면 보드에 저장된 설정(와이파이 등)이 지워져요. 새 보드만 이렇게 하세요." -ForegroundColor Yellow
+  $flashArgs = @('0x0', $Image)
+}
+if (-not $Done) { $Done = Join-Path $(if ($isDir) { $Image } else { Split-Path -Parent $Image }) 'done.txt' }
 $stop = Join-Path $env:TEMP 'deck_helper.stop'
 function Say($t, $c = 'Gray') { Write-Host ("{0:HH:mm:ss} {1}" -f (Get-Date), $t) -ForegroundColor $c }
 $usbMac = @{}   # 포트 → USB 일련번호(ESP32-S3 칩 내장 USB 는 이것이 MAC 이다 — 보드를 건드리지 않고 '이미 구운 보드'를 알아본다)
@@ -88,7 +100,7 @@ s.close(); print(b.decode('utf-8','replace')[-600:])
       Say "  굽는 중… ($mac)"
       # 다 구운 뒤에도 USB(RTS)로 다시 시작시키지 않는다: 4인치는 그렇게 다시 켜면 도우미 칩(CH32)이 흔들려 부저가 울린다(사용자 지적 2026-11-29).
       # 보드는 굽기 모드로 멈춰 있다가, 뽑았다 다시 꽂으면 새 펌웨어로 켜진다.
-      $w = Esptool @('--chip', 'esp32s3', '--port', $port, '--baud', '921600', '--after', 'no-reset', 'write-flash', '0x0', $Image) 240
+      $w = Esptool (@('--chip', 'esp32s3', '--port', $port, '--baud', '921600', '--after', 'no-reset', 'write-flash') + $flashArgs) 240
       if ($w -match 'Hash of data verified') {
         $count++
         if ($mac) { $doneMacs[$mac] = $true }
