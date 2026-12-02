@@ -1832,7 +1832,8 @@ static void renderPrincipal() {
     const long left = dayNoOf(dt) - dayNoOf(td);
     String when = mdOf(dt);
     if (endD != dt) when += "~" + String(endD.substring(5, 7).toInt()) + "/" + endD.substring(8, 10).toInt();
-    String line = String(nmA) + "  ·  " + when + "  ·  " + (left == 0 ? String("오늘") : String("D-") + left);
+    String line = String(nmA) + "  ·  " + when;
+    if (tv) line += "  ·  " + (left == 0 ? String("오늘") : String("D-") + left);   // 시각을 모르면(켠 직후) D-숫자를 쓰지 않는다
     setTextIf(s_pAcad[k], line.c_str());
     setTextColIf(s_pAcad[k], left == 0 ? NOW_TAG : left <= 3 ? D_TEXT : D_SUB);
     showIf(s_pAcad[k], true);
