@@ -2091,6 +2091,9 @@ static void refreshWifiLabel() {
   else snprintf(info, sizeof info, "%s\n'%s' 저장됨%s", ok2, ssid.c_str(), bat);
   setTextIf(s_wifiInfo, info);
 }
+// 전압 부족 막기(2026-12-02): 허브·긴 선·배터리로 켠 보드가 와이파이 찾기에서 '전압 부족'으로 다시 켜졌다.
+// 보내는 세기를 15dBm 으로 낮추고(교실 공유기에는 충분), 찾기는 신호를 보내지 않고 듣기만 한다(passive).
+static void wifiLowPower() { WiFi.setTxPower(WIFI_POWER_15dBm); }
 static void wifiOff() { if (WiFi.getMode() == WIFI_OFF) return; WiFi.disconnect(true, false); WiFi.mode(WIFI_OFF); }
 static const char *wifiReasonText(int r) {
   switch (r) {
@@ -2123,6 +2126,7 @@ static void startSync() {
   lcdSlow(true);   // 받는 동안 화면 박자를 낮춘다
   WiFi.persistent(false);
   WiFi.mode(WIFI_STA);
+  wifiLowPower();
   WiFi.setAutoReconnect(false);
   s_wifiReason = 0; s_retried = false;
   s_coreRetry = false;                                       // 10분 뒤 한 번 더는 이번 받기로 다 썼다
@@ -3916,8 +3920,8 @@ void loop() {
   // 와이파이 찾기: 찾는 동안만 켠다
   if (s_scanReq) {
     s_scanReq = false;
-    if (s_sync == SYNC_IDLE) { lcdSlow(true); WiFi.mode(WIFI_STA); }
-    int n = WiFi.scanNetworks(false, false);
+    if (s_sync == SYNC_IDLE) { lcdSlow(true); WiFi.mode(WIFI_STA); wifiLowPower(); delay(150); }   // 켜는 순간의 큰 전류가 가라앉게 잠깐
+    int n = WiFi.scanNetworks(false, false, true, 200);   // 듣기만 하는 찾기(채널마다 0.2초, 모두 3초쯤) — 전류가 적다
     lock();
     lv_obj_clean(s_wifiList);
     if (n <= 0) lv_list_add_text(s_wifiList, "찾은 와이파이가 없습니다");
