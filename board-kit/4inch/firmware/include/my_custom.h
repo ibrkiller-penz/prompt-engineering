@@ -28,3 +28,8 @@
 #ifndef MY_DRAW_N
 #define MY_DRAW_N 25
 #endif
+
+// 하교 전 점검표(초등 모드): 오늘 마지막 수업이 끝나면 교실 화면에 한 번 뜹니다. 항목은 4~6개가 알맞아요
+#ifndef MY_CHECKS
+#define MY_CHECKS { "창문 닫기", "불 끄기", "알림장 확인", "의자 올리기" }
+#endif

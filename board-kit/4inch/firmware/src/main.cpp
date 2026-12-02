@@ -446,6 +446,7 @@ static bool afterSchool() { return timeValid() && nowMin() >= toMin("16:30"); } 
 enum Page { P_CLOCK = 0, P_TODAY, P_WEEK, P_DECK, P_FIND, P_SET, P_COUNT };
 static void goPage(int p);
 static void renderPrincipal();
+static void showChkPop();
 static void renderSchedList();
 static void refreshStale();
 static void applyMode();
@@ -454,6 +455,7 @@ static lv_obj_t *s_tv, *s_tile[P_COUNT], *s_dot[P_COUNT];
 static int s_page = P_CLOCK;
 // ① 시계
 static lv_obj_t *s_big, *s_bigDate, *s_dday, *s_band, *s_bandSep, *s_nowTag, *s_nextTag, *s_nowLbl, *s_nextLbl;
+static lv_obj_t *s_nowBar = nullptr;   // 초등: '지금' 줄 아래 남은 시간 막대(교시·점심·쉬는 시간이 얼마나 지났나, 2026-12-02)
 static lv_obj_t *s_info, *s_duty, *s_mealTitle, *s_meal;
 // ② 오늘
 static lv_obj_t *s_dayTitle, *s_dayTag, *s_dayClock;
@@ -602,6 +604,23 @@ static void renderBand() {
     setTextIf(s_nowLbl, t.c_str());
     setBand(false);
     return;
+  }
+  {   // 초등: 남은 시간 막대 — 지금 교시(시험 날 제외)·점심·쉬는 시간이 얼마나 지났나
+    int a = -1, b = -1;
+    if (ELEM && nm >= 0) {
+      if (nowP >= 0 && !exam) { a = toMin(PERIOD_START[nowP]); b = a + PERIOD_MIN; }
+      else if (nm >= toMin(LUNCH_FROM) && nm < toMin(LUNCH_TO)) { a = toMin(LUNCH_FROM); b = toMin(LUNCH_TO); }
+      else if (nextP >= 0 && nm >= toMin(PERIOD_START[0])) {
+        b = toMin(PERIOD_START[nextP]); a = toMin(PERIOD_START[0]);
+        for (int p = 0; p < 7; p++) { const int e = toMin(PERIOD_START[p]) + PERIOD_MIN; if (e <= nm && e > a) a = e; }
+        if (toMin(LUNCH_TO) <= nm && toMin(LUNCH_TO) > a) a = toMin(LUNCH_TO);
+      }
+    }
+    const bool on = a >= 0 && b > a && nm >= a && nm < b;
+    if (s_nowBar) {
+      showIf(s_nowBar, on);
+      if (on) lv_bar_set_value(s_nowBar, (nm - a) * 100 / (b - a), LV_ANIM_OFF);
+    }
   }
   String now;
   if (nowP >= 0) {
@@ -1162,6 +1181,7 @@ static void renderMeal() {
   const String &menu = dinner ? s_mDinner : s_mLunch;
   if (!today) setTextIf(s_meal, "급식 정보를 받는 중입니다");
   else if (!menu.length()) setTextIf(s_meal, "오늘은 급식이 없습니다");
+  else if (ELEM && !dinner && s_mAllergy.length()) { String m = menu + "\n알레르기 " + s_mAllergy; setTextIf(s_meal, m.c_str()); }   // 초등: 알레르기 번호 한 줄
   else setTextIf(s_meal, menu.c_str());
 }
 
@@ -2629,6 +2649,7 @@ static void deckPoll(uint32_t ms) {
         Serial.printf("@pconly ok %d\n", on ? 1 : 0);
       }
       else if (!strcmp(buf, "@shot")) screenShot();
+      else if (!strcmp(buf, "@chk")) { lock(); showChkPop(); lv_disp_trig_activity(NULL); unlock(); }   // 하교 점검표 미리 보기(시험용)
       else if (!strcmp(buf, "@deckhelp")) { lock(); showDeckHelp(); lv_disp_trig_activity(NULL); unlock(); }   // 도우미 안내 창 미리 보기(화면 찍기 시험용)
       else if (!strncmp(buf, "@view ", 6)) { const int v = atoi(buf + 6); if (v >= 0 && v < P_COUNT) { lock(); goPage(v); lv_disp_trig_activity(NULL); unlock(); Serial.printf("@view ok %d\n", v); } }
       else if (!strncmp(buf, "@theme ", 7)) {
@@ -2832,6 +2853,13 @@ static void buildClock() {
     return l;
   };
   s_nowTag = tag("지금", 5, NOW_TAG, NOW_TX); s_nowLbl = line(5);
+  s_nowBar = lv_bar_create(s_band);   // 남은 시간 막대(초등만 보인다)
+  lv_obj_set_size(s_nowBar, CW - 68, 3); lv_obj_set_pos(s_nowBar, 56, 28);
+  lv_obj_set_style_bg_color(s_nowBar, lv_color_hex(D_LINE), 0); lv_obj_set_style_bg_opa(s_nowBar, LV_OPA_COVER, 0);
+  lv_obj_set_style_bg_color(s_nowBar, lv_color_hex(NOW_TAG), LV_PART_INDICATOR);
+  lv_obj_set_style_radius(s_nowBar, 2, 0); lv_obj_set_style_radius(s_nowBar, 2, LV_PART_INDICATOR);
+  lv_bar_set_range(s_nowBar, 0, 100);
+  show(s_nowBar, false);
   s_bandSep = box(s_band, D_LINE, 0, 0);
   lv_obj_set_size(s_bandSep, CW - 20, 1); lv_obj_set_pos(s_bandSep, 8, 33);
   s_nextTag = tag("다음", 37, D_LINE, D_SUB); s_nextLbl = line(37);
@@ -3530,6 +3558,59 @@ static void buildUI() {
 }
 
 // ── 시계 (분이 바뀔 때만 그린다) ──
+// 하교 전 점검표(초등 교실 화면, 2026-12-02): 오늘 마지막 수업이 끝나면 한 번 뜬다. 항목은 my_custom.h 의 MY_CHECKS
+#ifndef MY_CHECKS
+#define MY_CHECKS { "창문 닫기", "불 끄기", "알림장 확인", "의자 올리기" }
+#endif
+static lv_obj_t *s_chkPop = nullptr;
+static String s_chkDay;   // 오늘 이미 띄웠나(날짜)
+static void closeChkPop() { if (s_chkPop) { lv_obj_del_async(s_chkPop); s_chkPop = nullptr; } }
+static void showChkPop() {
+  if (s_chkPop) return;
+  s_chkPop = box(lv_layer_top(), 0x000000, 0, 0);
+  lv_obj_set_style_bg_opa(s_chkPop, LV_OPA_70, 0);
+  lv_obj_set_size(s_chkPop, W, H); lv_obj_set_pos(s_chkPop, 0, 0);
+  lv_obj_add_flag(s_chkPop, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_t *card = box(s_chkPop, D_PANEL, D_SUB, 14);
+  lv_obj_set_size(card, W - 60, LV_SIZE_CONTENT); lv_obj_center(card);
+  lv_obj_add_flag(card, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_style_pad_all(card, 18, 0); lv_obj_set_style_pad_row(card, 12, 0);
+  label(card, &kr20, D_TEXT, "하교 전 점검");
+  static const char *IT[] = MY_CHECKS;
+  for (const char *it : IT) {
+    lv_obj_t *cb = lv_checkbox_create(card);
+    lv_checkbox_set_text(cb, it);
+    lv_obj_set_style_text_font(cb, &kr20, 0);
+    lv_obj_set_style_text_color(cb, lv_color_hex(D_TEXT), 0);
+    lv_obj_add_event_cb(cb, [](lv_event_t *e) {   // 다 체크하면 닫는다
+      lv_obj_t *card = lv_obj_get_parent(lv_event_get_target(e));
+      bool all = true;
+      for (uint32_t i = 0; i < lv_obj_get_child_cnt(card); i++) {
+        lv_obj_t *c = lv_obj_get_child(card, i);
+        if (lv_obj_check_type(c, &lv_checkbox_class) && !lv_obj_has_state(c, LV_STATE_CHECKED)) all = false;
+      }
+      if (all) closeChkPop();
+    }, LV_EVENT_VALUE_CHANGED, nullptr);
+  }
+  lv_obj_t *b = button(card, "닫기", 100, 36, D_ROW, D_TEXT);
+  lv_obj_add_event_cb(b, [](lv_event_t *) { closeChkPop(); }, LV_EVENT_CLICKED, nullptr);
+}
+static void chkPoll(int nm) {   // 1분마다: 오늘 마지막 수업이 끝난 뒤 한 시간 안이면 한 번 띄운다
+  if (!ELEM || s_principal || !timeValid() || !s_ttLoaded) return;
+  const String td = todayIso();
+  if (s_chkDay == td) return;
+  int lastP = -1;
+  for (JsonObject w : s_tt["weeks"].as<JsonArray>())
+    for (JsonObject d : w["days"].as<JsonArray>()) {
+      if (td != (const char *)(d["date"] | "") || !strcmp(d["type"] | "", "holiday")) continue;
+      JsonArray cells = d["cells"].as<JsonArray>();
+      for (int p = 0; p < 7; p++) if (*(const char *)(cells[p][1] | "")) lastP = p;
+    }
+  if (lastP < 0) return;
+  const int end = toMin(PERIOD_START[lastP]) + PERIOD_MIN;
+  if (nm >= end && nm < end + 60) { s_chkDay = td; showChkPop(); }
+}
 static void tickMinute(const struct tm &tm) {
   static const char *WD[7] = {"일", "월", "화", "수", "목", "금", "토"};
   setTextFmtIf(s_big, "%02d:%02d", tm.tm_hour, tm.tm_min);
@@ -3543,6 +3624,7 @@ static void tickMinute(const struct tm &tm) {
   }
   renderTT();     // 교장 모드면 안에서 renderPrincipal·renderSchedList 만 그린다(위 시계 글을 먼저 바꿔야 한다)
   renderMeal();
+  chkPoll(tm.tm_hour * 60 + tm.tm_min);
   refreshStale();
   if (!ELEM && s_page == P_FIND) renderFinder();
   if (s_page == P_SET) refreshWifiLabel();   // '다음 받기' 시각
@@ -3558,7 +3640,7 @@ static void rebuildUi() {
   s_th = &THEMES[s_themeIdx];
   lv_obj_clean(lv_layer_top());          // 덮개 창(비밀번호·자판·일정 자세히)은 맨 위 층에 있다
   lv_obj_clean(lv_scr_act());
-  s_pwBg = s_pwBox = s_kb = s_pDetail = s_deckHelp = s_admPop = nullptr;
+  s_pwBg = s_pwBox = s_kb = s_pDetail = s_deckHelp = s_admPop = s_chkPop = nullptr;
   for (int i = 0; i < THEME_N; i++) s_themeBtn[i] = nullptr;
   s_modeShown = -1;                      // 교장·일반 판을 새 물체에 다시 적용
   buildUI();
