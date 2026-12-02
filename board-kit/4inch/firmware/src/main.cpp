@@ -1637,6 +1637,18 @@ static int schedSorted(int *idx, int maxn) {
   return n;
 }
 // 교장 화면: 시계 + 학교 지금 + 일정 5줄 + 학사 D-day 3줄 (분이 바뀔 때·받은 뒤에만 부른다)
+// 학사 일정 i 번째부터 같은 이름이 날마다 이어지는 끝 날. 사이에 다른 이름이 끼어 있어도 잇는다(1/1 겨울방학·신정, 2026-12-02)
+static String acadRunEnd(JsonArray ac, int i) {
+  const char *nm = ac[i][1] | "";
+  String endD = ac[i][0] | "";
+  for (int j = i + 1; j < (int)ac.size(); j++) {
+    const String dj = ac[j][0] | "";
+    const long gap = dayNoOf(dj) - dayNoOf(endD);
+    if (gap > 1) break;
+    if (gap == 1 && !strcmp(ac[j][1] | "", nm)) endD = dj;
+  }
+  return endD;
+}
 static void renderPrincipal() {
   if (!s_prinPanel) return;
   const bool tv = timeValid();
@@ -1716,17 +1728,19 @@ static void renderPrincipal() {
   int nextI = -1;
   for (int i = 0; i < n; i++) if (cand[i].today && cand[i].m > nm && cand[i].m < 24 * 60 && nextI < 0) nextI = i;
   JsonArray its = s_sched["items"].as<JsonArray>();
-  static String shownAcad[PRIN_ROWS]; int shownN = 0;   // 학사 일정으로 채운 줄(아래 D-day 에서 겹치지 않게)
+  static String runNm[8], runEnd[8]; int runN = 0, shownN = 0;   // 묶어 보인 학사 일정(이름, 끝 날) — 뒤에서 다시 나오지 않게
+  auto consumed = [&](const char *nmA, const String &d) { for (int q = 0; q < runN; q++) if (runNm[q] == nmA && d <= runEnd[q]) return true; return false; };
+  auto addRun = [&](const char *nmA, const String &e) { if (runN < 8) { runNm[runN] = nmA; runEnd[runN] = e; runN++; } };
   if (evOn && !cn) {   // 학교 일정 사이트가 없으면(나이스 학사일정만) 다가오는 학사 일정으로 줄을 채운다. 같은 이름이 이어지면 묶는다
     JsonArray ac0 = s_sched["acad"].as<JsonArray>();
     for (int ai = 0; ai < (int)ac0.size() && shownN < maxRows; ai++) {
       const String dt = ac0[ai][0] | "";
       if (dt < td) continue;
       const char *nmA = ac0[ai][1] | "", *ty = ac0[ai][2] | "";
-      String endD = dt;
-      while (ai + 1 < (int)ac0.size() && !strcmp(ac0[ai + 1][1] | "", nmA) && dayNoOf(String((const char *)(ac0[ai + 1][0] | ""))) - dayNoOf(endD) == 1) { ai++; endD = (const char *)(ac0[ai][0] | ""); }
+      if (consumed(nmA, dt)) continue;
+      const String endD = acadRunEnd(ac0, ai);
+      addRun(nmA, endD);
       const int i = shownN++;
-      shownAcad[i] = dt + nmA;
       showIf(s_pRow[i], true);
       lv_obj_clear_flag(s_pRow[i], LV_OBJ_FLAG_CLICKABLE);   // 자세히 창은 학교 일정 사이트 일정만
       const bool isToday = dt == td;
@@ -1792,10 +1806,9 @@ static void renderPrincipal() {
     const String dt = ac[ai][0] | "";
     if (dt < td) continue;
     const char *nmA = ac[ai][1] | "";
-    { bool dup = false; for (int q = 0; q < shownN; q++) if (shownAcad[q] == dt + nmA) dup = true;
-      if (dup) { while (ai + 1 < (int)ac.size() && !strcmp(ac[ai + 1][1] | "", nmA)) ai++; continue; } }   // 위 줄에 이미 나온 것
-    String endD = dt;
-    while (ai + 1 < (int)ac.size() && !strcmp(ac[ai + 1][1] | "", nmA) && dayNoOf(String((const char *)(ac[ai + 1][0] | ""))) - dayNoOf(endD) == 1) { ai++; endD = (const char *)(ac[ai][0] | ""); }
+    if (consumed(nmA, dt)) continue;   // 위 줄이나 앞 D-day 에 이미 묶어 나온 것
+    const String endD = acadRunEnd(ac, ai);
+    addRun(nmA, endD);
     const long left = dayNoOf(dt) - dayNoOf(td);
     String when = mdOf(dt);
     if (endD != dt) when += "~" + String(endD.substring(5, 7).toInt()) + "/" + endD.substring(8, 10).toInt();
