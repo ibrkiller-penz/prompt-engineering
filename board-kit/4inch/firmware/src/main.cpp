@@ -1413,8 +1413,52 @@ static String cutUtf8(const char *s, size_t maxB) {   // UTF-8 글자 경계에�
   while (maxB > 0 && ((uint8_t)s[maxB] & 0xC0) == 0x80) maxB--;
   return String(s).substring(0, maxB) + "...";
 }
-// 학교 일정 사이트(구글 앱스 스크립트) 화면 글에서 일정을 꺼내 /sched.json 에 둔다(와이파이 받기·컴퓨터 받기가 함께 쓴다)
+// 받은 일정 자료({"schedules":[..], "academic":[..]})를 걸러 /sched.json 에 둔다
+static bool applySchedule(JsonDocument &src) {
+  bool ok = false;
+  // 오늘 하루 전 ~ 30일 뒤 일정, 오늘 ~ 60일 뒤 학사 일정만 남긴다
+  const String today = todayIso();
+  auto addDays = [](const String &iso, int n) { struct tm t = {}; t.tm_year = iso.substring(0, 4).toInt() - 1900; t.tm_mon = iso.substring(5, 7).toInt() - 1; t.tm_mday = iso.substring(8, 10).toInt() + n; t.tm_hour = 12; mktime(&t); char b[11]; strftime(b, sizeof b, "%Y-%m-%d", &t); return String(b); };
+  const String from = addDays(today, -1), to = addDays(today, 30), to2 = addDays(today, 60);
+  JsonDocument out(&s_alloc);
+  JsonArray items = out["items"].to<JsonArray>(), acad = out["acad"].to<JsonArray>();
+  for (JsonObject x : src["schedules"].as<JsonArray>()) {
+    const char *sd = x["startDate"] | "", *ed = x["endDate"] | "";
+    const String end = *ed ? String(ed) : String(sd);
+    if (end < from || String(sd) > to) continue;
+    JsonArray r = items.add<JsonArray>();
+    r.add(sd); r.add(end); r.add(x["time"] | ""); r.add(x["title"] | ""); r.add(x["place"] | ""); r.add(x["dept"] | ""); r.add(x["manager"] | ""); r.add(cutUtf8(x["content"] | "", 400));
+  }
+  for (JsonObject x : src["academic"].as<JsonArray>()) {   // 학사 일정은 날짜순으로 넣는다
+    const char *dt = x["date"] | "";
+    if (String(dt) < today || String(dt) > to2) continue;
+    JsonArray r = acad.add<JsonArray>();
+    r.add(dt); r.add(x["name"] | ""); r.add(x["type"] | "");
+    for (int q = (int)acad.size() - 1; q > 0 && strcmp(acad[q - 1][0] | "", acad[q][0] | "") > 0; q--) {
+      JsonDocument t1(&s_alloc); t1.set(acad[q - 1]); acad[q - 1].set(acad[q]); acad[q].set(t1);
+    }
+  }
+  const bool empty = !items.size() && src["schedules"].as<JsonArray>().size() > 0;   // 거르다 다 빠졌으면 이상하다 → 예전 것을 둔다
+  if (!empty) {
+    String js; serializeJson(out, js);
+    saveAtomic("/sched.json", js);
+    lock(); s_sched = std::move(out); unlock();
+    ok = true;
+  }
+  return ok;
+}
+// 학교 일정 자료 읽기(와이파이 받기·컴퓨터 받기가 함께 쓴다). 두 가지 모양을 받는다:
+//  ① 그냥 JSON — 나이스 학사일정으로 만든 파일 등(build_naeseong_tt.py 의 sched.json, 2026-12-02)
+//  ② 학교 일정 사이트(구글 앱스 스크립트) 화면 글 — 그 안의 application/json 덩어리를 꺼낸다
 static bool parseSchedule(String &raw) {
+  int s = 0;
+  while (s < (int)raw.length() && isspace((unsigned char)raw[s])) s++;
+  if (s < (int)raw.length() && raw[s] == '{') {
+    JsonDocument src(&s_alloc);
+    const bool good = !deserializeJson(src, raw.c_str() + s);
+    raw = String();                                         // 메모리 돌려주기
+    return good && applySchedule(src);
+  }
   bool ok = false;
   const int a0 = raw.indexOf(R"X(goog.script.init(")X");
   const int a1 = a0 >= 0 ? raw.indexOf(R"X(", ")X", a0) : -1;
@@ -1428,37 +1472,7 @@ static bool parseSchedule(String &raw) {
       const int j = B.indexOf(R"X(type="application/json">)X");
       if (j >= 0) {
         JsonDocument src(&s_alloc);
-        if (!deserializeJson(src, B.c_str() + j + 24)) {
-          // 오늘 하루 전 ~ 30일 뒤 일정, 오늘 ~ 60일 뒤 학사 일정만 남긴다
-          const String today = todayIso();
-          auto addDays = [](const String &iso, int n) { struct tm t = {}; t.tm_year = iso.substring(0, 4).toInt() - 1900; t.tm_mon = iso.substring(5, 7).toInt() - 1; t.tm_mday = iso.substring(8, 10).toInt() + n; t.tm_hour = 12; mktime(&t); char b[11]; strftime(b, sizeof b, "%Y-%m-%d", &t); return String(b); };
-          const String from = addDays(today, -1), to = addDays(today, 30), to2 = addDays(today, 60);
-          JsonDocument out(&s_alloc);
-          JsonArray items = out["items"].to<JsonArray>(), acad = out["acad"].to<JsonArray>();
-          for (JsonObject x : src["schedules"].as<JsonArray>()) {
-            const char *sd = x["startDate"] | "", *ed = x["endDate"] | "";
-            const String end = *ed ? String(ed) : String(sd);
-            if (end < from || String(sd) > to) continue;
-            JsonArray r = items.add<JsonArray>();
-            r.add(sd); r.add(end); r.add(x["time"] | ""); r.add(x["title"] | ""); r.add(x["place"] | ""); r.add(x["dept"] | ""); r.add(x["manager"] | ""); r.add(cutUtf8(x["content"] | "", 400));
-          }
-          for (JsonObject x : src["academic"].as<JsonArray>()) {   // 학사 일정은 날짜순으로 넣는다
-            const char *dt = x["date"] | "";
-            if (String(dt) < today || String(dt) > to2) continue;
-            JsonArray r = acad.add<JsonArray>();
-            r.add(dt); r.add(x["name"] | ""); r.add(x["type"] | "");
-            for (int q = (int)acad.size() - 1; q > 0 && strcmp(acad[q - 1][0] | "", acad[q][0] | "") > 0; q--) {
-              JsonDocument t1(&s_alloc); t1.set(acad[q - 1]); acad[q - 1].set(acad[q]); acad[q].set(t1);
-            }
-          }
-          const bool empty = !items.size() && src["schedules"].as<JsonArray>().size() > 0;   // 거르다 다 빠졌으면 이상하다 → 예전 것을 둔다
-          if (!empty) {
-            String js; serializeJson(out, js);
-            saveAtomic("/sched.json", js);
-            lock(); s_sched = std::move(out); unlock();
-            ok = true;
-          }
-        }
+        if (!deserializeJson(src, B.c_str() + j + 24)) ok = applySchedule(src);
       }
     }
   }

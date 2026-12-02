@@ -9,7 +9,7 @@
 #define SUNEUNG_DATE ""             // 초등: 수능 D-day 숨김
 #define WEATHER_LAT "35.2047"
 #define WEATHER_LON "129.0857"
-#define SCHEDULE_URL ""
+#define SCHEDULE_URL "https://seontaek4-board.web.app/naeseong/sched.json"   // 나이스 학사일정으로 만든 학교 일정(build_naeseong_tt.py --sched) — 교장실 모드 일정·D-day
 // 초등 보통 시각(공공 자료에 없음): 40분 수업, 점심 12:20~13:20. 7교시 칸은 비어 있다
 #define BOARD_PERIOD_START { "09:00", "09:50", "10:50", "11:40", "13:20", "14:10", "15:00" }
 #define BOARD_PERIOD_MIN 40
