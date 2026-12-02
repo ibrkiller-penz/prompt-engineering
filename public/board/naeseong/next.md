@@ -1,4 +1,4 @@
-# 내성초 알림판 — 이어서 하기 (2026-12-02)
+# 내성초등학교 피지컬 컴퓨팅 — 이어서 하기 (2026-12-02)
 
 > 밖에서 이어서 작업할 때 이 파일을 Claude에게 보여 주면 됩니다.
 > 주소: https://penedu.web.app/board/naeseong/next.md
@@ -6,7 +6,7 @@
 ## 바로 쓰는 주소
 | 무엇 | 주소 |
 |---|---|
-| 내성초 연수 첫 쪽 | https://penedu.web.app/board/naeseong |
+| 내성초등학교 피지컬 컴퓨팅 첫 쪽 | https://penedu.web.app/board/naeseong |
 | 웹에서 굽기(크롬·엣지) | https://penedu.web.app/board/naeseong/flash/ |
 | 연수 교안(발표 화면 + 따라 하기) | https://penedu.web.app/board/naeseong/gyoan/ |
 | 학사일정 자료(보드가 받는 것) | https://seontaek4-board.web.app/naeseong/sched.json |

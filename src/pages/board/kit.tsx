@@ -13,7 +13,7 @@ export const BOARD_PAGES = [
   { to: "/board/shake", label: "화면 흔들림", end: false },
   { to: "/board/help", label: "막힐 때", end: false },
   { to: "/board/brief", label: "AI 작업지시서", end: false },
-  { to: "/board/naeseong", label: "내성초 연수", end: false },
+  { to: "/board/naeseong", label: "내성초 피지컬 컴퓨팅", end: false },
 ] as const;
 
 export function PageTitle({ tag, title, lead }: { tag: string; title: string; lead?: ReactNode }) {

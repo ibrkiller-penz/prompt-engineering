@@ -8,8 +8,8 @@ export default function Naeseong() {
   return (
     <>
       <PageTitle
-        tag="연수 · 내성초"
-        title="내성초 알림판 연수"
+        tag="연수 · 4인치 교실 알림판"
+        title="내성초등학교 피지컬 컴퓨팅"
         lead="부산 내성초 4인치 알림판(초등 모드 + 교장·교감실 화면)을 굽고, 연수 교안을 보고, 이어서 고칠 때 쓰는 쪽이에요."
       />
 
