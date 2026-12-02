@@ -1,0 +1,69 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>따라 하기 안내서</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--muted:#5b6168;--accent:#c2410c;--line:#e3ded4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#17181b;--card:#212328;--ink:#eceae6;--muted:#a3a8ae;--accent:#fb923c;--line:#34373d}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.75;font-size:18px}
+main{max-width:860px;margin:0 auto;padding:24px 16px 60px}
+.top{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.top a,.top button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:700 16px inherit;font-family:inherit;text-decoration:none;cursor:pointer}
+.new{background:var(--card);border:2px solid var(--accent);border-radius:12px;padding:12px 16px}
+table{border-collapse:collapse;width:100%;background:var(--card)} td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border:1px solid var(--line);padding:10px;border-radius:8px}
+ul{list-style:none;padding-left:.4em} ol ul{list-style:disc;padding-left:1.3em}
+code{font-size:.92em}
+@media print{.top{display:none} body{background:#fff;color:#000;font-size:12pt} .new{border-color:#000}}
+</style></head><body><main>
+<div class="top"><a href="./">← 수업 화면(전자칠판)</a><a href="../flash/">웹에서 굽기</a><button onclick="print()">인쇄·PDF</button></div>
+<p class="new"><b>바뀐 점(2026-12-02):</b> 1부 ② ‘완성 파일로 굽기’는 이제 USB 메모리의 .bat 대신 크롬에서 <b>penedu.web.app/board/naeseong/flash</b> 를 열고 [알림판 굽기]로 합니다. 지울지 묻는 칸은 체크하지 않습니다.</p>
+<h1 id="내성초-알림판-연수-선생님-따라-하기-안내서">내성초 알림판 연수 — 선생님 따라 하기 안내서</h1>
+<p><time data-atom="date" datetime="2026-11-27">2026-11-27</time></p>
+<p>오늘 2시간 동안 4인치 교실 알림판을 직접 켜고(1부), AI에게 말로 부탁해 나만의 화면으로 바꿉니다(2부). 코딩을 몰라도 됩니다.</p>
+<h2 id="오늘-2시간">오늘 2시간</h2>
+<p>빌드(프로그램 만들기)는 처음 한 번 40분이 걸려서, 수업 처음에 걸어 두고 그동안 1부를 합니다. 2부에서는 바뀐 부분만 다시 만들어 몇 분이면 됩니다.</p>
+<table><thead><tr><th>시간</th><th>하는 일</th><th>결과</th></tr></thead><tbody><tr><td>0:00 – 0:10</td><td>인사, 완성된 알림판 보기</td><td>무엇을 만드는지 앎</td></tr><tr><td>0:10 – 0:20</td><td>키트 받기, <strong>첫 빌드 걸어 두기</strong></td><td>노트북이 혼자 빌드(약 40분)</td></tr><tr><td>0:20 – 0:30</td><td>완성 파일로 보드 굽기</td><td>보드에 주황색 시계</td></tr><tr><td>0:30 – 0:45</td><td>탭덱 설치, 우리 반 고르기, 타이머·뽑기</td><td>우리 반 시간표·급식이 보임</td></tr><tr><td>0:45 – 1:00</td><td>나이스 인증키 받기, 공공 자료 열어 보기</td><td>내 인증키</td></tr><tr><td>1:00 – 1:05</td><td>쉬는 시간</td><td>—</td></tr><tr><td>1:05 – 1:45</td><td>AI에게 부탁해 바꾸고 다시 굽기(미션 4개)</td><td>나만의 알림판</td></tr><tr><td>1:45 – 2:00</td><td>서로 자랑하기, 집에서 쓰는 법</td><td>가져갈 것 정리</td></tr></tbody></table>
+<h2 id="준비물">준비물</h2>
+<p>연수장에서 받는 것과 미리 해 오면 좋은 것을 나눠 두었습니다. 미리 해 오면 2부 시간이 넓어집니다.</p>
+<p><strong>연수장에서 받는 것</strong></p>
+<ul><li data-checked="false"><p><input type="checkbox" disabled> 4인치 알림판 보드 1대</p></li><li data-checked="false"><p><input type="checkbox" disabled> USB-C 데이터 케이블(충전 전용 케이블은 안 됨)</p></li><li data-checked="false"><p><input type="checkbox" disabled> 연수 폴더(USB 메모리): <code>01_굽기묶음_내성초</code>, <code>02_수업용키트_4인치</code></p></li></ul>
+<p><strong>선생님이 가져올 것</strong></p>
+<ul><li data-checked="false"><p><input type="checkbox" disabled> 윈도 노트북(윈도 10·11, USB-C 또는 USB-A 단자)</p></li><li data-checked="false"><p><input type="checkbox" disabled> Claude 계정(유료 Pro 이상)과 Claude 데스크톱 앱 — 2부에서 씁니다</p></li></ul>
+<p><strong>미리 해 오면 좋은 것</strong>(각 5분)</p>
+<ul><li data-checked="false"><p><input type="checkbox" disabled> 파이썬 설치: python.org → Downloads → 설치 첫 화면에서 <strong>Add python.exe to PATH</strong> 에 꼭 표시</p></li><li data-checked="false"><p><input type="checkbox" disabled> 빌드 도구 설치: 윈도 검색에서 <code>cmd</code> → <code>pip install platformio</code> 입력 후 Enter</p></li><li data-checked="false"><p><input type="checkbox" disabled> 나이스 교육정보 개방 포털(open.neis.go.kr) 회원가입</p></li><li data-checked="false"><p><input type="checkbox" disabled> Claude 데스크톱 앱 설치 후 로그인</p></li></ul>
+<h2 id="1부-①-첫-빌드-걸어-두기">1부 ① 첫 빌드 걸어 두기</h2>
+<p>빌드는 사람이 쓴 코드를 보드가 읽는 파일로 바꾸는 일입니다. 처음 한 번은 35~45분 걸리므로 지금 걸어 두고 잊어버리세요. 보드는 꽂지 않아도 됩니다.</p>
+<ol><li><p>USB 메모리의 <code>02_수업용키트_4인치</code> 폴더를 바탕화면에 통째로 복사합니다.</p></li><li><p>복사한 폴더를 열고, 빈 곳을 오른쪽 단추로 누른 뒤 <strong>터미널에서 열기</strong>를 고릅니다.</p></li><li><p>아래 줄을 붙여 넣고 Enter:</p></li></ol>
+<pre><code>powershell -ExecutionPolicy Bypass -File tools\build_board.ps1 -NoUpload</code></pre>
+<ol start="4"><li><p><code>빌드 중…</code> 이 나오면 그대로 둡니다. 창을 닫지 마세요. 끝나면 <code>O 성공</code> 이 나옵니다.</p></li></ol>
+<p>이 키트는 내성초 값(급식·시간표 주소·초등 모드)으로 이미 맞춰져 있습니다. 빌드하는 동안 노트북이 조금 느려져도 괜찮습니다.</p>
+<h2 id="1부-②-완성-파일로-굽기">1부 ② 완성 파일로 굽기</h2>
+<p>굽기는 다 만든 파일을 보드에 넣는 일입니다. 강사가 미리 빌드해 둔 파일을 쓰므로 1분이면 끝납니다. 따로 설치할 것은 없습니다.</p>
+<ol><li><p>보드를 USB-C 데이터 케이블로 노트북에 꽂습니다. 다른 보드는 뽑아 둡니다.</p></li><li><p>USB 메모리의 <code>01_굽기묶음_내성초</code> 폴더에서 <strong><code>4인치_굽기.bat</code></strong> 을 두 번 누릅니다.</p></li><li><p>창에 안내가 나오면 아무 키나 누릅니다.</p></li><li><p><code>[성공] 1대째</code> 가 나오면 끝입니다. 보드가 다시 켜지며 주황색 닉시 시계가 나옵니다.</p></li></ol>
+<p>켜질 때 <strong>삑</strong> 소리가 나도 고장이 아닙니다. 보드 안의 작은 부저입니다. 소리가 멈추지 않으면 USB를 뽑고 10초 뒤 다시 꽂습니다.</p>
+<h2 id="1부-③-컴퓨터와-연결하고-써-보기">1부 ③ 컴퓨터와 연결하고 써 보기</h2>
+<p>알림판은 노트북의 <strong>탭덱</strong>이라는 작은 프로그램을 통해 시각·시간표·급식을 받습니다. 학교 와이파이가 기기 등록제여도 USB만으로 됩니다.</p>
+<ol><li><p>인터넷 창에서 <strong>penedu.web.app/deck</strong> 에 들어가 탭덱을 받아 설치합니다. 작업 표시줄 오른쪽에 탭덱 아이콘이 생깁니다.</p></li><li><p>보드 화면을 맨 오른쪽 <strong>설정</strong> 장까지 넘깁니다(화면 오른쪽 끝을 누르면 다음 장). 가운데를 <strong>꾹</strong> 누르고 있으면 설정이 열립니다. 학생이 만져 바뀌지 않게 잠가 두었습니다.</p></li><li><p><strong>[컴퓨터만]</strong> 을 누릅니다. 몇 분 안에 날씨·급식·시간표가 들어옵니다.</p></li><li><p>설정의 <strong>볼 시간표</strong> 에서 우리 반(1학년 1반 ~ 6학년 1반)을 고릅니다. 처음에는 6학년 1반입니다.</p></li><li><p>시계 장으로 돌아와 확인합니다: 지금 몇 교시인지, 쉬는 시간이면 몇 분 남았는지, 다가오는 학교 행사(예: 현장체험학습 D-3), 오늘 급식.</p></li><li><p>오른쪽에서 두 번째 장 <strong>수업 도구</strong> 를 써 봅니다.</p><ul><li><p>타이머: 1·3·5·10분 단추 → [시작]. 끝나면 화면이 켜지고 도구 장이 뜹니다.</p></li><li><p>번호 뽑기: [+]/[−] 로 인원을 맞추고 [뽑기]. ‘겹치지 않게’ 를 켜 두면 한 번 나온 번호는 다시 안 나옵니다.</p></li></ul></li></ol>
+<p>미세먼지가 ‘나쁨’ 이면 날씨 칸에 <strong>실내놀이 권장</strong> 이 함께 뜹니다.</p>
+<h2 id="1부-④-나이스-인증키-받기">1부 ④ 나이스 인증키 받기</h2>
+<p>알림판의 시간표·학사일정·급식은 모두 나이스 공공 자료입니다. 인증키(무료 열쇠) 없이는 한 번에 5줄만, 있으면 1,000줄까지 받습니다.</p>
+<p><strong>인증키 받기</strong>(즉시 발급)</p>
+<ol><li><p><strong>open.neis.go.kr</strong> 에 들어가 로그인합니다.</p></li><li><p>위쪽 메뉴 <strong>마이페이지 → 인증키 발급</strong> 으로 갑니다.</p></li><li><p>활용 용도에 “교실 알림판”처럼 적고 신청합니다.</p></li><li><p>화면에 나온 32자리 글자가 내 인증키입니다. 메모장에 잠깐 복사해 둡니다.</p></li></ol>
+<p><strong>우리 학교 자료 직접 열어 보기</strong></p>
+<p>아래 주소를 인터넷 창에 붙여 넣으면 내성초 6학년 1반의 다음 주 시간표가 글자로 나옵니다. 맨 끝 <code>내키</code> 자리에 인증키를 넣어 보고, 빼고도 열어 보세요. 줄 수가 달라집니다.</p>
+<pre><code>https://open.neis.go.kr/hub/elsTimetable?Type=json&amp;pSize=100&amp;ATPT_OFCDC_SC_CODE=C10&amp;SD_SCHUL_CODE=7191061&amp;AY=2026&amp;GRADE=6&amp;CLASS_NM=1&amp;TI_FROM_YMD=20261130&amp;TI_TO_YMD=20261204&amp;KEY=내키</code></pre>
+<p><code>GRADE</code>(학년)와 <code>CLASS_NM</code>(반)을 바꾸면 다른 반, <code>elsTimetable</code> 대신 <code>SchoolSchedule</code> 은 학사일정, <code>mealServiceDietInfo</code> 는 급식입니다. 알림판은 이 자료를 모아 1년치 파일로 바꾼 것을 받아 갑니다.</p>
+<p>인증키는 비밀번호처럼 다룹니다. 다른 사람에게 보내거나 보드·공개 사이트에 적지 마세요. 새었다 싶으면 같은 화면에서 다시 발급받으면 됩니다.</p>
+<h2 id="2부-ai에게-부탁해-나만의-알림판-만들기">2부 AI에게 부탁해 나만의 알림판 만들기</h2>
+<p>코드를 직접 고치지 않고, Claude에게 바라는 것을 말로 부탁합니다. Claude가 고치고, 빌드하고, 보드에 굽기까지 합니다. 한 번 바꾸는 데 몇 분이면 됩니다.</p>
+<p><strong>시작하기</strong></p>
+<ol><li><p>1부에서 걸어 둔 첫 빌드 창에 <code>O 성공</code> 이 나왔는지 확인합니다. 아직이면 끝날 때까지 기다립니다.</p></li><li><p>보드를 노트북에 꽂아 둡니다.</p></li><li><p>Claude 데스크톱 앱에서 <strong>Code</strong> 탭을 열고, 바탕화면의 <code>02_수업용키트_4인치</code> 폴더를 고릅니다.</p></li><li><p>아래 미션처럼 부탁합니다. Claude가 무언가 해도 되는지 물으면 내용을 읽고 허락합니다.</p></li></ol>
+<p><strong>미션 카드</strong> — 한 번에 하나씩 부탁합니다.</p>
+<table><thead><tr><th>미션</th><th>이렇게 말해 보세요</th><th>바뀌는 곳</th></tr></thead><tbody><tr><td>① 한마디</td><td>“시계 위 한마디를 ‘천천히, 그러나 꼭준히’로 바꿔 줘”</td><td>시계 장 맨 위 왼쪽</td></tr><tr><td>② 시계 색</td><td>“닉시 시계를 하늘색으로 바꿔 줘”</td><td>큰 시계 숫자</td></tr><tr><td>③ 수업 도구</td><td>“타이머 단추를 2·4·6·8분으로, 뽑기 인원은 23명으로 해 줘”</td><td>수업 도구 장</td></tr><tr><td>④ 도전</td><td>“금요일에는 한마디가 ‘한 주 수고했어요’로 나오게 해 줘” 처럼 내가 원하는 기능</td><td>자유</td></tr></tbody></table>
+<p><strong>잘 부탁하는 요령</strong></p>
+<ul><li><p>무엇을, 어디에, 어떻게 바꿀지 한 문장으로 말합니다.</p></li><li><p>결과가 마음에 들지 않으면 “조금 더 진하게”, “원래대로 돌려 줘”처럼 다시 말합니다. AI의 첫 결과는 출발점입니다.</p></li><li><p>학생 실명은 넣지 않습니다. 드문 한글(예: 일부 이름 글자)은 화면에 빈칸으로 나옵니다.</p></li><li><p>빌드가 도는 동안에는 다음 부탁을 미룹니다.</p></li></ul>
+<h2 id="막힐-때">막힐 때</h2>
+<p>대부분은 케이블을 다시 꽂거나 기다리면 풀립니다. 그래도 안 되면 화면의 빨간 글을 Claude에게 붙여 넣고 물어 보세요.</p>
+<table><thead><tr><th>이럴 때</th><th>이렇게</th></tr></thead><tbody><tr><td>굽기에서 <code>[실패]</code>, 보드를 못 찾음</td><td>USB를 뽑고 10초 뒤 다시 꽂기 → 다시 아무 키나. 충전 전용 케이블이면 데이터 케이블로</td></tr><tr><td>그래도 실패</td><td>보드의 <strong>BOOT</strong> 단추를 누른 채 USB를 꽂고, 손을 뗄 뒤 다시</td></tr><tr><td>삑 소리가 계속 남</td><td>USB를 뽑고 10초 뒤 다시 꽂기(부저 소리, 고장 아님)</td></tr><tr><td>시계가 <code>--:--</code></td><td>설정에서 [컴퓨터만]이 켜져 있는지, 탭덱이 켜져 있는지 확인. 그래도 안 오면 작업 표시줄의 탭덱을 끄고 다시 켜기</td></tr><tr><td>시간표가 ‘받는 중’</td><td>수업 시간에는 받기를 쫘 미룹니다. 2~3분 기다리기</td></tr><tr><td>노트북에 ‘선을 뽑았다 다시 꽂으세요’ 알림</td><td>알림대로 USB를 뽑았다 다시 꽂기</td></tr><tr><td>빌드에서 <code>python</code> 을 못 찾음</td><td>파이썬을 <strong>Add python.exe to PATH</strong> 에 표시하고 다시 설치</td></tr><tr><td>빌드에서 <code>platformio</code> 를 못 찾음</td><td><code>pip install platformio</code> 후 터미널을 닫고 다시 열기</td></tr><tr><td>글자가 빈칸으로 나옴</td><td>드문 한글입니다. 다른 낱말로 바꿔 달라고 부탁</td></tr></tbody></table>
+<p>급식 알레르기 정보는 참고용입니다. 실제 판단은 학교 공식 식단표로 합니다.</p>
+</main></body></html>

@@ -18,12 +18,21 @@ export default function Naeseong() {
           웹에서 바로 굽기
         </a>
         <a href="/board/naeseong/gyoan/" className={`${BTN} border border-line bg-surface hover:border-accent`}>
-          연수 교안(발표 16장 + 따라 하기)
+          수업 화면(전자칠판용)
+        </a>
+        <a href="/board/naeseong/gyoan/guide.html" className={`${BTN} border border-line bg-surface hover:border-accent`}>
+          따라 하기 안내서(인쇄용)
         </a>
         <a href="/board/naeseong/next.md" className={`${BTN} border border-line bg-surface hover:border-accent`}>
           이어서 하기 md
         </a>
       </div>
+
+      <H2 id="class">수업 화면 쓰는 법(전자칠판)</H2>
+      <P>
+        [수업 화면]을 열고 <b>전체 화면</b>을 누르면 바로 수업할 수 있어요. 양옆 큰 ‹ › 단추·손으로 밀기·키보드 ← →·발표 리모컨으로 넘기고, 아래 막대에서 <b>펜</b>(빨강·노랑·파랑·흰색, 장마다 따로),{" "}
+        <b>타이머</b>(1·3·5·10분), <b>메모</b>(말할 것), <b>목차</b>를 써요. 나눠 줄 글은 따라 하기 안내서를 인쇄하면 돼요.
+      </P>
 
       <H2 id="flash">웹에서 굽기</H2>
       <P>설치할 것 없이 크롬·엣지에서 바로 보드에 넣어요. USB 메모리나 굽기 묶음이 없어도 돼요.</P>
