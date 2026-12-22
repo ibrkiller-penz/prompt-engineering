@@ -11,6 +11,7 @@
 
 .hv-cover { height: 100%; background: var(--board); color: #fbfdfb; display: flex; align-items: center; gap: 70px; padding: 0 90px 0 110px; }
 .hv-cover-t { flex: 1; min-width: 0; }
+.hv-open .hv-cover-t { display: grid; gap: 30px; } .hv-open p { font-size: 56px; line-height: 1.55; text-wrap: balance; } .hv-open.wide p { font-size: 70px; } .hv-open.wide { padding-left: 260px; }
 .hv-cover-u { font-size: 38px; color: #c4dacd; }
 .hv-cover h1 { font-size: 104px; font-weight: 700; line-height: 1.22; margin: 26px 0 44px; letter-spacing: -.02em; text-wrap: balance; }
 .hv-cover-q { font-size: 54px; display: inline; background: linear-gradient(transparent 88%, var(--yellow) 88%); padding-bottom: 8px; }
