@@ -35,6 +35,7 @@ const AimathApp = lazy(() => import("./aimath/AimathApp"));
 const V2Home = lazy(() => import("./highv2/Home"));
 const V2Deck = lazy(() => import("./highv2/Deck"));
 const V2Script = lazy(() => import("./highv2/Script"));
+const V2Read = lazy(() => import("./highv2/Read"));
 const V2Sheet = lazy(() => import("./highv2/SheetPage"));
 const V2Guide = lazy(() => import("./highv2/Guide"));
 
@@ -60,6 +61,7 @@ export default function App() {
         <Route path="sheets" element={<V2Sheet />} />
         <Route path=":n" element={<V2Deck />} />
         <Route path=":n/script" element={<V2Script />} />
+        <Route path=":n/read" element={<V2Read />} />
         <Route path=":n/sheet" element={<V2Sheet />} />
       </Route>
       <Route path="/prompt" element={<PromptLayout />}>

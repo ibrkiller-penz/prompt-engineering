@@ -10,7 +10,7 @@ import { CardView, Hands, Mark, Side, StageBoard, TC, TopicStrip, useTimer } fro
 export function Recall({ pic }: { pic: ReactNode }) {
   const [on, setOn] = useBoard("on", false); const { done } = useTimer("rc", 30); const show = on || done;
   return <Row gap={44} style={{ flex: 1 }}>
-    <Side><div style={{ display: "grid", justifyItems: "center" }}>{pic}</div><Timer id="rc" sec={30} size={200} /></Side>
+    <Side><div style={{ display: "grid", justifyItems: "start" }}>{pic}</div><Timer id="rc" sec={30} size={200} /></Side>
     {show ? <Col style={{ justifyContent: "center" }}><Hands id="stuck" dir="col" options={["막힌 곳이 없다", "한두 곳", "세 곳 넘게"]} size={48} /></Col>
       : <Col gap={44} style={{ justifyContent: "center" }}><T size={62} b>활동지 없이 30초 동안 말한다.</T><T size={62} b>막히는 곳을 손가락으로 센다.</T><div><Btn big onClick={() => setOn(true)}>막힌 곳 세기</Btn></div></Col>}
   </Row>;

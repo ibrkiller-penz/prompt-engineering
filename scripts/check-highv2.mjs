@@ -11,7 +11,7 @@ const b = await chromium.launch({ channel: "msedge" });
 // 쪽 네 개로 나누어 동시에 본다
 let bad = 0; const lines = []; const queue = [...L];
 async function worker() {
-const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
+const p = await b.newPage({ viewport: { width: 1920, height: 1080 } }); p.setDefaultTimeout(90000);
 let where = "";
 const say = (m) => { bad++; lines.push(`${where}: ${m}`); };
 p.on("pageerror", (e) => say("오류 " + e.message)); p.on("console", (m) => { if (m.type() === "error" && !/404/.test(m.text())) say("콘솔 " + m.text().slice(0, 200)); });

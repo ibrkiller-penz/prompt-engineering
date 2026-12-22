@@ -11,7 +11,7 @@ const Ruler = () => (
 export default function S05() {
   return (
     <Sheet n={5} title="“간단하게”는 몇 분일까" ask="같은 말이면 같은 뜻일까?">
-      <Case>지민은 태오에게 “내 개요 간단하게 봐 줘”라고 했다. 태오는 1분 동안 맞춤법만 봤다.<br />지민은 탐구 질문이 괜찮은지 궁금했다.</Case>
+      <Case>지민은 태오에게 “내 개요 간단하게 봐 줘”라고 했다. 태오는 1분 동안 맞춤법만 봤다.</Case>
       <Q n={1} title="“앞머리 조금만 잘라 주세요.” 자를 만큼 점을 찍으세요."><Ruler /></Q>
       <Q n={2} title="“간단한 발표 하나 준비해 줘.”"><p style={{ margin: "3mm 0" }}>내가 준비할 발표는 (<Gap w={22} />) 분</p></Q>
       <Q n={3} title="짝 활동. 내가 정한 속뜻 (쓰고 가리기)"><Lines n={1} h={14} /><p style={{ marginTop: "3mm" }}>짝이 몇 번 만에 맞혔나(동그라미): &nbsp; 1번 &nbsp; / &nbsp; 2번 &nbsp; / &nbsp; 3번 &nbsp; / &nbsp; 못 맞힘</p></Q>

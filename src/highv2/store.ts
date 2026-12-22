@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useSyncExternalStore } from "re
 const mem = new Map<string, unknown>();
 let version = 0;
 const subs = new Set<() => void>();
-// 타이머와 투표는 장을 넘겨도 이어지지만, 마지막으로 만진 장에서 [이 장 처음으로]를 누르면 함께 지운다
+// 타이머와 투표는 장을 넘겨도 이어지지만, 마지막으로 만진 장에서 [이 장 다시]를 누르면 함께 지운다
 const owner = new Map<string, string>();
 const bump = () => { version++; subs.forEach((f) => f()); };
 const sub = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
@@ -18,7 +18,7 @@ function lsSet(key: string, v: string) { try { localStorage.setItem(key, v); } c
 
 let klass = ls(P + "class") ?? "1반";
 export const getClass = () => klass;
-export function setClass(c: string) { klass = c; lsSet(P + "class", c); mem.clear(); bump(); }
+export function setClass(c: string) { if (c === klass) return; klass = c; lsSet(P + "class", c); mem.clear(); bump(); }
 export function useClass() { useSyncExternalStore(sub, snap); return klass; }
 export function getClasses(): string[] { try { const a = JSON.parse(ls(P + "classes") ?? ""); return Array.isArray(a) && a.length ? a.map(String) : ["1반"]; } catch { return ["1반"]; } }
 export function setClasses(a: string[]) { lsSet(P + "classes", JSON.stringify(a)); bump(); }
