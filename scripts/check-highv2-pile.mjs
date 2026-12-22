@@ -1,0 +1,15 @@
+// 고등 v2: 카드 분류 장에서 카드를 모두 한 칸에 몰았을 때 넘치거나 눌리는지, [이 장 처음으로]가 타이머와 투표를 지우는지 본다. node scripts/check-highv2-pile.mjs <캡처 폴더>
+import { chromium } from "playwright-core";
+const out = process.argv[2]; const BASE = process.env.BASE ?? "http://localhost:5173"; const b = await chromium.launch({ channel: "msedge" }); const q = Array.from({ length: 16 }, (_, i) => i + 1); let bad = 0, n = 0;
+await Promise.all([0, 1, 2, 3].map(async () => { const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
+  for (let L; (L = q.shift());) { await p.goto(`${BASE}/prompt/high/v2/${L}`); await p.waitForSelector(".hv-stage"); const T = await p.evaluate(() => +document.querySelector(".hv-where b").textContent.split("/")[1]);
+    for (let s = 1; s <= T; s++) { await p.goto(`${BASE}/prompt/high/v2/${L}?s=${s}&step=9`); await p.waitForSelector(".hv-stage"); await p.waitForTimeout(150);
+      if (await p.$(".hv-sort .hv-pile .hv-card")) { n++;
+        for (let k = 0; k < 14; k++) { const c = await p.$(".hv-sort .hv-pile button.hv-card"); if (!c) break; await c.focus(); await p.keyboard.press("Enter"); await p.evaluate(() => document.querySelector(".hv-sort .hv-bin").click()); await p.waitForTimeout(30); }
+        await p.evaluate(() => document.querySelector(".hv-sort .hv-why .hv-btn")?.click()); await p.waitForTimeout(200);
+        const m = await p.evaluate(() => { const R = document.querySelector(".hv-screen").getBoundingClientRect(); const o = []; for (const e of document.querySelectorAll(".hv-sort button, .hv-sort p, .hv-bin")) { const r = e.getBoundingClientRect(); if (r.bottom > R.bottom - 4) o.push(`아래로 ${Math.round(r.bottom - R.bottom)} ${e.textContent.slice(0, 12)}`); if (e.matches(".hv-card") && e.scrollHeight > e.clientHeight + 3) o.push(`눌림 ${e.textContent.slice(0, 12)}`); } const y = document.querySelector(".hv-sort .hv-bin"); if (y.scrollHeight > y.clientHeight + 2) o.push(`칸 안이 ${y.scrollHeight - y.clientHeight} 넘친다`); return o; });
+        if (m.length) { bad++; console.log(`${L}차시 ${s}장`, m.slice(0, 3).join(" / ")); } await p.screenshot({ path: `${out}/${L}-${s}.png` }); }
+      if (await p.$(".hv-timer") || await p.$(".hv-vote .hv-counter")) { const t = () => p.evaluate(() => [...document.querySelectorAll(".hv-timer output, .hv-vote output")].map((e) => e.textContent).join()); const a = await t();
+        const saved = await p.evaluate(() => { document.querySelectorAll(".hv-timer .hv-btn").forEach((e) => e.textContent === "+1분" && e.click()); document.querySelector('.hv-vote [aria-label="하나 더하기"]')?.click(); return Object.keys(localStorage).some((k) => /L01:v/.test(k)); });
+        await p.waitForTimeout(80); const c = await t(); await p.getByRole("button", { name: /^(메뉴|더 보기|⋯|\d+반)/ }).last().click(); await p.getByRole("button", { name: "이 장 처음으로" }).click(); await p.waitForTimeout(80); const d = await t(); if (c === a || (d && d !== a && !(L === 1 && saved))) { bad++; console.log(`${L}차시 ${s}장 처음으로: ${a} / ${c} / ${d}`); } } } } await p.close(); }));
+console.log(`분류 장 ${n}개, 문제 ${bad}건`); await b.close();
