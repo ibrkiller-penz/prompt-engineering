@@ -5,7 +5,7 @@
 import { chromium } from "playwright-core";
 import fs from "node:fs";
 const BASE = process.env.BASE ?? "http://localhost:5173", mode = process.argv[2];
-const queue = process.argv[3] ? process.argv[3].split(",").map(Number) : Array.from({ length: 16 }, (_, i) => i + 1);
+const queue = process.argv[3] ? process.argv[3].split(",").map(Number) : Array.from({ length: mode === "pdf" ? 17 : 16 }, (_, i) => (mode === "pdf" ? i : i + 1)); // PDF 의 0 은 수업 안내
 const IMG = "public/img/high-v2/how", PDF = "public/pdf/high-v2", MAN = "src/highv2/methods/shots.json", two = (n) => String(n).padStart(2, "0");
 fs.mkdirSync(IMG, { recursive: true }); fs.mkdirSync(PDF, { recursive: true });
 const b = await chromium.launch({ channel: "msedge" }); const man = JSON.parse(fs.readFileSync(MAN, "utf8")); let bad = 0;
@@ -33,10 +33,10 @@ async function shots() {
 }
 async function pdf() {
   const p = await b.newPage({ viewport: { width: 1000, height: 1400 } }); p.setDefaultTimeout(60000);
-  for (let n; (n = queue.shift()); ) {
-    await p.goto(`${BASE}/prompt/high/v2/${n}/how`); await p.waitForSelector(".hw h1"); await p.evaluate(() => document.fonts.ready); await p.waitForFunction(() => [...document.images].every((i) => i.complete));
-    const no = await p.evaluate(() => [...document.images].filter((i) => !i.naturalWidth).length + document.querySelectorAll(".hw article:not(:has(dl))").length + document.querySelectorAll(".hw article:not(:has(img))").length); if (no) { bad++; console.log(`${n}차시: 그림이나 설명이 빠진 곳 ${no}`); }
-    await p.pdf({ path: `${PDF}/${two(n)}.pdf`, preferCSSPageSize: true, printBackground: true, displayHeaderFooter: true, headerTemplate: "<i></i>", footerTemplate: `<p style="width:100%;text-align:center;font:9px sans-serif;color:#555">${n}차시 수업 방법, <span class="pageNumber"></span> / <span class="totalPages"></span></p>` });
+  for (let n; (n = queue.shift()) !== undefined; ) {
+    await p.goto(`${BASE}/prompt/high/v2/${n ? `${n}/how` : "guide"}`); await p.waitForSelector(n ? ".hw h1" : ".hg-grid ul"); await p.evaluate(() => document.fonts.ready); await p.waitForFunction(() => [...document.images].every((i) => i.complete));
+    const no = await p.evaluate(() => [...document.images].filter((i) => !i.naturalWidth).length + document.querySelectorAll(".hw-slides article:not(:has(dl))").length + document.querySelectorAll(".hw-slides article:not(:has(img))").length); if (no) { bad++; console.log(`${n}차시: 그림이나 설명이 빠진 곳 ${no}`); }
+    await p.pdf({ path: `${PDF}/${n ? two(n) : "guide"}.pdf`, preferCSSPageSize: true, printBackground: true, displayHeaderFooter: true, headerTemplate: "<i></i>", footerTemplate: `<p style="width:100%;text-align:center;font:9px sans-serif;color:#555">${n ? `${n}차시 수업 방법` : "수업 안내"}, <span class="pageNumber"></span> / <span class="totalPages"></span></p>` });
   }
   await p.close();
 }
