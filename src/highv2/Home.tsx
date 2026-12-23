@@ -70,7 +70,7 @@ function Phone() {
         <h1>{lv().slogan}</h1>
         <p className="hh-lead">{lv().lead}</p>
         <p className="hh-links"><Link to={`${base()}/guide`}>수업 안내</Link><a href={`${base()}/sheets`}>활동지 모두 인쇄</a><Link to={`/prompt/${lv().id}`}>혼자 읽는 13차시(v1)</Link></p>
-      </div><img src={`${lv().img}/asked-question.webp`} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} /></header>
+      </div><img src={lv().pics.find((x) => x.includes("/asked"))} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} /></header>
       <section className="hh-class"><h2>어느 반 수업인가요?</h2>
         <div>{classes.map((c) => <button key={c} type="button" aria-pressed={c === klass} onClick={() => setClass(c)}>{c}</button>)}
           <form onSubmit={(e) => { e.preventDefault(); add(); }}><input value={name} onChange={(e) => setName(e.target.value)} placeholder="예: 2-3" aria-label="더할 반 이름" maxLength={8} /><button type="submit">반 더하기</button></form></div>

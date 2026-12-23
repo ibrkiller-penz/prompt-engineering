@@ -1,6 +1,33 @@
-export const SLOGAN = "첫 결과는 시작이다";
-export const LEAD = "";
-export const PICS: string[] = [];
-export const UNITS: { n: number; name: string; ask: string; color: string }[] = [];
-export const UNIT_WHY: Record<number, string> = {};
-export const LESSONS: { n: number; title: string; ask: string; act: string }[] = [];
+export const SLOGAN = "첫 번째 답은 시작이다";
+export const LEAD = "AI가 준 첫 번째 답을 그대로 내지 않는다. 뜻을 맞추고, 맞는지 찾아보고, 내가 설명할 수 있게 고친다. 일주일에 한 시간(40분), 열여섯 번. 학생은 AI를 직접 쓰지 않는다. 전자칠판과 활동지, 놀이로 배운다.";
+export const PICS = ["sky-news", "word-train", "find-book", "long-card", "cookies", "snack-group", "back-draw", "eraser-pile", "no-book", "count-kids", "yes-yes", "robot-name", "small-bag", "note-back", "asked-kid"];
+export const UNITS = [
+  { n: 1, name: "멈추기", ask: "이대로 내도 될까?", color: "#c93a22" },
+  { n: 2, name: "맞추기", ask: "내 말을 제대로 알아들었을까?", color: "#1f66a8" },
+  { n: 3, name: "따지기", ask: "진짜일까, 누가 정할까?", color: "#74459f" },
+  { n: 4, name: "남기기", ask: "왜 그랬는지 말할 수 있을까?", color: "#1b7355" },
+];
+export const UNIT_WHY: Record<number, string> = {
+  1: "AI의 답은 빠르고 말끔해서 다 맞는 것처럼 보입니다. 1단원에서는 받자마자 쓰지 않고 잠깐 멈추어 살피는 버릇을 들입니다. 네 시간이 끝나면 아이들은 이상한 곳을 손가락으로 짚어 말할 수 있습니다.",
+  2: "내 머릿속에만 있는 것은 친구도 AI도 모릅니다. 2단원에서는 같은 말을 다르게 알아듣는 일을 놀이로 겪습니다. 네 시간이 끝나면 아이들은 빠진 것을 말해 주고, 중간에 한 번 보고, 필요 없는 것을 뺄 수 있습니다.",
+  3: "말이 잘 통해도 내용은 틀릴 수 있습니다. 3단원에서는 자료를 찾아보고, 숫자를 다시 읽고, 생각이 다른 까닭을 묻고, 도움받은 곳을 밝힙니다. 믿을지 말지는 AI가 아니라 내가 정한다는 것이 중심입니다.",
+  4: "까닭을 적어 두지 않으면 며칠 뒤에는 나도 잊습니다. 4단원에서는 까닭을 남기고, 모둠이 작은 일을 끝까지 해 보고, 질문을 받아 대답합니다. 마지막 시간에 아이들은 ‘왜 그렇게 했어?’에 답할 수 있습니다.",
+};
+export const LESSONS: { n: number; title: string; ask: string; act: string }[] = [
+  { n: 1, title: "3초 만에 온 기사", ask: "이대로 내도 될까?", act: "단서를 열며 세 번 일어서기" },
+  { n: 2, title: "모르는데 왜 술술 말할까", ask: "AI는 다음 말을 어떻게 고를까?", act: "우리 반이 AI 되기" },
+  { n: 3, title: "다 되는데 왜 불편할까", ask: "움직이면 다 된 걸까?", act: "책 찾기 화면 두 개 눌러 보기" },
+  { n: 4, title: "“더 멋지게” 말고 네 가지 질문", ask: "무엇을 고쳐 달라고 할까?", act: "열두 줄을 다섯 줄로 줄이기" },
+  { n: 5, title: "“조금만”은 몇 개일까", ask: "같은 말이면 같은 뜻일까?", act: "동시에 나타내기, 짝 되말하기" },
+  { n: 6, title: "말하지 않은 네 가지", ask: "나만 알고 있는 것은 뭘까?", act: "스무고개로 숨은 것 찾기" },
+  { n: 7, title: "등지고 그리기", ask: "언제 한 번 보여 달라고 할까?", act: "짝 그림 두 판" },
+  { n: 8, title: "지우개만 빌렸는데", ask: "받을까, 나중에 볼까, 뺄까?", act: "카드 옮기고 되돌리기" },
+  { n: 9, title: "그 자료, 진짜 있을까", ask: "이름이 있으면 믿어도 될까?", act: "맞혀 보고 자료 열기" },
+  { n: 10, title: "숫자는 맞는데 말이 이상하다", ask: "이 숫자로 이렇게 말해도 될까?", act: "그래프 내리기, 80명 세기" },
+  { n: 11, title: "못 알아들었을까, 생각이 다를까", ask: "다시 말할까, 까닭을 물을까?", act: "멈춤 연극" },
+  { n: 12, title: "어디까지가 내 것일까", ask: "도움받은 걸까, 대신 시킨 걸까?", act: "세 자리로 걸어가기" },
+  { n: 13, title: "이유에 이름표 붙이기", ask: "무엇이 바뀌면 생각도 바뀔까?", act: "이름표 붙이기, 뒤집기" },
+  { n: 14, title: "모둠 프로젝트 1: 부탁하고 받아 보기", ask: "우리가 바란 것과 어디가 다를까?", act: "AI 역할극" },
+  { n: 15, title: "모둠 프로젝트 2: 고쳐서 끝내기", ask: "더 고칠까, 여기서 끝낼까?", act: "고치기 회의와 끝내기 종" },
+  { n: 16, title: "이제 설명할 수 있다", ask: "왜 그렇게 했는지 말할 수 있을까?", act: "질문받는 발표" },
+];
