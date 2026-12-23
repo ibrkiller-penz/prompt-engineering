@@ -1,12 +1,14 @@
-// 고등 v2 '수업 방법' 자료: 장별 화면 캡처(public/img/high-v2/how)와 A4 PDF(public/pdf/high-v2)를 만든다.
+// v2 '수업 방법' 자료(LV=middle, LV=elementary 로 다른 학교급): 장별 화면 캡처(public/img/high-v2/how)와 A4 PDF(public/pdf/high-v2)를 만든다.
 // 빌드본을 띄운 뒤  BASE=http://localhost:5199 node scripts/make-highv2-how.mjs shots [차시,차시]   캡처와 shots.json
 // 다시 빌드한 뒤    BASE=... node scripts/make-highv2-how.mjs pdf [차시,차시]     PDF
 // 수업 화면이나 글을 고치면 두 가지를 다시 만든다.
 import { chromium } from "playwright-core";
+const LV = process.env.LV ?? "high"; // high, middle, elementary
 import fs from "node:fs";
 const BASE = process.env.BASE ?? "http://localhost:5173", mode = process.argv[2];
 const queue = process.argv[3] ? process.argv[3].split(",").map(Number) : Array.from({ length: mode === "pdf" ? 17 : 16 }, (_, i) => (mode === "pdf" ? i : i + 1)); // PDF 의 0 은 수업 안내
-const IMG = "public/img/high-v2/how", PDF = "public/pdf/high-v2", MAN = "src/highv2/methods/shots.json", two = (n) => String(n).padStart(2, "0");
+const D = { high: ["high-v2", "highv2"], middle: ["mid-v2", "midv2"], elementary: ["elem-v2", "elemv2"] }[LV];
+const IMG = `public/img/${D[0]}/how`, PDF = `public/pdf/${D[0]}`, MAN = `src/${D[1]}/methods/shots.json`, two = (n) => String(n).padStart(2, "0");
 fs.mkdirSync(IMG, { recursive: true }); fs.mkdirSync(PDF, { recursive: true });
 const b = await chromium.launch({ channel: "msedge" }); const man = JSON.parse(fs.readFileSync(MAN, "utf8")); let bad = 0;
 // 줄이 하나씩 나오는 장이 있어서 글이 1.1초 동안 그대로일 때 찍는다
@@ -17,7 +19,7 @@ async function shots() {
     for (const f of fs.readdirSync(IMG)) if (f.startsWith(two(n) + "-")) fs.unlinkSync(`${IMG}/${f}`);
     const out = {}; let total = 1;
     for (let s = 1; s <= total; s++) {
-      await p.goto(`${BASE}/prompt/high/v2/${n}?s=${s}`); await p.waitForSelector(".hv-stage"); await p.evaluate(() => document.fonts.ready); await p.waitForFunction(() => [...document.images].every((i) => i.complete)); await p.waitForTimeout(150);
+      await p.goto(`${BASE}/prompt/${LV}/v2/${n}?s=${s}`); await p.waitForSelector(".hv-stage"); await p.evaluate(() => document.fonts.ready); await p.waitForFunction(() => [...document.images].every((i) => i.complete)); await p.waitForTimeout(150);
       total = await p.evaluate(() => Number(document.querySelector(".hv-where b").textContent.split("/")[1]));
       const id = await p.getAttribute(".hv-stage", "data-slide"), steps = Number(await p.getAttribute(".hv-stage", "data-steps")), pics = [];
       const snap = async (tail) => { const f = `${two(n)}-${two(s)}${tail}`; await still(p); await p.screenshot({ path: `${IMG}/${f}.jpg`, type: "jpeg", quality: 80, clip: { x: 0, y: 0, width: 1920, height: 1006 } }); pics.push(f); };
@@ -34,7 +36,7 @@ async function shots() {
 async function pdf() {
   const p = await b.newPage({ viewport: { width: 1000, height: 1400 } }); p.setDefaultTimeout(60000);
   for (let n; (n = queue.shift()) !== undefined; ) {
-    await p.goto(`${BASE}/prompt/high/v2/${n ? `${n}/how` : "guide"}`); await p.waitForSelector(n ? ".hw h1" : ".hg-grid ul"); await p.evaluate(() => document.fonts.ready); await p.waitForFunction(() => [...document.images].every((i) => i.complete));
+    await p.goto(`${BASE}/prompt/${LV}/v2/${n ? `${n}/how` : "guide"}`); await p.waitForSelector(n ? ".hw h1" : ".hg-grid ul"); await p.evaluate(() => document.fonts.ready); await p.waitForFunction(() => [...document.images].every((i) => i.complete));
     const no = await p.evaluate(() => [...document.images].filter((i) => !i.naturalWidth).length + document.querySelectorAll(".hw-slides article:not(:has(dl))").length + document.querySelectorAll(".hw-slides article:not(:has(img))").length); if (no) { bad++; console.log(`${n}차시: 그림이나 설명이 빠진 곳 ${no}`); }
     await p.pdf({ path: `${PDF}/${n ? two(n) : "guide"}.pdf`, preferCSSPageSize: true, printBackground: true, displayHeaderFooter: true, headerTemplate: "<i></i>", footerTemplate: `<p style="width:100%;text-align:center;font:9px sans-serif;color:#555">${n ? `${n}차시 수업 방법` : "수업 안내"}, <span class="pageNumber"></span> / <span class="totalPages"></span></p>` });
   }

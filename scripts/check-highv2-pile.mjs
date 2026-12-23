@@ -2,8 +2,8 @@
 import { chromium } from "playwright-core";
 const out = process.argv[2]; const BASE = process.env.BASE ?? "http://localhost:5173"; const b = await chromium.launch({ channel: "msedge" }); const q = Array.from({ length: 16 }, (_, i) => i + 1); let bad = 0, n = 0;
 await Promise.all([0, 1, 2, 3].map(async () => { const p = await b.newPage({ viewport: { width: 1920, height: 1080 } }); p.setDefaultTimeout(60000);
-  for (let L; (L = q.shift());) { await p.goto(`${BASE}/prompt/high/v2/${L}`); await p.waitForSelector(".hv-stage"); const T = await p.evaluate(() => +document.querySelector(".hv-where b").textContent.split("/")[1]);
-    for (let s = 1; s <= T; s++) { await p.goto(`${BASE}/prompt/high/v2/${L}?s=${s}&step=9`); await p.waitForSelector(".hv-stage"); await p.waitForTimeout(150);
+  for (let L; (L = q.shift());) { await p.goto(`${BASE}/prompt/${LV}/v2/${L}`); await p.waitForSelector(".hv-stage"); const T = await p.evaluate(() => +document.querySelector(".hv-where b").textContent.split("/")[1]);
+    for (let s = 1; s <= T; s++) { await p.goto(`${BASE}/prompt/${LV}/v2/${L}?s=${s}&step=9`); await p.waitForSelector(".hv-stage"); await p.waitForTimeout(150);
       if (await p.$(".hv-sort .hv-pile .hv-card")) { n++;
         for (let k = 0; k < 14; k++) { const c = await p.$(".hv-sort .hv-pile button.hv-card"); if (!c) break; await c.focus(); await p.keyboard.press("Enter"); await p.evaluate(() => document.querySelector(".hv-sort .hv-bin").click()); await p.waitForTimeout(30); }
         await p.evaluate(() => document.querySelector(".hv-sort .hv-why .hv-btn")?.click()); await p.waitForTimeout(200);

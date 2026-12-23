@@ -22,4 +22,3 @@ export const LESSONS: { n: number; title: string; ask: string; act: string }[] =
   { n: 15, title: "프로젝트 2: 다시 시작해서 끝내기", ask: "더 고칠까, 여기서 끝낼까?", act: "고치기 회의와 마무리 종" },
   { n: 16, title: "이제 설명할 수 있다", ask: "왜 그렇게 정했는지 말할 수 있을까?", act: "질문받는 발표" },
 ];
-export const unitOf = (n: number) => UNITS[Math.floor((n - 1) / 4)];

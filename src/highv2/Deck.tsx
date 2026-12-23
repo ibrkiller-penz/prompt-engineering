@@ -3,15 +3,14 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { Icon, type IconName } from "./icons";
 import { Btn, Counter } from "./kit";
 import { loadLesson } from "./load";
-import { LESSONS, unitOf } from "./meta";
+import { base, lv, unitOf } from "./level";
 import { SlideCtx, getClasses, getMem, resetSlide, setClass, setMem, useClass, useSaved, useVersion } from "./store";
 import type { Lesson } from "./types";
 import "./hv2.css";
 
-export const channel = (n: number) => `hv2-${n}`;
+export const channel = (n: number) => `${lv().key}${n}`;
 type Stroke = { c: string; w: number; m?: 1; p: [number, number][] };
 // 수업 중에 인터넷이 끊겨도 그림이 나오게, 화면이 뜬 뒤 모두 미리 받아 둔다
-const PICS = ["jimin-first-smile", "word-chain", "app-queue", "long-script", "taeo-blank-note", "back-to-back", "too-many-leaflets", "empty-book", "leftover-scale", "two-at-table", "name-line", "small-fridge", "memo-restart", "asked-question"].map((x) => `/img/high-v2/${x}.webp`).concat(["brick-level", "lesson-04", "lesson-05", "lesson-12"].map((x) => `/img/prompt/${x}.webp`));
 const keep: HTMLImageElement[] = [];
 const PENS = [{ c: "#c93a22", n: "빨강" }, { c: "#1f66a8", n: "파랑" }, { c: "#1d2b24", n: "검정" }, { c: "#1b7355", n: "초록" }];
 const MARKS = [{ c: "#ffc400", n: "노랑" }, { c: "#5fd35a", n: "연두" }, { c: "#ff6fa5", n: "분홍" }, { c: "#4db4ff", n: "하늘" }];
@@ -25,9 +24,9 @@ export default function Deck() {
   const n = Number(useParams().n);
   const [lesson, setLesson] = useState<Lesson | null>();
   useEffect(() => { let ok = true; setLesson(undefined); loadLesson(n).then((l) => ok && setLesson(l ?? null), () => ok && setLesson(null)); return () => { ok = false; }; }, [n]);
-  useEffect(() => { document.title = `${n}차시 ${LESSONS[n - 1]?.title ?? ""}`; }, [n]);
+  useEffect(() => { document.title = `${n}차시 ${lv().lessons[n - 1]?.title ?? ""}`; }, [n]);
   if (lesson === undefined) return <p className="hv-msg">불러오는 중</p>;
-  if (lesson === null) return <p className="hv-msg">이 차시를 열지 못했다. 인터넷 연결을 확인하고 새로 고친다. <Link to="/prompt/high/v2">차시 목록으로</Link></p>;
+  if (lesson === null) return <p className="hv-msg">이 차시를 열지 못했다. 인터넷 연결을 확인하고 새로 고친다. <Link to={base()}>차시 목록으로</Link></p>;
   return <Player key={n} lesson={lesson} />;
 }
 
@@ -84,7 +83,7 @@ function Player({ lesson }: { lesson: Lesson }) {
   const [, setLast] = useSaved<number>("last", 0);
   useEffect(() => { setLast(n); }, [n, klass]); // eslint-disable-line
 
-  useEffect(() => { if (keep.length) return; const t = setTimeout(() => { for (const p of PICS) { const im = new Image(); im.src = p; keep.push(im); } }, 1500); return () => clearTimeout(t); }, []);
+  useEffect(() => { if (keep.length) return; const t = setTimeout(() => { for (const p of lv().pics) { const im = new Image(); im.src = p; keep.push(im); } }, 1500); return () => clearTimeout(t); }, []);
 
   const u = unitOf(n);
   const inkKey = `ink:${n}:${s.id}`;
@@ -102,7 +101,7 @@ function Player({ lesson }: { lesson: Lesson }) {
           <Ink k={inkKey} tool={tool} color={color} />
           {hide && <button type="button" className="hv-hide" onClick={() => setHide(false)}>화면을 가렸다. 누르면 다시 보인다.</button>}
           {panel && <div className="hv-away" onPointerDown={() => setPanel(null)} />}
-          {panel === "toc" && <div className="hv-panel toc"><div className="hv-toc-h"><h3>{n}차시 {LESSONS[n - 1].title}</h3><Btn onClick={() => nav("/prompt/high/v2")}>다른 차시 고르기</Btn></div><ol>{slides.map((x, j) => <li key={x.id}><button type="button" aria-current={j === i} onClick={() => { go(j); setPanel(null); }}><b>{j + 1}</b>{x.name}<em>{x.min}분</em></button></li>)}</ol></div>}
+          {panel === "toc" && <div className="hv-panel toc"><div className="hv-toc-h"><h3>{n}차시 {lv().lessons[n - 1].title}</h3><Btn onClick={() => nav(base())}>다른 차시 고르기</Btn></div><ol>{slides.map((x, j) => <li key={x.id}><button type="button" aria-current={j === i} onClick={() => { go(j); setPanel(null); }}><b>{j + 1}</b>{x.name}<em>{x.min}분</em></button></li>)}</ol></div>}
           {panel === "pick" && <PickPanel />}
           {panel === "more" && <div className="hv-panel more"><h3>어느 반 수업인가요?</h3>
             <div className="hv-wrap">{getClasses().map((c) => <Btn key={c} on={c === klass} onClick={() => { setClass(c); setPanel(null); }}>{c}</Btn>)}</div>
@@ -110,20 +109,20 @@ function Player({ lesson }: { lesson: Lesson }) {
         </SlideCtx.Provider>
         <footer className="hv-ledge" onClick={() => (document.activeElement as HTMLElement | null)?.blur()}>
           <div className="hv-nav"><button type="button" aria-label="이전" onClick={prev} disabled={first}>◀</button><button type="button" aria-label="다음" className="go" onClick={next} disabled={end}>▶</button></div>
-          <button type="button" className="hv-where" aria-label={`목차. 지금 ${i + 1}장 ${s.name}`} aria-expanded={panel === "toc"} onClick={() => toggle("toc")}><span>목차</span><b>{i + 1} / {slides.length}</b><i aria-hidden><u style={{ width: `${((done + s.min) / 50) * 100}%` }} /></i></button>
+          <button type="button" className="hv-where" aria-label={`목차. 지금 ${i + 1}장 ${s.name}`} aria-expanded={panel === "toc"} onClick={() => toggle("toc")}><span>목차</span><b>{i + 1} / {slides.length}</b><i aria-hidden><u style={{ width: `${((done + s.min) / lv().min) * 100}%` }} /></i></button>
           <div className="hv-tools">
             {MODES.map(([m, ic, l]) => <button key={l} type="button" className={tool === m ? "on" : ""} aria-pressed={tool === m} onClick={() => { setTool(m); setPanel(null); }}><Icon n={ic} /><span>{l}</span></button>)}
-            <div className="hv-slot"><button type="button" className="hv-how" style={{ visibility: tool === "pen" || tool === "mark" ? "hidden" : undefined }} onClick={() => window.open(`/prompt/high/v2/${n}/how${i ? `#s${i + 1}` : ""}`, `hv2how${n}`)}><Icon n="book" /><span>수업 방법</span></button><div className={"hv-colors" + (tool === "pen" || tool === "mark" ? "" : " off")}>{colors.map((p, j) => <button key={p.c} type="button" aria-pressed={ci[kind] === j} aria-label={`${p.n}색`} onClick={() => setCi({ ...ci, [kind]: j })}><i style={{ background: p.c }} /></button>)}</div></div>
+            <div className="hv-slot"><button type="button" className="hv-how" style={{ visibility: tool === "pen" || tool === "mark" ? "hidden" : undefined }} onClick={() => window.open(`${base()}/${n}/how${i ? `#s${i + 1}` : ""}`, `${lv().key}how${n}`)}><Icon n="book" /><span>수업 방법</span></button><div className={"hv-colors" + (tool === "pen" || tool === "mark" ? "" : " off")}>{colors.map((p, j) => <button key={p.c} type="button" aria-pressed={ci[kind] === j} aria-label={`${p.n}색`} onClick={() => setCi({ ...ci, [kind]: j })}><i style={{ background: p.c }} /></button>)}</div></div>
             <button type="button" disabled={!ink.length} onClick={() => setMem(inkKey, ink.slice(0, -1))}><Icon n="undo" /><span>되돌리기</span></button>
             <button type="button" disabled={blank} onClick={wipe}><Icon n="clear" /><span>판서 지움</span></button>
             <button type="button" className={hide ? "on" : ""} aria-pressed={hide} onClick={() => setHide(!hide)}><Icon n="cover" /><span>가리기</span></button>
             <button type="button" aria-expanded={panel === "pick"} onClick={() => toggle("pick")}><Icon n="pick" /><span>뽑기</span></button>
-            <button type="button" onClick={() => window.open(`/prompt/high/v2/${n}/script`, `hv2script${n}`, "width=900,height=1000")}><Icon n="memo" /><span>대본</span></button>
-            <button type="button" onClick={() => window.open(`/prompt/high/v2/${n}/sheet`, "_blank")}><Icon n="print" /><span>활동지</span></button>
+            <button type="button" onClick={() => window.open(`${base()}/${n}/script`, `${lv().key}script${n}`, "width=900,height=1000")}><Icon n="memo" /><span>대본</span></button>
+            <button type="button" onClick={() => window.open(`${base()}/${n}/sheet`, "_blank")}><Icon n="print" /><span>활동지</span></button>
             <button type="button" onClick={full}><Icon n="full" /><span>전체 화면</span></button>
             <button type="button" onClick={() => { resetSlide(n, s.id); setMem(sk(i), 0); setMem(inkKey, ink); wipe(); setPanel(null); }}><Icon n="reset" /><span>이 장 다시</span></button>
             <button type="button" aria-label={`반 바꾸기. 지금 ${klass}`} aria-expanded={panel === "more"} onClick={() => toggle("more")}><Icon n="people" /><span>{klass}</span></button>
-            <button type="button" onClick={() => nav("/prompt/high/v2")}><Icon n="home" /><span>차시 선택</span></button>
+            <button type="button" onClick={() => nav(base())}><Icon n="home" /><span>차시 선택</span></button>
           </div>
           <div className="hv-nav"><button type="button" aria-label="이전 (오른쪽)" onClick={prev} disabled={first}>◀</button><button type="button" aria-label="다음 (오른쪽)" className="go" onClick={next} disabled={end}>▶</button></div>
         </footer>

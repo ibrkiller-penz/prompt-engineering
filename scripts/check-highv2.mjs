@@ -1,6 +1,7 @@
 // 고등 v2 점검: node scripts/check-highv2.mjs [차시,차시] [--shots 폴더]  (개발 서버가 5173에서 돌고 있어야 한다)
 // 장마다 단계를 하나씩 넘기며 무대 밖으로 넘친 글, 28px 보다 작은 글자, 작은 단추, 콘솔 오류를 찾는다. 활동지는 A4 한 쪽에 드는지 본다.
 import { chromium } from "playwright-core";
+const LV = process.env.LV ?? "high"; // high, middle, elementary
 import fs from "node:fs";
 const BASE = process.env.BASE ?? "http://localhost:5173";
 const arg = process.argv[2]?.startsWith("--") ? undefined : process.argv[2];
@@ -35,11 +36,11 @@ const look = () => p.evaluate(() => {
   return out;
 });
 for (let n; (n = queue.shift()); ) {
-  where = `${n}차시`; await p.goto(`${BASE}/prompt/high/v2/${n}`); 
+  where = `${n}차시`; await p.goto(`${BASE}/prompt/${LV}/v2/${n}`); 
   try { await p.waitForSelector(".hv-stage", { timeout: 15000 }); } catch { say("열리지 않는다"); continue; }
   const total = await p.evaluate(() => Number(document.querySelector(".hv-where b").textContent.split("/")[1])); 
   for (let s = 1; s <= total; s++) {
-    await p.goto(`${BASE}/prompt/high/v2/${n}?s=${s}`); await p.waitForSelector(".hv-stage"); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(120);
+    await p.goto(`${BASE}/prompt/${LV}/v2/${n}?s=${s}`); await p.waitForSelector(".hv-stage"); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(120);
     const steps = Number(await p.getAttribute(".hv-stage", "data-steps")); const id = await p.getAttribute(".hv-stage", "data-slide");
     for (let k = 0; k <= steps; k++) { where = `${n}차시 ${s}장 ${id} 단계${k}`; for (const m of await look()) say(m); if (k < steps) { await p.keyboard.press("PageDown"); await p.waitForTimeout(60); } }
     await p.waitForTimeout(150); if (shots) await p.screenshot({ path: `${shots}/${String(n).padStart(2, "0")}-${String(s).padStart(2, "0")}.png` });
@@ -47,7 +48,7 @@ for (let n; (n = queue.shift()); ) {
     const c = await p.evaluate(async () => { let k = 0; for (const e of document.querySelectorAll('.hv-screen .hv-flap[aria-expanded="false"]:not(.locked)')) { e.click(); k++; } for (const e of document.querySelectorAll(".hv-screen .hv-hint .hv-btn, .hv-screen .hv-why .hv-btn, .hv-screen .hv-vote-f .hv-btn")) { e.click(); k++; } return k; });
     if (c) { await p.waitForTimeout(260); where = `${n}차시 ${s}장 ${id} 모두 연 뒤`; for (const m of await look()) say(m); if (shots) await p.screenshot({ path: `${shots}/${String(n).padStart(2, "0")}-${String(s).padStart(2, "0")}-open.png` }); }
   }
-  where = `${n}차시 활동지`; await p.goto(`${BASE}/prompt/high/v2/${n}/sheet`); try { await p.waitForSelector(".hs", { timeout: 15000 }); } catch { say("활동지가 없다"); continue; }
+  where = `${n}차시 활동지`; await p.goto(`${BASE}/prompt/${LV}/v2/${n}/sheet`); try { await p.waitForSelector(".hs", { timeout: 15000 }); } catch { say("활동지가 없다"); continue; }
   await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200);
   for (const m of await p.evaluate(() => [...document.querySelectorAll(".hs")].flatMap((e, i) => { const o = []; if (e.scrollHeight > e.clientHeight + 1) o.push(`${i + 1}쪽이 ${Math.round((e.scrollHeight - e.clientHeight) / 3.78)}mm 넘친다`); const last = e.lastElementChild?.getBoundingClientRect(), r = e.getBoundingClientRect(); const free = Math.round((r.bottom - last.bottom) / 3.78); if (free > 60) o.push(`${i + 1}쪽 아래가 ${free}mm 빈다`); return o; }))) say(m);
   if (shots) await p.screenshot({ path: `${shots}/${String(n).padStart(2, "0")}-sheet.png`, fullPage: true });

@@ -1,3 +1,4 @@
+import { lv } from "./level";
 import { createContext, useCallback, useContext, useSyncExternalStore } from "react";
 
 // 화면 상태 저장소. 두 가지다.
@@ -12,16 +13,17 @@ const bump = () => { version++; subs.forEach((f) => f()); };
 const sub = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 const snap = () => version;
 
-const P = "hv2:";
+// 학교급마다 반 이름과 기록을 따로 둔다
+const P = () => lv().key;
 function ls(key: string): string | null { try { return localStorage.getItem(key); } catch { return null; } }
 function lsSet(key: string, v: string) { try { localStorage.setItem(key, v); } catch { /* 저장이 막힌 브라우저에서도 수업은 된다 */ } }
 
-let klass = ls(P + "class") ?? "1반";
-export const getClass = () => klass;
-export function setClass(c: string) { if (c === klass) return; klass = c; lsSet(P + "class", c); mem.clear(); bump(); }
-export function useClass() { useSyncExternalStore(sub, snap); return klass; }
-export function getClasses(): string[] { try { const a = JSON.parse(ls(P + "classes") ?? ""); return Array.isArray(a) && a.length ? a.map(String) : ["1반"]; } catch { return ["1반"]; } }
-export function setClasses(a: string[]) { lsSet(P + "classes", JSON.stringify(a)); bump(); }
+const kl = new Map<string, string>();
+export const getClass = () => { const p = P(); if (!kl.has(p)) kl.set(p, ls(p + "class") ?? "1반"); return kl.get(p)!; };
+export function setClass(c: string) { if (c === getClass()) return; kl.set(P(), c); lsSet(P() + "class", c); mem.clear(); bump(); }
+export function useClass() { useSyncExternalStore(sub, snap); return getClass(); }
+export function getClasses(): string[] { try { const a = JSON.parse(ls(P() + "classes") ?? ""); return Array.isArray(a) && a.length ? a.map(String) : ["1반"]; } catch { return ["1반"]; } }
+export function setClasses(a: string[]) { lsSet(P() + "classes", JSON.stringify(a)); bump(); }
 
 export const SlideCtx = createContext<{ lesson: number; slide: string; step: number }>({ lesson: 0, slide: "", step: 0 });
 
@@ -30,7 +32,7 @@ export function useBoard<T>(key: string, init: T, shared = false): [T, Set<T>] {
   const { lesson, slide } = useContext(SlideCtx);
   useSyncExternalStore(sub, snap);
   // shared=true 면 같은 차시의 다른 장에서도 같은 값을 쓴다
-  const k = `b:${lesson}:${shared ? "*" : slide}:${key}`;
+  const k = `${P()}b:${lesson}:${shared ? "*" : slide}:${key}`;
   const val = (mem.has(k) ? mem.get(k) : init) as T;
   const set = useCallback<Set<T>>((v) => {
     const cur = (mem.has(k) ? mem.get(k) : init) as T;
@@ -43,7 +45,7 @@ export function useBoard<T>(key: string, init: T, shared = false): [T, Set<T>] {
 }
 export function useSaved<T>(key: string, init: T): [T, Set<T>] {
   useSyncExternalStore(sub, snap);
-  const k = `${P}${klass}:${key}`;
+  const k = `${P()}${getClass()}:${key}`;
   const read = (): T => {
     if (mem.has(k)) return mem.get(k) as T;
     const raw = ls(k);
@@ -59,12 +61,12 @@ export function useSaved<T>(key: string, init: T): [T, Set<T>] {
 }
 /** 지금 장의 useBoard 값을 모두 지운다 */
 export function resetSlide(lesson: number, slide: string) {
-  for (const k of [...mem.keys()]) if (k.startsWith(`b:${lesson}:${slide}:`) || owner.get(k) === `${lesson}:${slide}`) mem.delete(k);
+  for (const k of [...mem.keys()]) if (k.startsWith(`${P()}b:${lesson}:${slide}:`) || owner.get(k) === `${lesson}:${slide}`) mem.delete(k);
   bump();
 }
 /** 지금 반의 저장값을 모두 지운다 */
 export function clearClass() {
-  try { for (const k of Object.keys(localStorage)) if (k.startsWith(`${P}${klass}:`)) localStorage.removeItem(k); } catch { /* 없음 */ }
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith(`${P()}${getClass()}:`)) localStorage.removeItem(k); } catch { /* 없음 */ }
   mem.clear(); bump();
 }
 export const useStep = () => useContext(SlideCtx).step;

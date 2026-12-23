@@ -1,3 +1,4 @@
+import { lv } from "./level";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPE, type ReactNode } from "react";
 import { useBoard, useSaved, useStep } from "./store";
 
@@ -34,7 +35,7 @@ export function Page({ title, sample, fixed, children, center }: { title: ReactN
 export function Pic({ src, alt, w, style }: { src: string; alt: string; w: number; style?: CSSProperties }) {
   const [bad, setBad] = useState(false);
   if (bad) return null;
-  return <img className="hv-pic" src={src.startsWith("/") ? src : `/img/high-v2/${src}.webp`} alt={alt} style={{ width: w, ...style }} onError={() => setBad(true)} draggable={false} />;
+  return <img className="hv-pic" src={src.startsWith("/") ? src : `${lv().img}/${src}.webp`} alt={alt} style={{ width: w, ...style }} onError={() => setBad(true)} draggable={false} />;
 }
 export function Row({ children, gap = 40, align = "stretch", style }: { children: ReactNode; gap?: number; align?: CSSProperties["alignItems"]; style?: CSSProperties }) {
   return <div style={{ display: "flex", gap, alignItems: align, ...style }}>{children}</div>;
@@ -67,7 +68,7 @@ export function Bubble({ who, children, side = "left", size = 44, dim }: { who: 
   return <div className={`hv-bubble ${side} ${who === "AI" ? "ai" : ""} ${dim ? "dim" : ""}`}><b>{who}</b><p style={{ fontSize: size }}>{children}</p></div>;
 }
 /** 대화. 줄이 [다음]마다 하나씩 나온다. slide.steps = lines.length + from - 1 (from 기본 0: 첫 줄은 처음부터 보임). keep 은 한 번에 크게 보일 줄 수 */
-export function Talk({ lines, from = 0, size = 44, keep = 99, right = ["지민", "태오"] }: { lines: { who: string; text: ReactNode }[]; from?: number; size?: number; keep?: number; right?: string[] }) {
+export function Talk({ lines, from = 0, size = 44, keep = 99, right = lv().mains }: { lines: { who: string; text: ReactNode }[]; from?: number; size?: number; keep?: number; right?: string[] }) {
   const step = useStep();
   const last = Math.min(lines.length - 1, step - from);
   const first = Math.max(0, last - keep + 1);

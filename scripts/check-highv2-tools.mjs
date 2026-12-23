@@ -1,16 +1,17 @@
 // 고등 v2 공통 도구 점검(펜, 지우개, 타이머, 번호 뽑기, 가리기, 목차, 반, 대본 창 따라가기, 저장)
 import { chromium } from "playwright-core";
+const LV = process.env.LV ?? "high"; // high, middle, elementary
 const BASE = process.env.BASE ?? "http://localhost:5173", out = process.argv[2];
 const b = await chromium.launch({ channel: "msedge" }); const c = await b.newContext({ viewport: { width: 1920, height: 1080 } }); const p = await c.newPage();
 let bad = 0; const ok = (n, v) => { if (!v) bad++; console.log(v ? "통과" : "실패", n); };
 for (const q of [p]) q.on("pageerror", (e) => ok("오류 " + e.message, false));
-await p.goto(BASE + "/prompt/high/v2"); await p.waitForSelector(".hb-card"); ok("차시 16개", (await p.locator(".hb-card").count()) === 16);
+await p.goto(BASE + `/prompt/${LV}/v2`); await p.waitForSelector(".hb-card"); ok("차시 16개", (await p.locator(".hb-card").count()) === 16);
 if (out) await p.screenshot({ path: out + "/home.png" });
 await p.click(".hb-class"); if (out) await p.screenshot({ path: out + "/class.png" }); await p.fill(".hb-panel input", "2-3"); await p.click("text=반 더하기"); ok("반 더하기", /^2-3/.test(await p.innerText(".hb-class")));
 ok("첫 화면 글이 칸 안에 있음", await p.evaluate(() => [...document.querySelectorAll(".hb-card, .hb-card span, .hb-unit header, .hb-unit header p, .hb-top h1")].every((e) => e.scrollHeight <= e.clientHeight + (/^(SPAN|P|H1)$/.test(e.tagName) ? 12 : 2) && e.scrollWidth <= e.clientWidth + 2) && document.querySelector(".hb-grid").scrollHeight <= document.querySelector(".hb-grid").clientHeight + 1));
-await p.click(".hb-ledge >> text=수업 방법"); ok("수업 방법 안내", /읽을 차시를 누르세요/.test(await p.innerText(".hb-top h1"))); if (out) await p.screenshot({ path: out + "/read.png" }); await p.click(".hb-ledge >> text=/^활동지$/"); await p.click(".hb-card >> nth=2"); ok("첫 화면에서 활동지 열기", /\/3\/sheet$/.test(p.url())); await p.goto(BASE + "/prompt/high/v2"); await p.click(".hb-card >> nth=6"); await p.waitForSelector(".hv-stage[data-slide]"); ok("첫 화면에서 수업 열기", /\/7$/.test(p.url()));
+await p.click(".hb-ledge >> text=수업 방법"); ok("수업 방법 안내", /읽을 차시를 누르세요/.test(await p.innerText(".hb-top h1"))); if (out) await p.screenshot({ path: out + "/read.png" }); await p.click(".hb-ledge >> text=/^활동지$/"); await p.click(".hb-card >> nth=2"); ok("첫 화면에서 활동지 열기", /\/3\/sheet$/.test(p.url())); await p.goto(BASE + `/prompt/${LV}/v2`); await p.click(".hb-card >> nth=6"); await p.waitForSelector(".hv-stage[data-slide]"); ok("첫 화면에서 수업 열기", /\/7$/.test(p.url()));
 await p.click(".hv-where"); await p.click("text=다른 차시 고르기"); await p.waitForSelector(".hb-card"); ok("지난번 차시 표시", (await p.innerText(".hb-card.last")).startsWith("7"));  if (out) await p.screenshot({ path: out + "/home2.png" });
-await p.goto(BASE + "/prompt/high/v2/1?s=5"); await p.waitForSelector(".hv-stage");
+await p.goto(BASE + `/prompt/${LV}/v2` + "/1?s=5"); await p.waitForSelector(".hv-stage");
 await p.locator('[aria-label="다섯 더하기"]').first().click(); await p.locator('[aria-label="하나 더하기"]').nth(2).click(); ok("투표 수", /모두 6명/.test(await p.innerText(".hv-vote-f")));
 const ink = () => p.evaluate(() => { const d = document.querySelector(".hv-ink").getContext("2d").getImageData(0, 0, 1920, 1006).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; });
 const box = () => p.evaluate(() => [...document.querySelectorAll(".hv-ledge button:not(.hv-colors button)")].map((e) => Math.round(e.getBoundingClientRect().left)).join()); const x0 = await box();
@@ -25,9 +26,9 @@ ok("도구줄에 타이머 없음", (await p.locator(".hv-ledge >> text=타이�
 await p.click(".hv-where"); if (out) await p.screenshot({ path: out + "/toc.png" }); await p.click(".hv-panel.toc li:nth-child(2) button"); await p.waitForTimeout(150); ok("목차 이동", (await p.getAttribute(".hv-stage", "data-slide")) === "rule");
 await p.keyboard.press("PageDown"); ok("단계 넘기기", (await p.getAttribute(".hv-stage", "data-step")) === "1");
 await p.click(".hv-tools >> text=가리기"); ok("가리기", await p.isVisible(".hv-hide")); await p.click(".hv-hide");
-const t = await c.newPage(); await t.goto(BASE + "/prompt/high/v2/1/script"); await t.waitForSelector(".hc section.now"); ok("대본이 지금 장을 따라감", (await t.getAttribute(".hc section.now", "id")) === "s1"); await t.click("text=다음 ▶"); await p.waitForTimeout(150); ok("대본에서 넘기기", (await p.getAttribute(".hv-stage", "data-step")) === "2"); if (out) await t.screenshot({ path: out + "/script.png" });
-await p.locator(".hv-ledge >> text=2-3").click(); if (out) await p.screenshot({ path: out + "/more.png" }); await p.click(".hv-panel >> text=1반"); await p.goto(BASE + "/prompt/high/v2/1?s=5"); await p.waitForSelector(".hv-vote-f"); ok("반마다 따로", /모두 0명/.test(await p.innerText(".hv-vote-f")));
-await p.setViewportSize({ width: 390, height: 800 }); await p.goto(BASE + "/prompt/high/v2"); await p.waitForSelector(".hh-unit"); ok("휴대폰 목록 가로 넘침 없음", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); if (out) await p.screenshot({ path: out + "/phone.png" });
-await p.goto(BASE + "/prompt/high/v2/guide"); await p.waitForSelector(".hc h1"); ok("안내 가로 넘침 없음", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+const t = await c.newPage(); await t.goto(BASE + `/prompt/${LV}/v2` + "/1/script"); await t.waitForSelector(".hc section.now"); ok("대본이 지금 장을 따라감", (await t.getAttribute(".hc section.now", "id")) === "s1"); await t.click("text=다음 ▶"); await p.waitForTimeout(150); ok("대본에서 넘기기", (await p.getAttribute(".hv-stage", "data-step")) === "2"); if (out) await t.screenshot({ path: out + "/script.png" });
+await p.locator(".hv-ledge >> text=2-3").click(); if (out) await p.screenshot({ path: out + "/more.png" }); await p.click(".hv-panel >> text=1반"); await p.goto(BASE + `/prompt/${LV}/v2` + "/1?s=5"); await p.waitForSelector(".hv-vote-f"); ok("반마다 따로", /모두 0명/.test(await p.innerText(".hv-vote-f")));
+await p.setViewportSize({ width: 390, height: 800 }); await p.goto(BASE + `/prompt/${LV}/v2`); await p.waitForSelector(".hh-unit"); ok("휴대폰 목록 가로 넘침 없음", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); if (out) await p.screenshot({ path: out + "/phone.png" });
+await p.goto(BASE + `/prompt/${LV}/v2` + "/guide"); await p.waitForSelector(".hc h1"); ok("안내 가로 넘침 없음", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 await p.goto(BASE + "/prompt/high"); await p.waitForTimeout(500); ok("기존 13차시 그대로", /13/.test(await p.innerText("main, body")));
 console.log(bad ? `실패 ${bad}` : "모두 통과"); await b.close();

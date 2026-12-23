@@ -31,7 +31,7 @@ import NotFound from "./pages/NotFound";
 import PromptLayout from "./components/PromptLayout";
 
 const AimathApp = lazy(() => import("./aimath/AimathApp"));
-// 고등 v2(전자칠판 16차시). 다른 꼭지가 무거워지지 않게 따로 받는다
+// 고등, 중등 v2(전자칠판 16차시). 학교급은 highv2/level.ts 가 주소에서 읽는다. 다른 꼭지가 무거워지지 않게 따로 받는다
 const V2Home = lazy(() => import("./highv2/Home"));
 const V2Deck = lazy(() => import("./highv2/Deck"));
 const V2Script = lazy(() => import("./highv2/Script"));
@@ -55,7 +55,8 @@ export default function App() {
       {/* 예전 주소(/slides)로 공유한 링크도 그대로 열리게 새 주소로 보낸다 */}
       <Route path="/slides" element={<SlidesRedirect />} />
       <Route path="/prompt/print" element={<PrintPage />} />
-      <Route path="/prompt/high/v2" element={<Suspense fallback={<p className="p-8 text-center text-muted">불러오는 중…</p>}><Outlet /></Suspense>}>
+      {["high", "middle"].map((x) => (
+      <Route key={x} path={`/prompt/${x}/v2`} element={<Suspense fallback={<p className="p-8 text-center text-muted">불러오는 중…</p>}><Outlet /></Suspense>}>
         <Route index element={<V2Home />} />
         <Route path="guide" element={<V2Guide />} />
         <Route path="sheets" element={<V2Sheet />} />
@@ -65,6 +66,7 @@ export default function App() {
         <Route path=":n/read" element={<Navigate to="../how" relative="path" replace />} />
         <Route path=":n/sheet" element={<V2Sheet />} />
       </Route>
+      ))}
       <Route path="/prompt" element={<PromptLayout />}>
         <Route index element={<CourseHome />} />
         <Route path="about" element={<About />} />
