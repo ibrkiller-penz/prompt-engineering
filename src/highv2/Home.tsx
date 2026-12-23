@@ -14,7 +14,7 @@ export default function Home() {
   return phone ? <Phone /> : <Board />;
 }
 
-const OPEN: { id: string; name: string; ic: IconName; tag?: string; say?: string }[] = [{ id: "", name: "수업", ic: "board" }, { id: "/read", name: "먼저 읽기", ic: "book", tag: "읽기", say: "선생님 먼저 읽기(5분). 읽을 차시를 누르세요" }, { id: "/script", name: "대본", ic: "memo", tag: "대본", say: "교사 대본. 볼 차시를 누르세요" }, { id: "/sheet", name: "활동지", ic: "print", tag: "활동지", say: "활동지. 인쇄할 차시를 누르세요" }];
+const OPEN: { id: string; name: string; ic: IconName; tag?: string; say?: string }[] = [{ id: "", name: "수업", ic: "board" }, { id: "/how", name: "수업 방법", ic: "book", tag: "방법", say: "수업 방법, 선생님 공부용. 읽을 차시를 누르세요" }, { id: "/script", name: "대본", ic: "memo", tag: "대본", say: "교사 대본. 볼 차시를 누르세요" }, { id: "/sheet", name: "활동지", ic: "print", tag: "활동지", say: "활동지. 인쇄할 차시를 누르세요" }];
 /** 닫는 따옴표 바로 뒤에서 줄이 갈리지 않게 */
 const glue = (t: string) => t.replace(/”(?=\S)/g, "”\u2060");
 /** 전자칠판 첫 화면. 수업 화면과 같은 1920×1080 무대를 쓴다 */
@@ -81,7 +81,7 @@ function Phone() {
         <div className="hh-u"><h2>{u.name}</h2><p>{u.ask}</p></div>
         <ol>{LESSONS.slice((u.n - 1) * 4, u.n * 4).map((l) => <li key={l.n}>
           <Link className="hh-go" to={`/prompt/high/v2/${l.n}`}><b>{l.n}</b><span><strong>{l.title}</strong><em>{l.act}</em></span></Link>
-          <div><Link to={`/prompt/high/v2/${l.n}/read`}>먼저 읽기</Link><Link to={`/prompt/high/v2/${l.n}/script`}>교사 대본</Link><Link to={`/prompt/high/v2/${l.n}/sheet`}>활동지</Link></div>
+          <div><Link to={`/prompt/high/v2/${l.n}/how`}>수업 방법</Link><Link to={`/prompt/high/v2/${l.n}/script`}>교사 대본</Link><Link to={`/prompt/high/v2/${l.n}/sheet`}>활동지</Link></div>
         </li>)}</ol>
       </section>)}
     </div>

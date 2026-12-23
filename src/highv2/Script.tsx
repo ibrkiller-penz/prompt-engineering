@@ -20,7 +20,7 @@ export default function Script() {
   let t = 0;
   return (
     <div className="hc">
-      <nav className="no-print"><Link to="/prompt/high/v2">차시 목록</Link><Link to={`/prompt/high/v2/${n}/read`}>먼저 읽기</Link>{at ? <><button type="button" onClick={() => bc.current?.postMessage("prev")}>◀ 이전</button><b>{at.i + 1} / {l.slides.length}</b><button type="button" onClick={() => bc.current?.postMessage("next")}>다음 ▶</button></> : <span>칠판 화면을 열면 지금 장을 따라간다</span>}<button type="button" onClick={() => print()}>인쇄</button></nav>
+      <nav className="no-print"><Link to="/prompt/high/v2">차시 목록</Link><Link to={`/prompt/high/v2/${n}/how`}>수업 방법</Link>{at ? <><button type="button" onClick={() => bc.current?.postMessage("prev")}>◀ 이전</button><b>{at.i + 1} / {l.slides.length}</b><button type="button" onClick={() => bc.current?.postMessage("next")}>다음 ▶</button></> : <span>칠판 화면을 열면 지금 장을 따라간다</span>}<button type="button" onClick={() => print()}>인쇄</button></nav>
       <h1>{n}차시 {LESSONS[n - 1].title}</h1><p>오늘의 질문: {LESSONS[n - 1].ask}</p>
       {l.slides.map((s, i) => { const from = t; t += s.min; return (
         <section key={s.id} id={`s${i}`} className={at?.i === i ? "now" : ""}>

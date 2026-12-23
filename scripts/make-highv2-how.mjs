@@ -1,0 +1,45 @@
+// 고등 v2 '수업 방법' 자료: 장별 화면 캡처(public/img/high-v2/how)와 A4 PDF(public/pdf/high-v2)를 만든다.
+// 빌드본을 띄운 뒤  BASE=http://localhost:5199 node scripts/make-highv2-how.mjs shots [차시,차시]   캡처와 shots.json
+// 다시 빌드한 뒤    BASE=... node scripts/make-highv2-how.mjs pdf [차시,차시]     PDF
+// 수업 화면이나 글을 고치면 두 가지를 다시 만든다.
+import { chromium } from "playwright-core";
+import fs from "node:fs";
+const BASE = process.env.BASE ?? "http://localhost:5173", mode = process.argv[2];
+const queue = process.argv[3] ? process.argv[3].split(",").map(Number) : Array.from({ length: 16 }, (_, i) => i + 1);
+const IMG = "public/img/high-v2/how", PDF = "public/pdf/high-v2", MAN = "src/highv2/methods/shots.json", two = (n) => String(n).padStart(2, "0");
+fs.mkdirSync(IMG, { recursive: true }); fs.mkdirSync(PDF, { recursive: true });
+const b = await chromium.launch({ channel: "msedge" }); const man = JSON.parse(fs.readFileSync(MAN, "utf8")); let bad = 0;
+// 줄이 하나씩 나오는 장이 있어서 글이 1.1초 동안 그대로일 때 찍는다
+const still = (p) => p.evaluate(async () => { let a = "", t = performance.now(); const t0 = t; while (performance.now() - t < 1100 && performance.now() - t0 < 9000) { const e = document.querySelector(".hv-screen"), b = e.innerText + [...e.querySelectorAll("*")].filter((x) => getComputedStyle(x).opacity < 1 || getComputedStyle(x).visibility === "hidden").length; if (b !== a) { a = b; t = performance.now(); } await new Promise((r) => setTimeout(r, 80)); } });
+async function shots() {
+  const c = await b.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 0.5, reducedMotion: "reduce" }); const p = await c.newPage(); p.setDefaultTimeout(60000);
+  for (let n; (n = queue.shift()); ) {
+    for (const f of fs.readdirSync(IMG)) if (f.startsWith(two(n) + "-")) fs.unlinkSync(`${IMG}/${f}`);
+    const out = {}; let total = 1;
+    for (let s = 1; s <= total; s++) {
+      await p.goto(`${BASE}/prompt/high/v2/${n}?s=${s}`); await p.waitForSelector(".hv-stage"); await p.evaluate(() => document.fonts.ready); await p.waitForFunction(() => [...document.images].every((i) => i.complete)); await p.waitForTimeout(150);
+      total = await p.evaluate(() => Number(document.querySelector(".hv-where b").textContent.split("/")[1]));
+      const id = await p.getAttribute(".hv-stage", "data-slide"), steps = Number(await p.getAttribute(".hv-stage", "data-steps")), pics = [];
+      const snap = async (tail) => { const f = `${two(n)}-${two(s)}${tail}`; await still(p); await p.screenshot({ path: `${IMG}/${f}.jpg`, type: "jpeg", quality: 80, clip: { x: 0, y: 0, width: 1920, height: 1006 } }); pics.push(f); };
+      if (id === "cover") await snap("a");
+      for (let k = 0; k < steps; k++) { await p.keyboard.press("PageDown"); await p.waitForTimeout(60); }
+      await snap("");
+      if (id !== "cover") { const k = await p.evaluate(() => { const q = [...document.querySelectorAll('.hv-screen .hv-flap[aria-expanded="false"]:not(.locked), .hv-screen .hv-hint .hv-btn, .hv-screen .hv-why .hv-btn, .hv-screen .hv-vote-f .hv-btn')]; q.forEach((e) => e.click()); return q.length; }); if (k) await snap("b"); }
+      out[id] = pics;
+    }
+    man[n] = out;
+  }
+  await c.close();
+}
+async function pdf() {
+  const p = await b.newPage({ viewport: { width: 1000, height: 1400 } }); p.setDefaultTimeout(60000);
+  for (let n; (n = queue.shift()); ) {
+    await p.goto(`${BASE}/prompt/high/v2/${n}/how`); await p.waitForSelector(".hw h1"); await p.evaluate(() => document.fonts.ready); await p.waitForFunction(() => [...document.images].every((i) => i.complete));
+    const no = await p.evaluate(() => [...document.images].filter((i) => !i.naturalWidth).length + document.querySelectorAll(".hw article:not(:has(dl))").length + document.querySelectorAll(".hw article:not(:has(img))").length); if (no) { bad++; console.log(`${n}차시: 그림이나 설명이 빠진 곳 ${no}`); }
+    await p.pdf({ path: `${PDF}/${two(n)}.pdf`, preferCSSPageSize: true, printBackground: true, displayHeaderFooter: true, headerTemplate: "<i></i>", footerTemplate: `<p style="width:100%;text-align:center;font:9px sans-serif;color:#555">${n}차시 수업 방법, <span class="pageNumber"></span> / <span class="totalPages"></span></p>` });
+  }
+  await p.close();
+}
+await Promise.all(Array.from({ length: Math.min(6, queue.length) }, mode === "pdf" ? pdf : shots)); await b.close();
+if (mode !== "pdf") fs.writeFileSync(MAN, JSON.stringify(man, null, 1) + "\n");
+console.log(bad ? `문제 ${bad}건` : "다 만들었다");
