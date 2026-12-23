@@ -55,7 +55,7 @@ export default function App() {
       {/* 예전 주소(/slides)로 공유한 링크도 그대로 열리게 새 주소로 보낸다 */}
       <Route path="/slides" element={<SlidesRedirect />} />
       <Route path="/prompt/print" element={<PrintPage />} />
-      {(import.meta.env.DEV ? ["high", "middle", "elementary"] : ["high", "middle"]).map((x) => (
+      {["high", "middle", "elementary"].map((x) => (
       <Route key={x} path={`/prompt/${x}/v2`} element={<Suspense fallback={<p className="p-8 text-center text-muted">불러오는 중…</p>}><Outlet /></Suspense>}>
         <Route index element={<V2Home />} />
         <Route path="guide" element={<V2Guide />} />

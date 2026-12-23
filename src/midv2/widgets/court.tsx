@@ -82,8 +82,8 @@ export function SwapTask() {
 }
 
 const REC = [
-  { id: "a", text: "가. 학교에서 쓰게 해 준 AI를 썼다.", bin: "1", why: "쓴 도구" }, { id: "b", text: "나. 질문과 설문 문항에 썼다.", bin: "2", why: "쓴 곳" },
-  { id: "c", text: "다. 내 질문을 되말해 주었다.", bin: "3", why: "AI가 한 일" }, { id: "d", text: "라. 설문 문항을 읽기 쉽게 다듬었다.", bin: "3", why: "AI가 한 일" },
+  { id: "a", text: "가. 학교에서 쓰게 해 준 AI를 썼다.", bin: "1", why: "쓴 도구" }, { id: "b", text: "나. 개요와 설문 문항에 썼다.", bin: "2", why: "쓴 곳" },
+  { id: "c", text: "다. 내 말을 되말해 주었다.", bin: "3", why: "AI가 한 일" }, { id: "d", text: "라. 설문 문항을 읽기 쉽게 다듬었다.", bin: "3", why: "AI가 한 일" },
   { id: "e", text: "마. 자료 네 개를 열어 보고 두 개를 뺐다.", bin: "4", why: "내가 확인하고 고친 일" }, { id: "f", text: "바. 발표문은 내가 직접 쓴다.", bin: "4", why: "내가 확인하고 고친 일" },
 ];
 export const BOXES = ["쓴 도구", "쓴 곳", "AI가 한 일", "내가 확인하고 고친 일"];

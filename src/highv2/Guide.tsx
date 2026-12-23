@@ -18,13 +18,13 @@ export default function Guide() {
   useEffect(() => { let ok = true; Promise.all(lv().lessons.map((l) => loadBrief(l.n))).then((x) => ok && setBs(x), () => {}); return () => { ok = false; }; }, []);
   useEffect(() => { document.title = `수업 안내: ${lv().short} v2`; }, []);
   return (
-    <Doc nav={<><Link to={V2}>차시 목록</Link><a className="hw-pdf" href={`${lv().pdf}/guide.pdf`} download={`${lv().short}_수업안내.pdf`}>A4 PDF 내려받기</a></>} toc={TOC.map(([id, t]) => ({ id, t }))}>
+    <Doc nav={<><Link to={V2}>차시 목록</Link><a className="hw-pdf" href={`${lv().pdf}/guide.pdf`} download={`${lv().short}_수업안내.pdf`}>A4 PDF 내려받기</a></>} toc={TOC.map(([id, t]) => ({ id, t: id === "device" ? g.deviceTitle ?? t : t }))}>
       <h1>{lv().name} 수업 안내</h1>
       <p className="hr-one">{g.one}</p>
       <div className="hd-two">
 <div>      <section id="first"><h2>처음 한 번 할 일</h2>{g.first}</section>
       <section id="study"><h2>수업 전에 공부하기</h2><p>차시 선택 화면 아래에서 ‘수업 방법’을 고르고 차시를 누른다. 수업 화면의 도구줄에서도 열린다. 수업 취지와 방향, 꼭 알아야 할 내용, 장마다 읽어 줄 말과 이끄는 법, 정답, 학생이 물을 만한 것과 답이 있다. A4 세로 PDF로 내려받을 수 있다. AI를 잘 몰라도 이것만 읽으면 수업할 수 있게 썼다.</p></section></div>
-<div>      <section id="start"><h2>수업 시작</h2><p>차시를 열면 제목보다 짧은 글 네 줄이 먼저 나온다. 천천히 읽고 3초쯤 기다린 뒤 [다음]을 누르면 제목이 나온다. 뜻을 묻거나 풀어 주지 않아도 된다.</p></section>
+<div>      <section id="start"><h2>수업 시작</h2><p>차시를 열면 제목보다 짧은 글 네 줄이 먼저 나온다. 천천히 읽고 3초쯤 기다린 뒤 [다음]을 누르면 제목이 나온다. 뜻을 묻거나 풀어 주지 않아도 된다.</p><p>수업하는 동안에는 새로 고침을 누르지 않는다. 투표 수와 모둠은 남지만, 옮기던 카드와 재던 시간은 처음으로 돌아간다.</p></section>
 <section id="hour"><h2>한 시간의 흐름</h2>{g.hour}</section></div>
       </div>
       <section id="all" className="hg-all"><h2>16차시 수업 내용</h2>
@@ -45,7 +45,7 @@ export default function Guide() {
       <div className="hd-two">
 <div>      <section id="paper"><h2>활동지 모으기</h2>{g.paper}</section></div>
 <div>      <section id="skip"><h2>빠지는 주가 생기면</h2>{g.skip}</section>
-      <section id="device"><h2>학생 기기나 AI를 쓸 수 있는 날</h2>{g.device}</section></div>
+      <section id="device"><h2>{g.deviceTitle ?? "학생 기기나 AI를 쓸 수 있는 날"}</h2>{g.device}</section></div>
       </div>
       <div className="hd-one">      <section id="score"><h2>평가에 쓴다면</h2>{g.score}</section></div>
       <section id="next"><h2>내년에 다시 확인할 것</h2>{g.next}</section>

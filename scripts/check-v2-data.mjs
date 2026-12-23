@@ -18,5 +18,5 @@ for (let n = 1; n <= 16; n++) {
   } catch (e) { say(`${n}차시: 읽지 못했다 ${String(e.message).split("\n")[0]}`); }
 }
 if (LV !== "high") for (const d of ["lessons", "sheets", "briefs", "methods", "widgets", "."]) for (const f of fs.readdirSync(`src/${dir}/${d}`).filter((x) => /\.tsx?$/.test(x)))
-  fs.readFileSync(`src/${dir}/${d}/${f}`, "utf8").split("\n").forEach((t, i) => { const m = t.match(/고등학교?|지민|태오|급식 잔반|출석 앱|아침 방송|동아리 박람회|—|[\u{1F300}-\u{1FAFF}]|그녀/u); if (m && !/^\s*(\/\/|\/\*|\*)|import/.test(t)) say(`${d}/${f}:${i + 1} "${m[0]}" ${t.trim().slice(0, 90)}`); });
+  fs.readFileSync(`src/${dir}/${d}/${f}`, "utf8").split("\n").forEach((t, i) => { const m = t.match(LV === "elementary" ? /지민|태오|서윤|도현|—|퍼센트|[\u{1F300}-\u{1FAFF}]|그녀/u : /고등학교?|지민|태오|급식 잔반|출석 앱|아침 방송|동아리 박람회|—|[\u{1F300}-\u{1FAFF}]|그녀/u); if (m && !/^\s*(\/\/|\/\*|\*)|import/.test(t)) say(`${d}/${f}:${i + 1} "${m[0]}" ${t.trim().slice(0, 90)}`); });
 console.log(bad ? `문제 ${bad}건` : "문제 없음"); await b.close();

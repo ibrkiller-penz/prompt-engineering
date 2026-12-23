@@ -1,5 +1,5 @@
 import { lv } from "./level";
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPE, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPE, type ReactNode } from "react";
 import { useBoard, useSaved, useStep } from "./store";
 
 /* ───────── 화면 짜기 ───────── */
@@ -225,8 +225,9 @@ export function Spot({ id, lines, size = 46, label = "해설 보기" }: { id: st
   return (
     <div className="hv-spot">
       <div className="hv-spot-t" style={{ fontSize: size }}>
-        {lines.map((l, i) => <p key={i}>{l.map((p, j) => typeof p === "string" ? <span key={j}>{p}</span> : (
-          <button key={p.id} type="button" aria-pressed={!!on[p.id]} className={`${on[p.id] ? "on" : ""} ${exp && p.hit ? "hit" : ""}`} onClick={() => { setOn((m) => ({ ...m, [p.id]: !m[p.id] })); setLast(p.id); }}>{p.t}</button>))}</p>)}
+        {lines.map((l, i) => <p key={i}>{l.map((p, j) => typeof p === "string" ? <span key={j}>{p}{l[j + 1] && typeof l[j + 1] !== "string" && !/\s$/.test(p) ? " " : ""}</span> : (
+          /* 누르는 낱말 앞은 늘 띄운다. 뒤의 조사는 붙인다 */
+          <Fragment key={p.id}>{j > 0 && typeof l[j - 1] !== "string" ? " " : ""}<button type="button" aria-pressed={!!on[p.id]} className={`${on[p.id] ? "on" : ""} ${exp && p.hit ? "hit" : ""}`} onClick={() => { setOn((m) => ({ ...m, [p.id]: !m[p.id] })); setLast(p.id); }}>{p.t}</button></Fragment>))}</p>)}
       </div>
       <div className="hv-why"><Btn on={exp} onClick={() => setExp(!exp)}>{exp ? "해설 가리기" : label}</Btn><p>{exp ? (cur ? <><b>{cur.t}</b> {cur.why}</> : "낱말을 누르면 해설이 나온다.") : "수상한 곳을 누르면 동그라미가 쳐진다."}</p></div>
     </div>

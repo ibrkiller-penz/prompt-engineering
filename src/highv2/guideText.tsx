@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 export const Tb = ({ head, rows }: { head: string[]; rows: ReactNode[][] }) => <div style={{ overflowX: "auto" }}><table><thead><tr>{head.map((h) => <th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody></table></div>;
 
 /** 수업 안내에서 학교급마다 다른 글. 이름은 안내 쪽의 구역 id 와 같다 */
-export interface GuideText { one: string; first: ReactNode; hour: ReactNode; paper: ReactNode; skip: ReactNode; score: ReactNode; device: ReactNode; next: ReactNode }
+export interface GuideText { one: string; first: ReactNode; hour: ReactNode; paper: ReactNode; skip: ReactNode; score: ReactNode; device: ReactNode; next: ReactNode; /** 초등은 학생이 쓰지 않아 제목이 다르다 */ deviceTitle?: string }
 
 const g: GuideText = {
   one: "고등학생, 일주일에 한 시간(50분), 16차시. 교사는 전자칠판과 활동지로 수업하고 학생 기기는 없어도 된다.",

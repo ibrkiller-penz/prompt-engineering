@@ -47,7 +47,7 @@ function Board({ rich }: { rich: boolean }) {
     if (from === to) return setSel(null);
     const name = CARDS.find((x) => x.id === c)!.t;
     if (!from) { set((p) => ({ ...p, at: { ...p.at, [c]: to }, hist: keep(p) })); setSel(null); setSay(`${name}: ${to}번 칸에 놓았다.`); return; }
-    if ((s.n[c] ?? 0) >= 2) { setSel(null); setSay(rich ? "한 카드는 두 번까지만 되돌린다." : "7번 장에서 이야기해요"); return; }
+    if ((s.n[c] ?? 0) >= 2) { setSel(null); setSay(rich ? "한 카드는 두 번까지만 되돌린다." : "7장에서 이야기해요"); return; }
     setAsk({ c, to }); setSel(c);
   };
   const reason = (i: number) => {

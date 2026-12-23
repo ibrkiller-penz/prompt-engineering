@@ -44,7 +44,7 @@ export function StopPlay({ lines, kind, why, examples, spot, alias }: {
     const body = (
       <>
         <b style={{ flex: "none", width: 112, fontSize: 34, color: l.who === "AI" ? "#1f66a8" : "var(--unit)", paddingTop: 3 }}>{nm(l.who)}</b>
-        <span style={{ flex: 1, textDecoration: mine ? "line-through" : undefined, textDecorationThickness: 4, color: mine ? "#5b6e64" : undefined }}>
+        <span style={{ flex: 1, textDecoration: mine ? "line-through 4px" : undefined, color: mine ? "#5b6e64" : undefined }}>
           {l.t.map((s, j) => {
             const k = `${i}:${j}`;
             if (!spot || !stopped) return <span key={k}>{s} </span>;
