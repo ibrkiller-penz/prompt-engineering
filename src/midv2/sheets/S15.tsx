@@ -21,6 +21,6 @@ export default function S15() {
         <Q n={4} title={<>사용 표시문<Who /></>}><table className="hs-t"><colgroup><col style={{ width: "36%" }} /><col /></colgroup><tbody>{[["쓴 도구", "수업용 AI 답(역할극)", 9.4], ["쓴 곳", "", 9.4], ["AI가 한 일", "", 9.4], ["우리가 확인하고 고친 일", "", 18.8]].map(([a, b, h]) => <tr key={a} style={{ height: `${h}mm` }}><td>{a}</td><td>{b}</td></tr>)}</tbody></table></Q>
       </div>
       <Q n={5} title={<>마무리 다섯 질문<Who /></>}><STable h={14} widths={["20%", "20%", "20%", "20%", "20%"]} head={FIVE_Q.map((q, i) => `${CIRC[i]} ${q.s}`)} rows={[["", "", "", "", ""]]} /><p style={{ marginTop: "1.5mm" }}>지금 상태에 동그라미: &nbsp;검토본 &nbsp;/ &nbsp;확정본</p></Q>
-      <Q n={6} title="나가기 전 한 줄 (혼자)"><p style={{ display: "flex" }}>오늘 우리가 바꾼 문장은 <Gap w={9} />번이다. 까닭은<span style={{ flex: 1, borderBottom: ".25mm solid #888", marginLeft: "2mm" }} /></p><p style={{ display: "flex", marginTop: "3.5mm" }}>다음 시간의 나에게:<span style={{ flex: 1, borderBottom: ".25mm solid #888", marginLeft: "2mm" }} /></p></Q>
+      <Q n={6} title="나가기 전 한 줄 (혼자)"><p style={{ display: "flex" }}>처음 받은 글에서 바꾼 문장 하나는 <Gap w={9} />번이다. 까닭은<span style={{ flex: 1, borderBottom: ".25mm solid #888", marginLeft: "2mm" }} /></p><p style={{ display: "flex", marginTop: "3.5mm" }}>다음 시간의 나에게:<span style={{ flex: 1, borderBottom: ".25mm solid #888", marginLeft: "2mm" }} /></p></Q>
     </Sheet>))}</>;
 }

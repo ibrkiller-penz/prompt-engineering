@@ -14,7 +14,7 @@ export default function S14() {
       <Q n={3} title="다음 주의 나에게 쓰는 쪽지 (혼자)"><STable h={15.5} widths={["30%", "70%"]} rows={MEMO.map((l, i) => [`${CIRC[i]} ${l.h}`, ""])} /></Q>
     </Big></Sheet>); })}
     <Sheet n={14} title="봉투에 넣을 글" ask={ASK} code="교사용"><Big tight>
-      <p style={{ marginTop: "-1mm" }}>점선을 따라 잘라, 모둠의 주제에 맞는 조각을 봉투에 넣는다.</p>
+      <p style={{ marginTop: "-1mm" }}>점선을 따라 잘라, 모둠의 주제에 맞는 조각을 사람 수만큼 봉투에 넣는다. 네 명이면 이 쪽을 네 번 뽑는다.</p>
       <div style={{ display: "grid", gap: "5mm" }}>{TOPICS.map((t) => <section key={t} style={{ border: ".5mm dashed #111", padding: "4mm 7mm", height: "50mm", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
         <p><b>{t}. {PROJECTS[t].name}</b> &nbsp;<span className="hs-tag">수업용으로 만든 AI 글</span></p>{PROJECTS[t].ai.map((s, i) => <p key={s} style={{ fontSize: "14pt" }}><b>{i + 1}</b>&nbsp; {s}</p>)}</section>)}</div>
     </Big></Sheet></>;

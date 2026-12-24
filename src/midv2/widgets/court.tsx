@@ -99,10 +99,10 @@ export function FourBoxes({ step }: { step: number }) {
   if (miss) return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 26 }}>
       <div style={{ display: "flex", gap: 24, alignItems: "center" }}><b style={{ fontSize: 64, flex: 1 }}>빠진 일은 없나?</b><Btn on={hint} onClick={() => setHint(!hint)}>{hint ? "힌트 가리기" : "힌트"}</Btn><Btn onClick={() => setMiss(false)}>네 칸으로 돌아가기</Btn></div>
-      <p style={{ fontSize: 38, lineHeight: 1.4, minHeight: 108 }}>{hint && "첫 시간, 10차시, 11차시, 그리고 오늘 처음 화면. 서윤이 AI에게 무엇을 부탁했지?"}</p>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 22 }}>{[["4월 5일", "발표문을 통째로 써 달라고 했다. 쓰지 않았다."], ["5월 10일", "설문 숫자로 문장 세 개를 만들게 했다."], ["5월 12일", "내 생각에 반대하는 까닭을 물었다."], ["5월 14일", "발표 끝부분도 써 보게 했다. 쓰지 않았다."]].map(([d, t], i) => (
+      <p style={{ fontSize: 38, lineHeight: 1.4, minHeight: 108 }}>{hint && "첫 시간, 9차시, 10차시, 11차시, 그리고 오늘 처음 화면. 서윤이 AI에게 무엇을 부탁했지?"}</p>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 18 }}>{[["4월 5일", "발표문을 통째로 써 달라고 했다. 쓰지 않았다."], ["4월 29일", "분실물 이야기에 쓸 자료를 찾아 달라고 했다."], ["5월 10일", "설문 숫자로 문장 세 개를 만들게 했다."], ["5월 12일", "내 생각에 반대하는 까닭을 물었다."], ["5월 14일", "발표 끝부분도 써 보게 했다. 쓰지 않았다."]].map(([d, t], i) => (
         <Flap key={d} id={`m${i + 1}`} label={`빠진 일 ${i + 1}`} size={38} minH={290}><p><b style={{ display: "block", fontSize: 48, marginBottom: 14 }}>{d}</b>{t}</p></Flap>))}</div>
-      <Flap id="m5" label="발표에 그대로 옮기지 않았어도 적을까?" size={36} minH={140}>생각에 도움을 받았으니 적는다. 설문 숫자로 문장을 만든 일은 “자료 풀이는 내가 쓴다”는 안내와 가까우니 선생님께 여쭙는다.</Flap>
+      <Flap id="m6" label="발표에 그대로 옮기지 않았어도 적을까?" size={36} minH={140}>생각에 도움을 받았으니 적는다. 설문 숫자로 문장을 만든 일은 “자료 풀이는 내가 쓴다”는 안내와 가까우니 선생님께 여쭙는다.</Flap>
     </div>
   );
   return (

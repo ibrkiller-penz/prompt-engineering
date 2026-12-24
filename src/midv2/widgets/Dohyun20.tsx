@@ -55,7 +55,7 @@ export function Lids({ late, h = 290 }: { late?: boolean; h?: number }) {
 function Track({ total, log }: { total: number; log: boolean[] }) {
   return <div role="img" aria-label={`${log.length}번 물음`} style={{ display: "flex", gap: 9 }}>{Array.from({ length: total }, (_, i) => {
     const a = log[i]; const now = i === log.length - 1;
-    return <i key={i} style={{ width: 40, height: 40, borderRadius: "50%", boxSizing: "border-box", transform: now ? "scale(1.18)" : undefined, border: a === undefined ? "4px dotted #a9bab0" : "7px solid #1f66a8", background: a ? "#1f66a8" : a === false ? "#fff" : "transparent" }} />;
+    return <i key={i} style={{ width: 40, height: 40, borderRadius: "50%", boxSizing: "border-box", transform: now ? "scale(1.18)" : undefined, border: a === undefined ? "5px dotted #5d7568" : "7px solid #1f66a8", background: a ? "#1f66a8" : a === false ? "#fff" : "transparent" }} />;
   })}</div>;
 }
 
@@ -81,7 +81,7 @@ export function Dohyun20() {
         <p style={{ flex: 1, background: "#fff0b8", border: "2px solid #e4cd74", borderRadius: "20px 20px 20px 4px", padding: "10px 26px", fontSize: 42, fontWeight: 500, lineHeight: 1.35 }}><b style={{ fontSize: 34 }}>도현</b>&nbsp; {ASK}</p>
         <p key={g.log.length} aria-live="polite" style={{ flex: "none", width: 420, height: 108, borderRadius: 12, display: "flex", gap: 18, alignItems: "center", justifyContent: "center", background: last === undefined ? "transparent" : last ? "#1f66a8" : "#fff", color: last ? "#fff" : "#1d2b24", border: last === undefined ? "3px dashed #a9bab0" : "6px solid #1f66a8", fontWeight: 700, animation: last === undefined ? undefined : "hv-open .25s ease-out" }}>{last === undefined ? <span style={{ fontSize: 34, fontWeight: 500 }}>도현의 답</span> : <><span style={{ fontSize: 30 }}>{g.log.length}번째</span><span style={{ fontSize: 66 }}>{last ? "예" : "아니요"}</span></>}</p>
       </Row>
-      <Row gap={26} align="center" style={{ height: 52 }}><Track total={g.total} log={g.log} />{g.total === 20 && <span style={{ fontSize: 30, whiteSpace: "nowrap" }}>채운 점은 예, 빈 점은 아니요</span>}{!g.log.length && <><span style={{ flex: 1 }} /><button type="button" onClick={() => act((x) => ({ ...x, total: x.total === 20 ? 10 : 20 }))} style={{ fontSize: 28, textDecoration: "underline", minHeight: 64, padding: "0 10px", whiteSpace: "nowrap" }}>{g.total === 20 ? "시간이 없으면 열 번만" : "스무 번 하기"}</button></>}</Row>
+      <Row gap={26} align="center" style={{ height: 52 }}><Track total={g.total} log={g.log} />{g.total === 20 && <span style={{ fontSize: 34, fontWeight: 700, whiteSpace: "nowrap" }}>채운 점은 예, 빈 점은 아니요</span>}{!g.log.length && <><span style={{ flex: 1 }} /><button type="button" onClick={() => act((x) => ({ ...x, total: x.total === 20 ? 10 : 20 }))} style={{ fontSize: 28, textDecoration: "underline", minHeight: 64, padding: "0 10px", whiteSpace: "nowrap" }}>{g.total === 20 ? "시간이 없으면 열 번만" : "스무 번 하기"}</button></>}</Row>
       <Lids h={330} />
       <Row gap={22} style={{ height: 172 }}>
         <Btn kind="fill" disabled={left === 0} style={{ ...big, background: "#1f66a8", borderColor: "#1f66a8" }} onClick={() => act((x) => ({ ...x, log: [...x.log, true] }))}>예</Btn>
@@ -91,7 +91,7 @@ export function Dohyun20() {
           <div style={{ flex: "0 0 660px", background: "#fff", border: "3px dashed #5d7568", borderRadius: 8, padding: "10px 16px", display: "flex", flexDirection: "column", gap: 8, justifyContent: "space-between" }}>
             <div style={{ display: "flex", gap: 12, alignItems: "center" }}><b style={{ fontSize: 34, flex: 1 }}>미정 {g.tbd.length}/3</b>{!write && g.tbd.length < 3 && <Btn style={{ minHeight: 68, padding: "6px 22px" }} onClick={() => setWrite(true)}>미정에 적기</Btn>}</div>
             {write ? <div style={{ display: "flex", gap: 10 }}><input ref={inp} value={txt} maxLength={14} onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) add(); if (e.key === "Escape") setWrite(false); }} aria-label="미정에 적을 말" placeholder="짧게 적는다" style={{ flex: 1, minWidth: 0, height: 70, fontSize: 36, border: "3px solid #1d2b24", borderRadius: 8, padding: "0 16px", background: "#fff" }} /><Btn kind="fill" style={{ minHeight: 70, padding: "6px 22px" }} onClick={add}>{txt.trim() ? "넣기" : "닫기"}</Btn></div>
-              : <p style={{ fontSize: g.tbd.length > 1 ? 28 : 34, lineHeight: 1.15, minHeight: 68, display: "flex", flexWrap: "wrap", gap: "0 24px", alignItems: "center" }}>{g.tbd.length ? g.tbd.map((t, i) => <span key={i} style={{ whiteSpace: "nowrap" }}>? {t}</span>) : <span className="hv-mute">쪽지에 없는 것을 물으면 여기에</span>}</p>}
+              : <p style={{ fontSize: g.tbd.length > 1 ? 28 : 34, lineHeight: 1.15, minHeight: 68, display: "flex", flexWrap: "wrap", gap: "0 24px", alignItems: "center" }}>{g.tbd.length ? g.tbd.map((t, i) => <span key={i} style={{ whiteSpace: "nowrap" }}>? {t}</span>) : <span style={{ color: "#1d2b24" }}>쪽지에 없는 것을 물으면 여기에</span>}</p>}
           </div>)}
       </Row>
     </Col>

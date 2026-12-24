@@ -73,7 +73,7 @@ export function Lines4() {
 /** 7장. 밝히는 글 세 칸 */
 export function Notice() {
   const [open, setOpen] = useBoard("open", false);
-  const R: [string, string][] = [["어디에 썼나", "우리 모둠 글의 처음 네 문장"], ["AI가 한 일", "처음 글을 썼다 (AI 역할극)"], ["우리가 한 일", ""]];
+  const R: [string, string][] = [["AI를 어디에 사용했나", "우리 모둠 글의 처음 네 문장"], ["AI가 한 일", "처음 글을 썼다 (AI 역할극)"], ["우리가 한 일", ""]];
   return <Row gap={40} style={{ flex: 1 }}>
     <Col gap={16}>{R.map(([h, v], i) => <div key={h} style={{ flex: i === 2 ? 2 : 1, display: "grid", gridTemplateColumns: "380px 1fr", border: "3px solid #1d2b24", borderRadius: 6, overflow: "hidden", background: "#fff" }}>
       <b style={{ background: "#d4e3da", display: "flex", alignItems: "center", padding: "0 26px", fontSize: 50 }}>{h}</b>

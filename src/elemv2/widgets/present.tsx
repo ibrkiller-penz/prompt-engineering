@@ -26,7 +26,7 @@ export function Present({ later }: { later?: boolean }) {
     <Col gap={46} style={{ justifyContent: "center" }}>
       <T size={68} b>모둠 번호를 누르면 시작한다.</T>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, fontSize: 54, fontWeight: 700, textAlign: "center", maxWidth: 1300 }}><span style={{ background: "#1b7355", color: "#fff", padding: "26px 0", borderRadius: 8 }}>말하기 {name}</span><span style={{ background: "#ffe27a", padding: "26px 0", borderRadius: 8 }}>질문 {name}</span></div>
-      <T size={48}>듣는 사람은 궁금한 것을 하나 고른다.</T>
+      <T size={48}>듣는 사람은 활동지 2번에서 묻고 싶은 것에 동그라미한다.</T>
       <Row gap={18} align="center"><T size={38}>모둠 수 {n}</T><Btn onClick={() => setN(n - 1)} disabled={n <= 1}>−1</Btn><Btn onClick={() => setN(n + 1)} disabled={n >= 8}>+1</Btn></Row>
     </Col></Row></Page>;
   return <Stand key={g} g={g} sec={sec} side={side} count={count} t={tp[g]} setT={(t) => setTp((p) => ({ ...p, [g]: t }))} stage={st[g]} setStage={(s) => setSt((p) => ({ ...p, [g]: s }))} p={{ ...NEW, ...all[g] }} up={(x) => setAll((a) => ({ ...a, [g]: { ...NEW, ...a[g], ...x } }))} close={() => setG(null)} />;

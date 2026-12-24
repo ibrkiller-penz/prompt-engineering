@@ -129,8 +129,8 @@ export function Search() {
   const used = [...new Set(seq(n).map((g) => tp[g]).filter((x): x is Topic => !!x))];
   return <><Row gap={44} style={{ flex: 1 }}>
     <Col gap={26}>
-      <T size={46} b><Hi>문장 번호</Hi>를 쓰고, <Hi>어느 칸</Hi>인지 쓰고, <Hi>까닭</Hi>을 쓴다.</T>
-      <table className="hv-table" style={{ fontSize: 40, flex: "none" }}><colgroup><col style={{ width: "27%" }} /><col style={{ width: "29%" }} /><col /></colgroup><thead><tr><th>어디</th><th>문장 번호</th><th>까닭</th></tr></thead><tbody>{COLS.map((x) => <tr key={x} style={{ height: 124 }}><td><b>{x}</b></td><td /><td /></tr>)}</tbody></table>
+      <T size={46} b><Hi>문장 번호나 낱말</Hi>을 쓰고, <Hi>어느 칸</Hi>인지 쓰고, <Hi>까닭</Hi>을 쓴다.</T>
+      <table className="hv-table" style={{ fontSize: 40, flex: "none" }}><colgroup><col style={{ width: "27%" }} /><col style={{ width: "29%" }} /><col /></colgroup><thead><tr><th>어디</th><th>문장 번호나 낱말</th><th>까닭</th></tr></thead><tbody>{COLS.map((x) => <tr key={x} style={{ height: 124 }}><td><b>{x}</b></td><td /><td /></tr>)}</tbody></table>
       {used.length > 0 && <Row gap={14} align="center"><T size={32}>지금 보는 주제</T>{used.map((t) => <span key={t} style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 32, fontWeight: 700, marginRight: 14 }}><Mark t={t} size={28} />{PROJECTS[t].short}</span>)}</Row>}
     </Col>
     <Side><Timer id="find" sec={600} size={170} cues={[{ left: 599, text: "1분은 혼자 밑줄을 친다" }, { left: 540, text: "이제 모둠에서 모은다" }, { left: 300, text: "네 줄의 ‘꼭 넣을 것’을 하나씩 짚어 보세요" }, { left: 120, text: "단정하게 말한 문장을 찾아보세요" }]} /></Side>

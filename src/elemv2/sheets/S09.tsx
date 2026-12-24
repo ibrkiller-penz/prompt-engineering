@@ -10,8 +10,8 @@ export default function S09() {
         <STable h={13} widths={["68%", "16%", "16%"]} head={["AI가 찾아 준 말", "내 짐작", "결과"]} rows={CLAIMS.map((t, i) => [<span key={i}>{"①②③④"[i]} {t}</span>, "", ""])} />
       </Q>
       <Q n={2} title="낱말만 바꾸어 고치세요.">
-        <p style={{ marginTop: "6mm" }}>② 일 년에 31권 반쯤 읽는 것은 (<Gap w={82} />)이다.</p>
-        <p style={{ marginTop: "8mm", marginBottom: "3mm" }}>③ 학생이 읽은 책은 2023년보다 (<Gap w={40} />).</p>
+        <p style={{ border: ".3mm solid #777", padding: "2mm 4mm", marginTop: "1mm", fontSize: "11pt", lineHeight: 1.5 }}><b>칠판에서 연 자료</b> &nbsp;초등 4학년부터 고등학생까지 물었다. 일 년에 읽은 책은 2023년 36권, 2025년 31.5권이다.</p><p style={{ marginTop: "5mm" }}>② (<Gap w={82} />)은 일 년에 31권 반쯤 읽는다.</p>
+        <p style={{ marginTop: "5mm", marginBottom: "1mm" }}>③ 학생이 읽은 책은 2023년보다 (<Gap w={40} />).</p>
       </Q>
       <Q n={3} title="이 말도 찾아볼까요?">
         <p style={{ border: ".3mm solid #777", borderRadius: "2mm", padding: "3mm 5mm", marginTop: "2mm" }}>한 유명한 작가는 “책 속에 길이 있다”고 말했다.</p>

@@ -8,9 +8,9 @@ export const END = "메뉴와 앉을 곳이 정해지고, 모둠 여섯 명이 �
 export const CARDS: (SortCard & { text: string; def: string; /** ‘안 할 것’ 칸에서 읽는 말 */ no?: string })[] = [
   { id: "six", text: "모둠은 6명", bin: ["2", "1"], def: "2", why: "갈리는 카드다. 여섯 명 몫을 준비해야 하니 “꼭 지킬 것”이다. “여섯 명이 함께”가 까닭이라고 보면 “왜 하나”도 된다." },
   { id: "won", text: "한 사람 8천 원까지", bin: "2", def: "2", why: "무엇을 고르든 넘으면 안 된다." },
-  { id: "nut", text: "땅콩은 안 된다", no: "땅콩 넣지 않기", bin: ["2", "3"], def: "2", why: "꼭 지켜야 한다. “땅콩을 넣지 않기”로 읽어 “안 할 것”에 놓아도 된다. 빠지면 가장 위험한 조건이다." },
+  { id: "nut", text: "땅콩은 안 된다", no: "땅콩 넣기", bin: ["2", "3"], def: "2", why: "꼭 지켜야 한다. “땅콩 넣기”로 바꿔 읽어 “안 할 것”에 놓아도 된다. 빠지면 가장 위험한 조건이다." },
   { id: "hour", text: "12시부터 1시까지", bin: ["2", "4"], def: "2", why: "한 시간을 넘기면 안 된다. 다 됐는지 시계로 확인하겠다고 하면 “어디까지 하면 끝”도 된다." },
-  { id: "in", text: "과학관 안에서만", no: "과학관 밖으로 나가지 않기", bin: ["3", "2"], def: "3", why: "“과학관 밖으로 나가지 않기”로 바꿔 읽으면 “안 할 것”이다. “꼭 지킬 것”도 된다." },
+  { id: "in", text: "과학관 안에서만", no: "과학관 밖으로 나가기", bin: ["3", "2"], def: "3", why: "“과학관 밖으로 나가기”로 바꿔 읽으면 “안 할 것”이다. “꼭 지킬 것”도 된다." },
 ];
 /** 7장. 한 칸에 다섯 장이 다 몰리면 카드가 눌려 글이 겹친다. 이때만 글을 줄인다 */
 export const TightBins = () => <style>{".hv-bin .hv-card{flex:none} .hv-bin:has(.hv-card:nth-of-type(5)){gap:6px;padding:10px 14px} .hv-bin:has(.hv-card:nth-of-type(5)) .hv-card{font-size:32px!important;line-height:1.2;padding:4px 12px}"}</style>;

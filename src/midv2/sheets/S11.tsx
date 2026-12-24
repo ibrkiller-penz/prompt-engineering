@@ -11,7 +11,7 @@ export default function S11() {
   return (
     <Sheet n={11} title="못 알아들은 걸까, 생각이 다른 걸까" ask="다시 설명할까, 까닭을 들을까?">
       <Q n={1} title="멈춤 기록. 처음 든 손에 ○표 합니다."><STable h={11} widths={["40%", "60%"]} head={["장면", "처음 든 손"]} rows={["1. 일찍 만나자", "2. 시험 전날 축구", "3. 줄여 줘", "4. 중학생은"].map((t) => [t, pick])} /></Q>
-      <section><p style={{ fontWeight: 700, marginBottom: "1.5mm" }}>갈림길. 빈칸 두 개를 채우세요.</p><Road /></section>
+      <section><p style={{ fontWeight: 700, marginBottom: "1.5mm" }}>갈림길. 점선 칸 두 개에 ‘못 알아들음’과 ‘생각이 다름’을 알맞게 쓰세요.</p><Road /></section>
       <Q n={2} title="서윤의 다음 대사 (혼자, 8분)">
         <Case><p style={{ marginTop: "1mm" }}><b>서윤</b>&nbsp; 결론은 “중학생은 분실물함이 어디 있는지 몰라서 물건을 안 찾는다”로 말할래.</p><p><b>AI</b>&nbsp; 중학생 모두의 이야기로 말하고 싶다는 뜻은 이해했습니다. 다만 한 학교 2학년 100명에게만 물었습니다.</p></Case>
         <p style={{ marginTop: "3mm" }}><b>되말하기</b>&nbsp; 네 말은</p><Lines n={1} h={11} /><p style={{ textAlign: "right" }}>라는 거지?</p>

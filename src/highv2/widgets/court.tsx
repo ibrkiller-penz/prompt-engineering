@@ -99,11 +99,12 @@ export function FourBoxes({ step }: { step: number }) {
   if (miss) return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 26 }}>
       <div style={{ display: "flex", gap: 24, alignItems: "center" }}><b style={{ fontSize: 64, flex: 1 }}>빠진 사용은 없나?</b><Btn on={hint} onClick={() => setHint(!hint)}>{hint ? "힌트 가리기" : "힌트"}</Btn><Btn onClick={() => setMiss(false)}>네 칸으로 돌아가기</Btn></div>
-      <p style={{ fontSize: 38, lineHeight: 1.4, minHeight: 108 }}>{hint && "10차시와 11차시, 그리고 오늘 처음 화면에서 지민이 AI에게 무엇을 부탁했지?"}</p>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 24 }}>
-        <Flap id="m1" label="빠진 사용 ①" size={40} minH={270}><p><b style={{ display: "block", fontSize: 48, marginBottom: 14 }}>4월 12일</b>설문 숫자로 문장 세 개를 만들어 보게 했다.</p></Flap>
-        <Flap id="m2" label="빠진 사용 ②" size={40} minH={270}><p><b style={{ display: "block", fontSize: 48, marginBottom: 14 }}>4월 14일</b>결론에 반대하는 까닭을 물었다.</p></Flap>
-        <Flap id="m3" label="빠진 사용 ③" size={40} minH={270}><p><b style={{ display: "block", fontSize: 48, marginBottom: 14 }}>4월 16일</b>결론도 써 보게 했지만 쓰지 않았다.</p></Flap>
+      <p style={{ fontSize: 38, lineHeight: 1.4, minHeight: 108 }}>{hint && "9차시, 10차시, 11차시, 그리고 오늘 처음 화면에서 지민이 AI에게 무엇을 부탁했지?"}</p>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 22 }}>
+        <Flap id="m0" label="빠진 사용 ①" size={40} minH={270}><p><b style={{ display: "block", fontSize: 48, marginBottom: 14 }}>4월 2일</b>보고서 머리말을 써 달라고 했다.</p></Flap>
+        <Flap id="m1" label="빠진 사용 ②" size={40} minH={270}><p><b style={{ display: "block", fontSize: 48, marginBottom: 14 }}>4월 12일</b>설문 숫자로 문장 세 개를 만들어 보게 했다.</p></Flap>
+        <Flap id="m2" label="빠진 사용 ③" size={40} minH={270}><p><b style={{ display: "block", fontSize: 48, marginBottom: 14 }}>4월 14일</b>결론에 반대하는 까닭을 물었다.</p></Flap>
+        <Flap id="m3" label="빠진 사용 ④" size={40} minH={270}><p><b style={{ display: "block", fontSize: 48, marginBottom: 14 }}>4월 16일</b>결론도 써 보게 했지만 쓰지 않았다.</p></Flap>
       </div>
       <Flap id="m4" label="보고서에 그대로 옮기지 않았어도 적을까?" size={36} minH={140}>생각에 도움을 받았으니 적는다. 특히 4월 12일 일은 “자료 해석은 직접”이라는 안내와 닿아 있으므로 선생님께 말씀드리고 여쭙는다.</Flap>
     </div>

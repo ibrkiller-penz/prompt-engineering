@@ -8,8 +8,8 @@ export const END = "네 명이 다 좋다고 하면 끝";
 export const CARDS: (SortCard & { text: string; def: string; /** ‘안 할 것’ 칸에서 읽는 말 */ no?: string })[] = [
   { id: "four", text: "모둠은 네 명", bin: ["2", "1"], def: "2", why: "네 명 것을 사야 하니 “꼭 지킬 것”이다. “왜 하나”도 된다." },
   { id: "won", text: "한 사람 천 원까지", bin: "2", def: "2", why: "무엇을 골라도 넘으면 안 된다." },
-  { id: "milk", text: "우유는 안 된다", no: "우유 든 것 안 고르기", bin: ["2", "3"], def: "2", why: "꼭 지켜야 한다. “안 고르기”로 읽으면 “안 할 것”도 된다." },
-  { id: "room", text: "교실에서 먹고 치우기", no: "부스러기 많은 것 안 고르기", bin: ["3", "2"], def: "3", why: "“부스러기 많은 것 안 고르기”로 읽으면 “안 할 것”이다. “꼭 지킬 것”도 된다." },
+  { id: "milk", text: "우유는 안 된다", no: "우유 든 것 고르기", bin: ["2", "3"], def: "2", why: "꼭 지켜야 한다. “우유 든 것 고르기”로 바꿔 읽으면 “안 할 것”도 된다." },
+  { id: "room", text: "부스러기 많은 것 안 고르기", no: "부스러기 많은 것 고르기", bin: ["3", "2"], def: "3", why: "교실에서 먹고 치워야 해서 나온 말이다. “안 할 것”이다. “꼭 지킬 것”도 된다." },
 ];
 /** 7장. 한 칸에 네 장이 다 몰리면 카드가 눌려 글이 겹친다. 이때만 글을 줄인다 */
 export const TightBins = () => <style>{".hv-bin .hv-card{flex:none} .hv-bin:has(.hv-card:nth-of-type(4)){gap:6px;padding:10px 14px} .hv-bin:has(.hv-card:nth-of-type(4)) .hv-card{font-size:38px!important;line-height:1.2;padding:4px 12px}"}</style>;

@@ -12,7 +12,7 @@ const FOUR = [
 function Hands() {
   const [open, setOpen] = useBoard<Record<number, boolean>>("open", {});
   return <>
-    <Row gap={36} align="center"><Pic src="too-many-leaflets" alt="두 팔 가득 안내 책자를 안은 학생" w={210} /><p style={{ fontSize: 48, fontWeight: 700, lineHeight: 1.45 }}>뜻이 어긋났으면 <span style={{ color: "#1f66a8" }}>왼손</span>, 사실이 틀렸으면 <span style={{ color: "#74459f" }}>오른손</span>.</p></Row>
+    <Row gap={36} align="center"><Pic src="too-many-leaflets" alt="두 팔 가득 안내 책자를 안은 학생" w={210} /><p style={{ fontSize: 48, fontWeight: 700, lineHeight: 1.45 }}>뜻이 어긋났으면 <span style={{ color: "#1f66a8" }}>왼손</span>, 사실을 확인해야 하면 <span style={{ color: "#74459f" }}>오른손</span>.</p></Row>
     <div style={{ flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: "1fr 1fr", gridTemplateRows: "1fr 1fr", gap: 22 }}>{FOUR.map((x, i) => <Step key={i} n={i} style={{ minHeight: 0, display: "flex" }}>
       <button type="button" aria-expanded={!!open[i]} onClick={() => setOpen((p) => ({ ...p, [i]: !p[i] }))} style={{ flex: 1, textAlign: "left", background: open[i] ? "#fff6d0" : "#fff", border: "4px solid #5d7568", borderRadius: 8, padding: "18px 28px", display: "flex", flexDirection: "column", justifyContent: "center", gap: 12 }}>
         <span style={{ fontSize: open[i] ? 32 : 42, lineHeight: 1.4, fontWeight: 500 }}><b>{i + 1}.</b> {x.q}</span>
@@ -67,8 +67,8 @@ const lesson: Lesson = {
   slides: [
     { id: "cover", name: "표지", min: 1, view: <Cover n={9} unit="따지기" title="그 자료, 정말 있을까" ask="자료 이름이 적혀 있으면 믿어도 될까?" img="empty-book" alt="펼친 책의 가운데가 비어 있는 모습" />,
       say: ["오늘부터 3단원입니다. 지난 네 시간은 내 뜻을 맞추는 연습이었어요. 오늘은 받은 글이 맞는지 따져 봅니다."] },
-    { id: "review", name: "지난 시간 되살리기", min: 4, steps: 3, view: <Page title="뜻이 어긋났나, 사실이 틀렸나"><Hands /></Page>,
-      say: ["지난주에 축제 카드에서 무엇을 뺐는지 짝에게 하나만 말해 보세요. 20초.", "이제 네 문제입니다. 속으로 정하고, 제가 ‘하나 둘 셋’ 하면 동시에 듭니다."], expect: [{ q: "“2번은 AI가 제 말을 못 알아들은 거 아니에요?”", a: "“부탁은 알아들었어요. 날짜가 틀렸지요. 다시 설명하면 고쳐질까요, 공지를 봐야 할까요?”" }],
+    { id: "review", name: "지난 시간 되살리기", min: 4, steps: 3, view: <Page title="뜻이 어긋났나, 사실을 확인해야 하나"><Hands /></Page>,
+      say: ["지난주에 축제 카드에서 무엇을 뺐는지 짝에게 하나만 말해 보세요. 20초.", "이제 네 문제입니다. 속으로 정하고, 제가 ‘하나 둘 셋’ 하면 동시에 듭니다. 뜻이 어긋났으면 왼손, 사실을 확인해야 하면 오른손이에요."], expect: [{ q: "“2번은 AI가 제 말을 못 알아들은 거 아니에요?”", a: "“부탁은 알아들었어요. 날짜가 틀렸지요. 다시 설명하면 고쳐질까요, 공지를 봐야 할까요?”" }],
       tip: ["[다음]마다 카드가 한 장씩 나온다. 손을 든 뒤 카드를 누르면 답이 나온다.", "1번: 뜻. 되말해 보면 드러난다. 6차시 태오의 “간단하게”다.", "2번: 사실. 되말해서는 못 찾는다. 공지를 열어 봐야 한다.", "3번: 뜻. “보기 좋게”가 서로 달랐다.", "4번: 사실. 내 뜻을 잘 알아들었어도 생기는 일이다."] },
     { id: "law", name: "변호사가 AI에게 물었다", min: 2, view: <Page title="“이거 진짜 사건이야?”"><Law /></Page>,
       say: ["실제로 있었던 일입니다. AI의 대답을 짐작해 보세요. 5초 생각하고 동시에 듭니다."], expect: [{ q: "“물어보면 없다고 했을 것 같아요.”", a: "“그럴 수도 있겠네요. 다음 장에서 봅시다.”" }], tip: ["손가락 1, 2, 3을 동시에 들고 수를 넣는다. 답은 다음 장에서 연다."] },
@@ -100,7 +100,7 @@ const lesson: Lesson = {
     { id: "hear", name: "두 사람 듣기", min: 2, view: <Page title="고친 문장 두 개"><T size={48} b>듣는 사람은 하나만 본다. 자료에 있는 말만 썼나?</T><Row gap={36}><Memo id="a" label="2번을 고친 문장" h={500} size={54} style={{ flex: 1 }} /><Memo id="b" label="3번을 고친 문장" h={500} size={54} style={{ flex: 1 }} /></Row></Page>,
       say: ["2번을 고친 사람 한 명, 3번을 고친 사람 한 명 읽어 주세요."], expect: [{ q: "“경기도가 전국에서 제일 많다”처럼 새 말이 붙는다", a: "“그 말도 자료에 있었나요? 없으면 하나 더 확인해야 하네요.”" }], tip: ["학생이 읽은 문장을 교사가 받아 적거나 학생이 나와 쓴다."] },
     { id: "exit", name: "나가기 전 한 줄", min: 2, steps: 2, view: <Page title="나가기 전 한 줄" center><p className="hv-exit-q">친구가 말한다. “AI한테 진짜냐고 물어봤어. 진짜래.”<br />뭐라고 답할까?</p><Step n={1} style={{ marginTop: 40 }}><p className="hv-exit-a">이름이 있어도, 열어서 맞춰 본 것만 근거로 쓴다.</p></Step><Step n={2} style={{ marginTop: 40 }}><p className="hv-exit-n"><b>다음 시간</b>숫자가 다 맞는데 말이 틀릴 수 있을까?</p></Step></Page>,
-      say: ["활동지 맨 아래에 한 줄로 답을 쓰세요. 다음 시간의 나에게도 한 줄 남깁니다.", "다음 시간에는 지민의 설문 결과가 나옵니다. 숫자는 맞는데 문장이 틀린 것을 찾아요."], tip: ["학생이 활동지에 쓴 다음 [다음]을 눌러 오늘의 한 문장을 연다."] },
+      say: ["활동지 맨 아래에 한 줄로 답을 쓰세요. 다음 시간의 나에게도 한 줄 남깁니다.", "다음 시간에는 지민의 설문 결과가 나옵니다. 숫자는 맞는데 문장이 틀린 것을 찾아요. 활동지는 걷겠습니다."], tip: ["학생이 활동지에 쓴 다음 [다음]을 눌러 오늘의 한 문장을 연다."] },
   ],
   memo: [
     { title: "준비물", items: ["활동지 1쪽, 펜. 모둠은 5개(한 모둠 4~6명). 수업 전에 모둠 번호 1~5를 정해 둔다.", "활동지 산출물은 주장 다섯 개의 확인표, 그 가운데 세 개의 확인할 곳과 처리(쓴다, 고친다, 뺀다)이다."] },

@@ -94,7 +94,7 @@ export function Envelope() {
 }
 /** 7장. 세 칸 연습 */
 export function Practice() {
-  return <><T size={48}>도윤이가 간식을 부탁하고 받은 글이다. 어느 칸일까?</T>
+  return <><T size={48}>도윤이는 “간식만 정해 줘” 하고 부탁했다.<br />받은 글의 이 말은 어느 칸일까?</T>
     <Sort id="pr" size={48} binH={330} cards={[{ id: "a", text: "과자의 역사를 알아본다", bin: "2", why: "부탁하지 않은 것. 도윤이는 간식만 정해 달라고 했다." }, { id: "b", text: "젤리는 한 봉지에 천 원이다", bin: "3", why: "확인할 것. 가게에서 값을 봐야 안다." }]} bins={[{ id: "1", label: GAPS[0], hint: "부탁했는데 없다" }, { id: "2", label: GAPS[1], hint: "안 시켰는데 있다" }, { id: "3", label: GAPS[2], hint: "맞는지 아직 모른다" }]} /></>;
 }
 /** 8장. 찾는 동안 띄워 두는 찾는 법과 타이머 */

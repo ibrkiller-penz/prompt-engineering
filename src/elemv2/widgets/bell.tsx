@@ -14,7 +14,7 @@ function ding() {
     [[1046, .3, 2.6], [2093, .12, 1.6], [3140, .07, .9]].forEach(([hz, v, d]) => { const o = ac!.createOscillator(), g = ac!.createGain(); o.frequency.value = hz; o.connect(g); g.connect(ac!.destination); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.start(t); o.stop(t + d); });
   } catch { /* 소리가 막혀도 화면으로 알 수 있다 */ }
 }
-const CHECKS = ["틀린 말이 남았나?", "누군가 말없이 떠맡나?"];
+const CHECKS = ["틀린 말이 남았나?", "누군가 말없이 혼자 하게 되나?"];
 type G = { said?: boolean; stop: (boolean | null)[] };
 const NEW: G = { said: false, stop: [null, null] };
 

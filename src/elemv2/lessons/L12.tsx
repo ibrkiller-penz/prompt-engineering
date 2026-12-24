@@ -4,7 +4,7 @@ import type { Lesson } from "../../highv2/types";
 import { PLACES, PROMISE, Walk } from "../widgets/places";
 
 /** 사용을 밝히는 글 세 칸. 활동지와 함께 쓴다 */
-export const THREE = ["어디에 썼나", "AI가 한 일", "내가 한 일"];
+export const THREE = ["AI를 어디에 사용했나", "AI가 한 일", "내가 한 일"];
 const CARDS = [
   { id: "a", text: "물어볼 말을 만들 때", bin: "1", why: "AI를 쓴 곳이다." },
   { id: "b", text: "말을 쉽게 다듬어 줬다", bin: "2", why: "AI가 한 일이다." },
