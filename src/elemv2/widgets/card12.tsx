@@ -106,6 +106,7 @@ export function CutLines() {
 }
 
 /** 9장. 남긴 카드를 세 가지로 살핀다. 반이 먼저 답하고 눌러서 맞춰 본다 */
+export function CheckTitle() { return <>{useCut().kept.length === GOAL ? "다섯 줄이 됐다. 그럼 끝?" : "줄 수만 맞추면 끝?"}</>; }
 export function Check() {
   const { kept } = useCut();
   const [open, setOpen] = useBoard<Record<number, boolean>>("check", {});

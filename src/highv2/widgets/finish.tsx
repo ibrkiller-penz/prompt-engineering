@@ -70,7 +70,7 @@ export function FiveLines() {
   const [tag, setTag] = useBoard("tag", false);
   return <Row gap={40} style={{ flex: 1 }}>
     <Col gap={14}>{DECISION.map((h, i) => <div key={h} style={{ flex: i === 1 && tag ? 2 : 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 14, background: "#fff", border: "2px solid #bccdc3", borderLeft: `16px solid ${i < 2 ? "#1f66a8" : "#a34a12"}`, borderRadius: 6, padding: "0 30px" }}>
-      <div style={{ display: "flex", gap: 24, alignItems: "center", fontSize: 48, fontWeight: 700 }}><b className="hv-num">{i + 1}</b><span style={{ flex: 1 }}>{h}</span>{(i === 0 || i === 2) && <span style={{ fontSize: 30, fontWeight: 700, color: i ? "#a34a12" : "#1f66a8" }}>{i ? "③④⑤ 다른 두 사람" : "①② 두 사람"}</span>}{i === 1 && <Btn on={tag} onClick={() => setTag(!tag)}>{tag ? "이름표 가리기" : "이름표 보기"}</Btn>}</div>
+      <div style={{ display: "flex", gap: 24, alignItems: "center", fontSize: 48, fontWeight: 700 }}><b className="hv-num">{i + 1}</b><span style={{ flex: 1 }}>{h}</span>{(i === 0 || i === 2) && <span style={{ fontSize: 30, fontWeight: 700, color: i ? "#a34a12" : "#1f66a8" }}>{i ? "③④⑤는 다른 두 사람이 쓴다" : "①②는 두 사람이 쓴다"}</span>}{i === 1 && <Btn on={tag} onClick={() => setTag(!tag)}>{tag ? "이름표 가리기" : "이름표 보기"}</Btn>}</div>
       {i === 1 && tag && <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 10 }}>{LABELS.map((l) => <span key={l} style={{ background: "#fff6d0", border: "3px solid #8a5a34", borderRadius: "6px 28px 28px 6px", padding: "8px 16px", fontSize: 34, fontWeight: 700 }}>{l}</span>)}</div>}
     </div>)}</Col>
     <Side><Timer id="dec" sec={420} size={220} /></Side>

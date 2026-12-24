@@ -83,7 +83,7 @@ const lesson: Lesson = {
         <Paper title="장면 2" tone="mint" style={{ flex: 1, minHeight: 370 }}><Col gap={26}><Bubble who="도윤" size={48}>“배부르지 않게 먹자는 거지?”</Bubble><Bubble who="은수" side="right" size={48}>“맞아.”</Bubble></Col></Paper></Row>
       <Row gap={24} align="center" style={{ justifyContent: "center", fontSize: 50, fontWeight: 700 }}><span>되말한 다음</span><Flap id="b" label="누르면 열린다" size={50} minH={110} style={{ width: 440 }}><b>“맞아, 그런데”</b></Flap><span>가 나오면 생각이 다른 것이다.</span></Row>
     </Col></Page>,
-      say: ["두 장면은 첫 줄이 같았어요. 장면 2에만 있는 대사 한 줄을 찾아 주세요.", "5차시에 ‘내가 알아들은 건 ~야. 맞아?’를 연습했지요. 그게 여기서 쓰입니다."], tip: ["빈칸은 학생이 답한 뒤 연다. 답: “맞아, 그런데”"] },
+      say: ["두 장면은 첫 줄이 같았어요. 장면 2에만 있는 대사 한 줄을 찾아 주세요.", "5차시에 ‘내가 알아들은 건 ~야. 맞아?’를 연습했지요. 그게 여기서 쓰입니다."], tip: ["학생이 찾을 대사는 상대의 말을 되말한 줄이다. 화면에 나와 있다. 빈칸은 학생이 답한 뒤 연다. 빈칸 답: “맞아, 그런데”"] },
     { id: "s3", name: "장면 3. 요약해 줘", min: 4, steps: STEPS(S3), view: <Page title="장면 3" sample><StopPlay lines={S3} kind="오해" why="학생은 짧게 줄여 달라는 뜻이고, AI는 쉬운 말로 바꾸라는 뜻으로 받았다." examples={["“‘요약’을 어떤 뜻으로 알아들었는지 말해 줘.”", "“세 문장으로 줄여 줘. 낱말은 그대로 둬도 돼.”"]} /></Page>,
       say: ["이번 상대는 AI입니다. 이런 적 있으면 살짝 웃어도 됩니다.", "같은 말을 세 번 했는데 왜 안 풀렸을까요? 학생의 대사를 바꿔 봅시다."], expect: [{ q: "“‘제대로 해’라고 해요.”", a: "“그 말을 들은 AI는 무엇을 고쳐야 하는지 알 수 있을까요?”" }],
       tip: ["장면 1과 같은 차례로 한다. AI 역도 학생이 읽는다.", "답: 못 알아들었다(오해). 되말한 줄이 없고, “요약”을 학생은 ‘짧게’로, AI는 ‘쉽게’로 쓰고 있다.", "멈추기 좋은 곳: 두 번째 AI 대사 다음."] },

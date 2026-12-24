@@ -7,7 +7,7 @@ const CALL = ["운동장을 초콜릿으로 덮자!", "일 년 내내 잠옷을 
 function Yes() {
   const s = useStep();
   return <Col gap={40} style={{ flex: 1, justifyContent: "center", width: 1500, margin: "0 auto" }}>{s < 4 ? <><div style={{ background: "#17402f", color: "#fff", borderRadius: 12, padding: "30px 36px", minHeight: 340, display: "grid", placeItems: "center", textAlign: "center", fontSize: 88, fontWeight: 700, lineHeight: 1.35 }}>{s ? CALL[Math.min(s, 3) - 1] : "선생님의 계획을 듣는다"}</div><T size={130} b style={{ textAlign: "center", color: "#c93a22" }}>“맞아!”</T></>
-      : <><T size={64} b>“맞아!”만 들으면 무엇을 모르게 될까?</T><Flap id="y" label="짝과 말해 본다" size={60} minH={190}><b>무엇이 문제인지 모른다</b></Flap><Paper tone="yellow"><T size={54}>AI는 사람보다 더 자주 묻는 사람 편을 들었다. (2026년 연구)</T></Paper></>}</Col>;
+      : <><T size={64} b>“맞아!”만 들으면 무엇을 모르게 될까?</T><Flap id="y" label="짝과 말해 본다" size={60} minH={190}><b>무엇이 문제인지 모른다</b></Flap><Paper tone="yellow"><T size={54}>AI는 사람보다 더 자주 묻는 사람 편을 들었다. (『사이언스』, 2026년)</T></Paper></>}</Col>;
 }
 const CARD = [
   { id: "a", text: "“그 공 말고!”", bin: "L", why: "어떤 공인지 못 알아들었다. 다시 말한다." },

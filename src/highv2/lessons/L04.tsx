@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Blank, Bubble, Btn, Col, Cover, Exit, Flap, Hint, Page, Paper, Pic, Row, Step, T, Timer, Vote } from "../kit";
 import { useBoard } from "../store";
 import type { Lesson } from "../types";
-import { CutScript, Judge, Left, QS, ReadCuts, TagCuts, Zones } from "../widgets/scriptcutter";
+import { CutScript, Judge, Left, LeftTitle, QS, ReadCuts, TagCuts, Zones } from "../widgets/scriptcutter";
 
 function Better() {
   const [n, setN] = useBoard("n", 0);
@@ -67,7 +67,7 @@ const lesson: Lesson = {
     { id: "cut", name: "3분에 맞추기", min: 7, view: <CutScript />,
       say: ["한 명씩 나와 한 장만 옮깁니다. 까닭을 한 문장 말해 주세요. 옮기기 전에 모두 엄지를 위나 아래로 들어 의견을 냅니다. 3분 금 안으로 들어올 때까지 합니다."], expect: [{ q: "“‘라’는 이야기니까 빼요.”", a: "“반대하는 사람? 듣는 친구가 자기 얘기라고 느낄 토막은 어느 것일까요?”" }, { q: "“‘카’는 25초밖에 안 돼요.”", a: "“짧아서 남기는 건가요, 필요해서 남기는 건가요?”" }],
       tip: ["카드를 누르거나 끌면 두 칸을 오간다. 다음 사람은 까닭을 대고 되돌릴 수 있고, 되돌린 카드에는 굽은 화살표가 남는다. [한 번 되돌리기]는 방금 한 일을 없던 일로 한다. [처음부터]를 잘못 눌러도 [한 번 되돌리기]로 살린다.", "카드의 색 숫자는 앞 장에서 붙인 띠다. 돋보기를 누르면 전문이 뜬다.", "보통 6장쯤 옮기고 되돌리기도 나오므로 6명 이상이 나온다. 답은 여러 가지다.", "3분 안에 드는 예. 이야기 중심: 가 라 마 차 카 타(2분 50초). 까닭을 더한 것: 가 라 마 사 차 타(3분 00초). 짧게: 라 마 차 카(2분 15초).", "어느 조합이든 ‘차’에는 “30분 먼저”가 없다. 다음 장의 핵심이다.", "토막의 차례는 바꾸지 않는다. 차례 바꾸기는 7차시에서 한다."] },
-    { id: "enough", name: "이제 됐을까?", min: 2, view: <Page title="3분이 됐다. 그럼 끝?" sample><Left /></Page>,
+    { id: "enough", name: "이제 됐을까?", min: 2, view: <Page title={<LeftTitle />} sample><Left /></Page>,
       say: ["시간은 맞았습니다. 그런데 태오의 목표가 들어 있나요? 다섯 가지를 한꺼번에 들으면 오늘 밤 무엇을 할까요?"], expect: [{ q: "“뭘 할지 모르겠어요.”", a: "“그래서 덜어낸 다음에 부탁을 한 번 더 해야 합니다.”" }],
       tip: ["앞 장에서 ‘차’를 남겼으면 그 전문이, 뺐으면 “할 일을 말하는 토막이 없다”가 나온다.", "[해설 보기]를 켜고 “휴대폰 사용도 줄입시다”를 누르면 “얼마나? 언제? ‘30분 먼저’가 없다.”가 나온다."] },
     { id: "tools", name: "방금 쓴 도구의 이름", min: 2, steps: 3, view: <Page title="네 가지 질문"><Tools /></Page>,
@@ -78,7 +78,7 @@ const lesson: Lesson = {
       tip: ["손든 수를 적은 뒤 카드를 누르면 해설이 열린다.", "3번과 4번은 갈릴 수 있고 둘 다 좋다. 3번은 네 질문의 3번을, 4번은 2번을 쓴 부탁이다."] },
     { id: "write", name: "활동지 쓰기", min: 6, view: <Page title="콕 집은 부탁 한 문장"><Row gap={50} style={{ flex: 1 }}><Paper style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 36, padding: "36px 48px" }}>{([["1번", "네 질문의 판정과 증거 토막"], ["2번", "“더 좋게”를 콕 집은 부탁 한 문장으로"], ["2번", "내가 쓴 질문 번호에 동그라미"]] as const).map(([k, t], i) => <div key={i} style={{ display: "flex", gap: 30, alignItems: "baseline", fontSize: 54, lineHeight: 1.35 }}><b style={{ flex: "none", minWidth: 112, color: "var(--unit)", visibility: i === 2 ? "hidden" : "visible" }}>{k}</b><span>{t}</span></div>)}<Hint id="ex" size={38}>정책 제안 다섯 개를 빼고,<br />휴대폰 이야기부터 시작해 줘.</Hint></Paper><div style={{ flex: "none", alignSelf: "center" }}><Timer id="w" sec={300} cues={[{ left: 60, text: "짝과 바꿔 읽고 별표" }]} /></div></Row></Page>,
       say: ["활동지에 씁니다. 5분 드립니다. 1번 표에는 네 질문의 판정과 증거 토막을 적습니다. 내 구역 질문이 아닌 칸도 칠판을 보고 채우세요.", "2번에는 ‘더 좋게 써 줘’를 콕 집은 부탁 한 문장으로 바꿔 씁니다. 짝이 읽고 바로 손댈 수 있으면 됩니다. 화면의 예시와 같은 문장은 쓰지 않습니다.", "다 썼으면 네 질문 가운데 내가 쓴 질문 번호에 동그라미를 칩니다."], expect: [{ q: "“하나만 써도 돼요?”", a: "“네. 한 문장에 고칠 곳 하나면 충분합니다.”" }], tip: ["타이머 5분. 짝과 바꿔 읽고, 바로 고칠 수 있으면 별표를 붙인다.", "칠판의 색 띠를 보며 채우게 하려면 8장으로 돌아간다. 타이머는 계속 간다."] },
-    { id: "exit", name: "나가기 전 한 줄", min: 3, steps: 2, view: <Exit q={<>네 가지 질문 가운데 내가 자주 빠뜨릴 것 같은<br />질문은 (<Blank w={80} />)번. 왜냐하면 (<Blank w={620} />).</>} after={<><span style={{ display: "block", fontSize: 34, marginBottom: 12 }}>1단원에서 얻은 것</span><span style={{ display: "flex", gap: 16 }}>{["기준에 대기", "짐작 찾기", "겉모습과 확인할 것", "네 가지 질문"].map((x) => <span key={x} style={{ fontSize: 42, background: "#ffe27a", borderRadius: 8, padding: "12px 26px" }}>{x}</span>)}</span></>} next="“앞머리 조금만 잘라 주세요.” 조금은 몇 cm일까?" />,
+    { id: "exit", name: "나가기 전 한 줄", min: 3, steps: 2, view: <Exit q={<>네 가지 질문 가운데 내가 자주 빠뜨릴 것 같은<br />질문은 (<Blank w={80} />)번. 왜냐하면 (<Blank w={620} />).</>} after={<><span style={{ display: "block", fontSize: 34, marginBottom: 12 }}>1단원에서 얻은 것</span><span style={{ display: "flex", gap: 16 }}>{["기준에 대어 보기", "짐작 찾기", "겉모습과 확인할 것", "네 가지 질문"].map((x) => <span key={x} style={{ fontSize: 42, background: "#ffe27a", borderRadius: 8, padding: "12px 26px" }}>{x}</span>)}</span></>} next="“앞머리 조금만 잘라 주세요.” 조금은 몇 cm일까?" />,
       say: ["두 명이 읽어 주세요. 네 시간 동안 도구 네 개가 생겼습니다. 다음 단원에서는 처음부터 뜻을 맞춰 부탁하는 법을 배웁니다."], expect: [{ q: "“4번이요, 끝을 안 정해서 계속 고쳐요.”", a: "“그 고민은 6차시와 15차시에 다시 만납니다.”" }], tip: ["문제, 1단원 정리, 예고가 차례로 나온다."] },
   ],
   memo: [
@@ -87,7 +87,7 @@ const lesson: Lesson = {
     { title: "앉아서 하는 방법", items: ["대표가 토막 글자와 까닭을 말하고 교사가 누른다. 엄지 신호는 자리에서 한다."] },
     { title: "잠 문제를 다룰 때", items: ["학생의 실제 수면 시간이나 집안 사정을 묻지 않는다. 태오의 원고에 대해서만 이야기한다."] },
     { title: "자주 나오는 오해", items: ["“짧으면 좋은 글이다.” 3분으로 줄여도 목표가 빠져 있을 수 있다(10장).", "“통계가 많으면 설득력이 있다.” 듣는 친구가 오늘 밤 할 일은 통계로 정해지지 않는다. 확인하지 않은 숫자는 쓸 수도 없다.", "“네 질문은 AI에게 묻는 말이다.” AI에게 물어도 되지만 판정은 내가 증거를 보고 한다."] },
-    { title: "활동지 예시 답", items: ["①: 아니다. 다. 잠이 모자란 것을 사회 문제로 알아들었다.", "②: 아니다. 7분이다. ‘차’에서 휴대폰이 셋째로 나온다.", "③: 그렇다. 아, 자. 학생이 오늘 밤 할 수 없는 정책이다.", "④: 3분 안에 끝나고, 할 일이 하나만 있으면 끝이다.", "부탁: “실천 당부 다섯 가지를 ‘오늘 밤 휴대폰을 30분 먼저 내려놓기’ 하나로 바꿔 줘.”", "더 고치게 할 답: “짧게 줄여 줘.” “몇 분이면 짧은 거야?”라고 되묻는다."] },
+    { title: "활동지 예시 답", items: ["증거는 하나만 적어도 된다.", "①: 아니다. 다. 잠이 모자란 것을 사회 문제로 알아들었다.", "②: 아니다. 7분이다. ‘차’에서 휴대폰이 셋째로 나온다.", "③: 그렇다. 아, 자. 학생이 오늘 밤 할 수 없는 정책이다.", "④: 3분 안에 끝나고, 할 일이 하나만 있으면 끝이다.", "부탁: “실천 당부 다섯 가지를 ‘오늘 밤 휴대폰을 30분 먼저 내려놓기’ 하나로 바꿔 줘.”", "더 고치게 할 답: “짧게 줄여 줘.” “몇 분이면 짧은 거야?”라고 되묻는다."] },
     { title: "토막의 초", items: ["수업용으로 정한 값이다. 실제로 읽으면 사람마다 다르다. 학생이 재 보고 싶어 하면 한 토막만 재고, 화면의 숫자는 그대로 쓴다."] },
     { title: "학생 기기가 있을 때", items: ["이번 시간에는 쓰지 않는다. 교사 화면의 AI에 “더 좋게 써 줘”와 학생이 쓴 부탁을 차례로 넣어 견줄 수 있다(5분). 답은 매번 다르므로 “이렇게 나온다”고 미리 말하지 않는다."] },
   ],

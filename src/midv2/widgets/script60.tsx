@@ -173,6 +173,8 @@ export function CutScript() {
 
 /* ── 9장 이제 됐을까 ── */
 const miss = (id: string, t: string, why: ReactNode) => ({ id, t, hit: false, why });
+/** 아직 시간을 넘기면 "됐다"고 하지 않는다 */
+export function LeftTitle() { return <>{useCut().total > LIM ? "시간만 맞추면 끝?" : "1분이 됐다. 그럼 끝?"}</>; }
 export function Left() {
   const c = useCut();
   const has = c.kept.some((x) => x.id === "마");

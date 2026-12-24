@@ -174,6 +174,8 @@ export function CutScript() {
 
 /* ── 10장 이제 됐을까 ── */
 const miss = (t: string): { id: string; t: string; hit: boolean; why: ReactNode } => ({ id: t, t, hit: false, why: "할 일이기는 하다. 하지만 태오가 말하려던 휴대폰 이야기는 아니다." });
+/** 아직 시간을 넘기면 "됐다"고 하지 않는다 */
+export function LeftTitle() { return <>{useCut().total > LIM ? "시간만 맞추면 끝?" : "3분이 됐다. 그럼 끝?"}</>; }
 export function Left() {
   const c = useCut();
   const has = c.kept.some((x) => x.id === "차");

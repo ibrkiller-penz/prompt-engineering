@@ -17,7 +17,7 @@ export default function S10() {
         <p>남긴 까닭(78명, 하나만): 맛과 메뉴 (<Gap w={9} />)명, 양이 많아서 (<Gap w={9} />)명, 시간이 모자라서 (<Gap w={9} />)명, 기타 (<Gap w={9} />)명</p>
         <p>2학년 잔반통: {WEEK.map((d) => `${d.label} ${d.v}kg`).join(", ")}</p>
       </Case>
-      <Q n={1} title="AI가 쓴 문장 (활동 중에)"><STable h={12} widths={["38%", "18%", "28%", "16%"]} head={["문장", "처음 생각 (○ 써도 된다 / △ 고친다)", "문제가 된 곳", "쓴 질문"]} rows={AI3.map((t) => [t, "", "", "① ② ③"])} />
+      <Q n={1} title="AI가 쓴 문장 (활동 중에)"><STable h={12} widths={["38%", "18%", "28%", "16%"]} head={["문장", "처음 생각 (○ 써도 된다 / △ 고쳐야 한다)", "문제가 된 곳", "쓴 질문"]} rows={AI3.map((t) => [t, "", "", "① ② ③"])} />
         <p style={{ marginTop: "2.5mm" }}><b>숫자 세 질문</b> &nbsp; ① 어디서부터 (<Gap w={14} />)나 &nbsp; ② (<Gap w={14} />) 중의 몇 %인가 &nbsp; ③ (<Gap w={14} />)에게 물었나</p></Q>
       <Q n={2} title="한 문장 고치기 (혼자, 9분) 하나를 골라 ○표 합니다."><div style={{ display: "flex", gap: "5mm", alignItems: "center" }}><div style={{ flex: 1, display: "flex", flexDirection: "column", gap: "3.5mm" }}>{FIX.map((f) => <p key={f.k}><b>{f.k}.</b> {f.t}</p>)}</div><div style={{ textAlign: "center", fontSize: "9pt" }}><Mini /><p>가의 그래프</p></div></div>
         <p style={{ marginTop: "2mm" }}>내가 쓴 질문: ① ② ③</p><p style={{ marginTop: "2mm" }}>고친 문장</p><Lines n={2} h={9} /><p style={{ marginTop: "2mm" }}>왜 고쳤나</p><Lines n={1} h={8.5} /></Q>

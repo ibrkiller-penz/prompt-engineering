@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Blank, Bubble, Btn, Col, Cover, Exit, Flap, Hint, Page, Paper, Pic, Row, Step, T, Timer } from "../../highv2/kit";
 import { useBoard, useStep } from "../../highv2/store";
 import type { Lesson } from "../../highv2/types";
-import { Check, Corners, CutLines, Find, QS, ReadLines, TagLines } from "../widgets/card12";
+import { Check, CheckTitle, Corners, CutLines, Find, QS, ReadLines, TagLines } from "../widgets/card12";
 
 const TAP = ["시작 누르기", "오늘의 퀴즈 닫기", "학년 고르기", "반 고르기", "책 찾기"];
 function FiveTaps() {
@@ -53,7 +53,7 @@ const lesson: Lesson = {
       say: ["모두 일어나서 두 손을 들어요. 이제 더 멋지게 들어 보세요. ([더 멋지게]를 누른다.) 아니, 더 멋지게요. (또 누른다.) 더, 더 멋지게! (또 누른다.)", "얼음! 그대로 둘러봐요. 모두 다르지요? 선생님이 무엇을 바꾸라고 했는지 알았나요?", "이번에는 이렇게 말할게요. ([콕 집어 말하기]를 누르고 읽는다.) 다시 둘러봐요. 이제 모두 똑같아요."],
       expect: [{ q: "“어떻게 하라는 거예요?”", a: "“바로 그 마음이에요. 그래도 짐작해서 바꿨지요? AI도 짐작해서 바꿔요.”" }],
       tip: ["말할 때마다 [더 멋지게]를 누른다. 세 번 누르면 물음과 [콕 집어 말하기]가 나온다.", "옆 친구와 팔이 닿지 않게 벌려 선다. 누가 멋진지, 누가 우스운지 뽑지 않는다."] },
-    { id: "ask", name: "도윤이의 부탁", min: 2, view: <Page title="도윤이가 부탁했다" sample center><Bubble who="도윤" side="right" size={62}>우리 집 강아지 콩이를 소개하는 카드 써 줘. 다섯 줄로.</Bubble><Flap id="un" label="도윤이가 가장 바란 것" size={66} minH={380}><p style={{ fontSize: 72, fontWeight: 700, lineHeight: 1.45 }}>“콩이는 큰 소리를 무서워하니<br />살살 불러 주세요.”</p></Flap></Page>,
+    { id: "ask", name: "도윤이의 부탁", min: 2, view: <Page title="도윤이가 부탁했다" sample center><Bubble who="도윤" side="right" size={62}>우리 집 강아지 콩이를 소개하는 카드 써 줘. 다섯 줄로.</Bubble><T size={44} style={{ marginLeft: 116 }}>콩이의 색, 좋아하는 것, 무서워하는 것도 적어 주었다.</T><Flap id="un" label="도윤이가 가장 바란 것" size={66} minH={380}><p style={{ fontSize: 72, fontWeight: 700, lineHeight: 1.45 }}>“콩이는 큰 소리를 무서워하니<br />살살 불러 주세요.”</p></Flap></Page>,
       say: ["도윤이가 선생님과 함께 AI에게 부탁했어요. 말풍선을 같이 읽어 봐요.", "친구들이 콩이를 만나러 오기 전에 줄 카드래요. 콩이의 색, 좋아하는 것, 무서워하는 것도 함께 적어 줬대요. 도윤이가 이 카드에서 가장 알리고 싶은 것은 무엇일까요? (한 명 듣고 덮개를 연다.)", "콩이는 큰 소리를 무서워한대요. 우리도 살살 불러 볼까요? 콩이야!"],
       expect: [{ q: "“저도 강아지 키워요!”", a: "“반가워요. 그 강아지를 만날 때 꼭 알아야 할 것이 있나요?”" }],
       tip: ["작은 소리로 “콩이야” 하고 함께 불러 본다. 이 말이 오늘 끝까지 남아야 한다.", "도윤이는 콩이의 색, 좋아하는 것, 무서워하는 것도 함께 적어 주었다. 그래서 카드에 그 이야기가 나온다."] },
@@ -73,7 +73,7 @@ const lesson: Lesson = {
       say: ["이제 다섯 줄만 남겨요. 한 명이 나와서 한 줄만 빼요. 그 전에 모두 몸으로 말해요. 빼자는 사람은 일어서고, 남기자는 사람은 앉아요. 하나, 둘, 셋!", "왜 빼고 싶은지 한마디 해 주세요. (듣고 줄을 누르게 한다.)", "다섯 줄이 될 때까지 해요. 마음이 바뀌면 다시 넣어도 돼요."],
       expect: [{ q: "“‘나’랑 ‘라’ 중에 뭘 빼요?”", a: "“정해진 답은 없어요. 콩이를 처음 만나는 친구에게 무엇이 더 도움이 될까요?”" }, { q: "“‘차’를 빼요.”", a: "“도윤이가 가장 바란 것이 무엇이었지요? 그래도 빼고 싶으면 빼 보고, 다음 장에서 살펴봐요.”" }],
       tip: ["줄을 누르거나 끌면 뺀 줄 칸으로 간다. 뺀 줄을 누르면 돌아온다.", "일곱 줄을 뺀다. 시간이 모자라면 색 3번이 붙은 줄을 한꺼번에 뺀다.", "답은 여러 가지다. ‘차’만 남아 있으면 된다. 예: 가 나 라 아 차 / 나 라 아 차 카 / 가 나 라 차 카.", "‘차’가 빠져도 교사가 먼저 말하지 않는다. 다음 장에서 아이들이 찾는다."] },
-    { id: "check", name: "정말 다 됐을까?", min: 2, view: <Page title="다섯 줄이 됐다. 그럼 끝?"><Check /></Page>,
+    { id: "check", name: "정말 다 됐을까?", min: 2, view: <Page title={<CheckTitle />}><Check /></Page>,
       say: ["줄 수만 맞으면 끝일까요? 우리가 남긴 카드를 함께 읽어 봐요.", "세 가지를 살펴봐요. 다섯 줄인가요? 가장 바란 말이 있나요? 콩이 이야기만 있나요? 맞으면 두 팔로 동그라미, 아니면 가위표를 해요. (답한 뒤 칸을 하나씩 누른다.)", "고칠 것이 있으면 앞 장으로 가서 바꿔요."],
       expect: [{ q: "가장 바란 말이 빠졌을 때", a: "“짧아졌지만 가장 중요한 것이 사라졌네요. 어느 줄과 바꿀까요?”" }],
       tip: ["앞 장에서 남긴 줄이 그대로 나온다. 칸을 누르면 맞는지 알려 준다.", "고치려면 ◀로 앞 장에 가서 줄을 옮긴다."] },

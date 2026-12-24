@@ -34,12 +34,12 @@ export function Rounds({ id, options, rounds, show, shared, size = 40, barH = 20
               <div style={{ height: barH, display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 18, borderBottom: "4px solid #1d2b24" }}>
                 {vis.map((a) => (
                   <div key={a} style={{ textAlign: "center", opacity: 1 }}>
-                    <b style={{ display: "block", fontSize: a === r ? 48 : 34, lineHeight: 1.15, fontVariantNumeric: "tabular-nums" }}>{get(a, i)}</b>
+                    <b style={{ display: "block", fontSize: a === r ? 52 : 42, lineHeight: 1.15, fontVariantNumeric: "tabular-nums" }}>{get(a, i)}</b>
                     <i aria-hidden style={{ display: "block", margin: "0 auto", width: a === r ? 92 : 66, height: (get(a, i) / max) * (barH - 64), background: a === r ? "var(--unit)" : "#b9c9bf", transition: "height .3s" }} />
                   </div>
                 ))}
               </div>
-              {vis.length > 1 && <div style={{ display: "flex", justifyContent: "center", gap: 18, fontSize: 28, lineHeight: 1.1 }}>{vis.map((a) => <span key={a} style={{ fontWeight: a === r ? 700 : 500 }}>{rounds[a]}</span>)}</div>}
+              {vis.length > 1 && <div style={{ display: "flex", justifyContent: "center", gap: 18, fontSize: 38, lineHeight: 1.1, whiteSpace: "nowrap" }}>{vis.map((a) => <span key={a} style={{ minWidth: a === r ? 92 : 66, textAlign: "center", fontWeight: a === r ? 700 : 500 }}>{rounds[a]}</span>)}</div>}
               <div style={{ display: "flex", gap: 8 }}>{[[-1, "−1"], [1, "+1"], [5, "+5"]].map(([d, l]) => <button key={d} type="button" aria-label={`${o.n ?? i + 1}번 ${l}`} onClick={() => put(i, d as number)} style={{ flex: 1, height: 80, fontSize: 36, fontWeight: 700, border: "3px solid #1d2b24", borderRadius: 10, background: "#fff" }}>{l}</button>)}</div>
               {mark && <p style={{ fontSize: 32, fontWeight: 700, textAlign: "center", color: "#1b7355", visibility: hit ? "visible" : "hidden" }}>{mark.text}</p>}
             </div>

@@ -52,11 +52,11 @@ function TalkView() {
   const all = TALK.length + REFS.length;
   useEffect(() => { if (n >= all) return; const t = setTimeout(() => setN(n + 1), 3000 / all); return () => clearTimeout(t); }, [n, all, setN]);
   const line = (k: string, h: string | null, t: string, at: number) => (
-    <button key={k} type="button" onClick={() => setBig(big === k ? null : k)} style={{ display: "flex", gap: 24, width: "100%", textAlign: "left", visibility: n > at ? "visible" : "hidden", padding: h ? "6px 18px" : "4px 18px", minHeight: 50, borderRadius: 6, fontSize: big === k ? 46 : big ? 29 : 35, fontWeight: 500, lineHeight: 1.35, background: big === k ? "#ffe27a" : "transparent" }}>{h && <b style={{ flex: "none", width: 190, whiteSpace: "nowrap", fontSize: big === k ? 40 : undefined }}>{h}</b>}<span style={{ textWrap: "pretty" }}>{t}</span></button>
+    <button key={k} type="button" onClick={() => setBig(big === k ? null : k)} style={{ display: "flex", gap: 24, width: "100%", textAlign: "left", visibility: n > at ? "visible" : "hidden", padding: h ? "6px 18px" : "4px 18px", minHeight: 50, borderRadius: 6, fontSize: h ? (big === k ? 50 : big ? 36 : 43) : big === k ? 44 : big ? 32 : 36, fontWeight: 500, lineHeight: 1.35, background: big === k ? "#ffe27a" : "transparent" }}>{h && <b style={{ flex: "none", width: 200, whiteSpace: "nowrap", fontSize: big === k ? 43 : undefined }}>{h}</b>}<span style={{ textWrap: "pretty" }}>{t}</span></button>
   );
   return <Paper style={{ flex: 1, padding: "14px 26px", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
     <div>{TALK.map((t, i) => line("t" + i, TALKH[i], t, i))}</div>
-    <div><h3 style={{ margin: "4px 18px 0", visibility: n > TALK.length ? "visible" : "hidden" }}>자료</h3>{REFS.map((t, i) => line("r" + i, null, `${i + 1}. ${t}`, TALK.length + i))}</div>
+    <div><h3 style={{ margin: "4px 18px 0", visibility: n > TALK.length ? "visible" : "hidden" }}>자료</h3><div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", alignItems: "start" }}>{REFS.map((t, i) => line("r" + i, null, `${i + 1}. ${t}`, TALK.length + i))}</div></div>
   </Paper>;
 }
 function V({ k }: { k: 1 | 2 | 3 }) {
@@ -149,8 +149,8 @@ const lesson: Lesson = {
       say: ["서윤도 우리처럼 세 가지를 옆에 놓고 한 줄씩 봤습니다. (단서 ②를 연다.) 우리 학교에서 직접 알아본 이야기가 없었습니다.", "그다음 서윤은 자료 네 개를 하나씩 찾아봤습니다. 몇 개나 찾았을까요? 짐작한 수만큼 손가락을 들어 보세요.", "(단서 ③을 연다.) 두 개는 아무리 찾아도 나오지 않았습니다. 어느 두 개일지는 짐작만 해 두세요."], expect: [{ q: "“AI가 거짓말했네.”", a: "“일부러 속였는지는 모릅니다. 왜 이런 일이 생기는지는 다음 시간에 해 봅니다.”" }, { q: "“그럼 두 개는 믿어도 되네요.”", a: "“찾기는 했지만 내용이 맞는지는 아직 안 봤습니다. 9차시에 하나씩 엽니다.”" }], tip: ["못 찾은 것은 3번과 4번이다. 오늘 알려 주면 9차시 활동이 되지 않으니 말하지 않는다."] },
     { id: "vote3", name: "세 번째 투표", min: 4, view: <Page title="다 봤다. 마지막으로" fixed={<Clear k={3} />}><Third /></Page>,
       say: ["활동지 ‘마지막’ 칸에 번호를 쓰고 셋에 듭니다. 하나, 둘, 셋!", "처음과 번호가 달라진 사람은 자리에서 일어나 보세요. 앉아 있는 사람은 처음 그대로인 사람입니다. 양쪽에서 한 명씩 까닭을 들려주세요."], expect: [{ q: "“저는 처음부터 안 낸다였어요.”", a: "“처음에는 무엇을 보고 그랬나요? 지금 까닭은 그때와 같나요?”" }], tip: ["정답은 없다. 2번과 3번은 둘 다 좋다. 발표문의 어느 줄 때문인지, 세 가지 가운데 몇 번 때문인지 말하면 좋은 까닭이다.", "[세 번을 나란히 보기]를 눌러 막대가 어디서 크게 움직였는지 함께 본다. 아홉 칸의 수와 출석 인원을 종이에도 적는다. 16차시에 쓴다.", "일어나기 어려운 학생이 있으면 손을 드는 것으로 바꾼다."] },
-    { id: "name", name: "방금 한 일의 이름", min: 2, steps: 4, view: <Page title="방금 한 일의 이름은?" center><Row gap={60} align="center"><Col gap={56}><Steps size={54} items={["첫 결과를 받는다", "선생님이 보는 것을 옆에 놓는다", "한 줄씩 대어 본다"]} /><Step n={4}><T size={62} b>이름은 ‘기준에 대기’</T><T size={54}>첫 결과는 시작이다.</T></Step></Col><Beside /></Row></Page>,
-      say: ["새 신발을 살 때 상자만 보고 사지 않죠. 발을 넣어 보고 맞는지 봅니다. 오늘 우리는 발표문에 무엇을 대어 봤나요? 맞습니다. 선생님이 보는 것 세 가지입니다.", "이렇게 잘됐는지 볼 때 대어 보는 것을 ‘기준’이라고 합니다. 오늘 한 일은 ‘기준에 대기’입니다."], expect: [{ q: "“기준을 안 알려 주면요?”", a: "“그때는 내가 정해야 합니다. 4차시와 6차시에 해 봅니다.”" }], tip: ["[다음]을 네 번 누르며 함께 읽는다."] },
+    { id: "name", name: "방금 한 일의 이름", min: 2, steps: 4, view: <Page title="방금 한 일의 이름은?" center><Row gap={60} align="center"><Col gap={56}><Steps size={54} items={["첫 결과를 받는다", "선생님이 보는 것을 옆에 놓는다", "한 줄씩 대어 본다"]} /><Step n={4}><T size={62} b>이름은 ‘기준에 대어 보기’</T><T size={54}>첫 결과는 시작이다.</T></Step></Col><Beside /></Row></Page>,
+      say: ["새 신발을 살 때 상자만 보고 사지 않죠. 발을 넣어 보고 맞는지 봅니다. 오늘 우리는 발표문에 무엇을 대어 봤나요? 맞습니다. 선생님이 보는 것 세 가지입니다.", "이렇게 잘됐는지 볼 때 대어 보는 것을 ‘기준’이라고 합니다. 오늘 한 일은 ‘기준에 대어 보기’입니다."], expect: [{ q: "“기준을 안 알려 주면요?”", a: "“그때는 내가 정해야 합니다. 4차시와 6차시에 해 봅니다.”" }], tip: ["[다음]을 네 번 누르며 함께 읽는다."] },
     { id: "promise", name: "네 가지 약속", min: 3, view: <Page title="이 수업에서 지킬 네 가지"><Sort id="p" size={34} binH={320} bins={[{ id: "1", label: "1. 허락된 곳에서만 쓴다" }, { id: "2", label: "2. 개인정보를 넣지 않는다" }, { id: "3", label: "3. 쓴 곳을 밝힌다" }, { id: "4", label: "4. 낸 것은 내가 설명한다" }]} cards={[
       { id: "a", text: "반 친구들 전화번호를 AI에 넣어 연락망을 만들었다", bin: "2", why: "친구의 정보를 친구에게 묻지 않고 넣었다." },
       { id: "b", text: "AI와 글감을 찾았는데 아무 데도 적지 않았다", bin: "3", why: "글감 찾기는 해도 되는 일이었다. 밝히면 됐다." },

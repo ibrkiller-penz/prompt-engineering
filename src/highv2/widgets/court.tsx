@@ -35,7 +35,7 @@ export function Trial({ id, text, answer, why }: { id: string; text: ReactNode; 
             <p style={{ fontSize: answer === null ? 32 : 36, lineHeight: 1.4 }}>{why}</p></div>}
           <Btn on={exp} onClick={() => setExp(!exp)}>{exp ? "해설 가리기" : "해설 보기"}</Btn>
         </div>
-        <Rounds id="j" rounds={["1차", "2차"]} size={36} barH={exp && answer !== null ? 196 : 252} mark={exp && answer !== null ? { i: answer, text: "안내문에 비춘 판정" } : undefined} options={JUDGE.map((label, i) => ({ n: i + 1, label }))} />
+        <Rounds id="j" rounds={["1차", "2차"]} size={36} barH={exp && answer !== null ? 196 : 252} mark={exp && answer !== null ? { i: answer, text: "안내로 정한 판정" } : undefined} options={JUDGE.map((label, i) => ({ n: i + 1, label }))} />
       </div>
     </div>
   );
@@ -71,7 +71,7 @@ export function SwapTask() {
           <div style={{ display: "flex", gap: 10 }}>{CARDS.map((c) => <Btn key={c.id} on={look === c.id} onClick={() => setLook(look === c.id ? null : c.id)} style={small}>{c.n}</Btn>)}</div>
           <Btn on={look === "moved"} onClick={() => setLook(look === "moved" ? null : "moved")}>자리를 옮긴 카드는?</Btn>
           {look && <p style={{ background: "#fff6d0", border: "2px solid #e4cd74", borderRadius: 6, padding: "10px 22px", fontSize: 32, lineHeight: 1.38 }}>{cur ? <><b>{cur.n} {JUDGE[+cur.to - 1]}.</b> {cur.why}</> : <><b>1번과 2번.</b> 무엇을 보는 평가인지에 따라 자리가 달라졌다.</>}</p>}
-        </> : <p style={{ fontSize: 36, lineHeight: 1.45 }}>앞 안내문에 비춘 자리다. 과제가 바뀌면 이 자리도 그대로일까?</p>}
+        </> : <p style={{ fontSize: 36, lineHeight: 1.45 }}>앞 과제 안내로 정한 자리다. 과제가 바뀌면 이 자리도 그대로일까?</p>}
       </div>
       {neu ? <Sort id="swap" size={34} binH={300} hideWhy bins={BINS} cards={CARDS.map((c) => ({ id: c.id, bin: c.to, text: <Face c={c} /> }))} /> : (
         <div className="hv-sort"><div className="hv-pile" style={{ alignItems: "center", gap: 24 }}><div className="hv-card" style={{ fontSize: 34, borderStyle: "dashed" }}><Face c={CARDS[0]} tag={false} /></div><span style={{ fontSize: 34, fontWeight: 700 }}>판정이 갈렸다</span></div>

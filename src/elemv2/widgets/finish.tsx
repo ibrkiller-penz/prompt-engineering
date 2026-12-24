@@ -60,7 +60,7 @@ export function Lines4() {
   const box = { background: "#fff6d0", border: "3px solid #e4cd74", borderRadius: 8, padding: "10px 20px", fontSize: 42, fontWeight: 700 } as const;
   return <Row gap={40} style={{ flex: 1 }}>
     <Col gap={16}>
-      {DECISION.map((h, i) => <div key={h} style={{ flex: 1, display: "flex", gap: 24, alignItems: "center", background: "#fff", border: "2px solid #bccdc3", borderLeft: `16px solid ${i < 2 ? "#1f66a8" : "#a34a12"}`, borderRadius: 6, padding: "0 30px", fontSize: 56, fontWeight: 700 }}><b className="hv-num">{i + 1}</b><span style={{ flex: 1 }}>{h}</span>{i % 2 === 0 && <span style={{ fontSize: 38, color: i ? "#a34a12" : "#1f66a8" }}>{i ? "③④ 다른 두 사람" : "①② 두 사람"}</span>}</div>)}
+      {DECISION.map((h, i) => <div key={h} style={{ flex: 1, display: "flex", gap: 24, alignItems: "center", background: "#fff", border: "2px solid #bccdc3", borderLeft: `16px solid ${i < 2 ? "#1f66a8" : "#a34a12"}`, borderRadius: 6, padding: "0 30px", fontSize: 56, fontWeight: 700 }}><b className="hv-num">{i + 1}</b><span style={{ flex: 1 }}>{h}</span>{i % 2 === 0 && <span style={{ fontSize: 38, color: i ? "#a34a12" : "#1f66a8" }}>{i ? "③④는 다른 두 사람이 쓴다" : "①②는 두 사람이 쓴다"}</span>}</div>)}
       <div style={{ minHeight: 150, display: "flex", flexDirection: "column", gap: 12, justifyContent: "flex-end" }}>
         {big && <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>{TOPICS.map((t) => <span key={t} style={box}>{t}. {PROJECTS[t].big}</span>)}</div>}
         {tag && <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>{LABELS.map((l) => <span key={l} style={box}>{l}</span>)}</div>}

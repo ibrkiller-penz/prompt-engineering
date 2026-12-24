@@ -10,7 +10,7 @@ export const ROLES = [
   { id: "ask", name: "부탁하는 사람", do: "네 줄을 읽는다", c: "#1f66a8" },
   { id: "ai", name: "AI 역할", do: "봉투 속 글을 읽는다", c: "#74459f" },
   { id: "chk", name: "살피는 사람", do: "이상한 곳을 찾는다", c: "#a34a12" },
-  { id: "wr", name: "적는 사람", do: "칠판에 나와 적는다", c: "#1b7355" },
+  { id: "wr", name: "적는 사람", do: "종이에 적고, 칠판에 옮긴다", c: "#1b7355" },
 ];
 function Icon({ id, s }: { id: string; s: number }) {
   const p = { fill: "none", stroke: "currentColor", strokeWidth: 7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
