@@ -27,8 +27,8 @@ export function StopPlay({ lines, kind, why, examples, spot, alias }: {
   const [exp, setExp] = useBoard("exp", false);
   const [ex, setEx] = useBoard("ex", false);
   const [ab, setAb] = useBoard("alias", false, true);
-  const nm = (w: string) => (ab && alias ? ({ 은수: "가", 도윤: "나" } as Record<string, string>)[w] ?? w : w);
-  const ren = (s: ReactNode) => (ab && alias && typeof s === "string" ? s.replace(/은수의/g, "가의").replace(/도윤은/g, "나는").replace(/도윤이/g, "나가").replace(/은수가/g, "가가").replace(/은수/g, "가").replace(/도윤/g, "나") : s);
+  const nm = (w: string) => (ab && alias ? ({ 은수: "A", 도윤: "B" } as Record<string, string>)[w] ?? w : w);
+  const ren = (s: ReactNode) => (ab && alias && typeof s === "string" ? s.replace(/은수/g, "A").replace(/도윤은/g, "B는").replace(/도윤이/g, "B가").replace(/도윤을/g, "B를").replace(/도윤/g, "B") : s);
   const stopped = held && at === step;
   const last = lines.length - 1;
   const end = again && pick !== null ? pick : step;
@@ -81,7 +81,7 @@ export function StopPlay({ lines, kind, why, examples, spot, alias }: {
             <button type="button" onClick={stop} style={{ width: 400, height: 400, margin: "0 auto", background: RED, color: "#fff", fontSize: 124, fontWeight: 700, clipPath: "polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)" }}>멈춤</button>
             <p style={{ fontSize: 36, textAlign: "center", lineHeight: 1.4 }}>말이 어긋나기 시작하면<br />다 같이 “멈춤!”</p>
             <Row gap={16}><Btn big disabled={step >= last} onClick={() => setStep(step + 1)} style={{ flex: 1 }}>{step >= last ? "끝 줄이다" : "다음 줄"}</Btn><Btn onClick={restart}>처음부터</Btn></Row>
-            {alias && <Btn on={ab} onClick={() => setAb(!ab)} style={{ alignSelf: "center" }}>{ab ? "은수, 도윤으로 읽기" : "이름을 가, 나로 읽기"}</Btn>}
+            {alias && <Btn on={ab} onClick={() => setAb(!ab)} style={{ alignSelf: "center" }}>{ab ? "은수, 도윤으로 읽기" : "이름을 A, B로 읽기"}</Btn>}
           </>
         ) : (
           <>

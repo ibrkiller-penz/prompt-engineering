@@ -9,7 +9,7 @@ export default function S13() {
         <STable h={7.5} widths={["78%", "22%"]} head={["지민의 이유", "이름표 번호"]} rows={REASONS.map((r) => [`${r.id}. ${r.t}`, ""])} />
       </Q>
       <Q n={2} title="결정 뒤집기. 뽑힌 카드마다 표시한다."><STable h={11} widths={["50%", "26%", "24%"]} head={["바뀐 상황 (카드를 연 뒤 짧게 적기)", "흔들리는 이유(가~바)", "○표"]} rows={["ㄱ.", "ㄴ.", "ㄷ."].map((t) => [t, "", "버틴다 / 바꾼다"])} /></Q>
-      <Q n={3} title="결정 다섯 줄. ③④⑤를 스스로 쓴다."><table className="hs-t"><tbody>{[["① 고른 것", "결론을 설문에 답한 2학년 120명으로 줄인다", 7.5], ["② 고른 까닭과 이름표", "답한 사람이 모두 우리 학교 2학년이다 (확인한 사실)", 7.5], ["③ 고르지 않은 것과 그 까닭", "", 18], ["④ 아직 모르는 것", "", 13], ["⑤ 다시 볼 때", "", 13]].map(([a, b, h]) => <tr key={a} style={{ height: `${h}mm` }}><th style={{ width: "32%" }}>{a}</th><td>{b}</td></tr>)}</tbody></table></Q>
+      <Q n={3} title="결정 다섯 줄. ②의 이름표와 ③④⑤를 스스로 쓴다."><table className="hs-t"><tbody>{[["① 고른 것", "결론을 설문에 답한 2학년 120명으로 줄인다", 7.5], ["② 고른 까닭과 이름표", "답한 사람이 모두 우리 학교 2학년이다 (이름표: ______________________)", 7.5], ["③ 고르지 않은 것과 그 까닭", "", 18], ["④ 아직 모르는 것", "", 13], ["⑤ 다시 볼 때", "", 13]].map(([a, b, h]) => <tr key={a} style={{ height: `${h}mm` }}><th style={{ width: "32%" }}>{a}</th><td>{b}</td></tr>)}</tbody></table></Q>
       <Q n={4} title="나가기 전 한 줄"><p style={{ marginTop: "3mm" }}>나는 <Gap w={125} />로 정했다.</p><p style={{ marginTop: "4.5mm" }}>까닭은 <Gap w={105} /> (이름표: <Gap w={32} />).</p></Q>
       <p style={{ marginTop: "1mm" }}><b>우리 모둠 주제</b>&nbsp; 가 &nbsp;/&nbsp; 나 &nbsp;/&nbsp; 다 &nbsp;/&nbsp; 라 &nbsp; (○표)</p>
     </Sheet>

@@ -5,7 +5,7 @@ import { useCarry } from "../../highv2/widgets/carry";
 import { Sure } from "../../highv2/widgets/bits567";
 
 /* 8차시 반티 카드 옮기고 되돌리기. 6, 7, 8장이 같은 상태를 쓴다. 짜임은 고등과 같다 */
-export const RULES = [["왜 하나", "반티 색 고르기"], ["꼭 지킬 것", "한 벌 만 원까지"], ["안 할 것", "검정"], ["어디까지 하면 끝", "후보 세 개 정하기"]];
+export const RULES = [["왜 하나", "함께 입을 옷 맞추려고"], ["꼭 지킬 것", "한 벌 만 원까지"], ["안 할 것", "검정"], ["어디까지 하면 끝", "후보 세 개 정하기"]];
 const BINS = ["지금 받을 것", "따로 적어 둘 것", "이번엔 뺄 것"];
 type Id = "color" | "num" | "size" | "song" | "shop" | "pose" | "coat" | "letter";
 const CARDS: { id: Id; t: string; rec: string; why: string; more: string }[] = [

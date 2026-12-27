@@ -79,11 +79,11 @@ const lesson: Lesson = {
       say: ["첫마디 “내일 일찍 만나자”는 장면 1과 똑같습니다. 무엇이 달라지는지 잘 들어 보세요.", "준서는 못 알아들은 걸까요? 무엇을 보고 알 수 있나요?"], expect: [{ q: "“누가 맞아요?”", a: "“오늘은 그걸 정하지 않습니다. 어떻게 말을 이어 갈지만 정해요.”" }],
       tip: ["장면 1과 같은 차례로 한다. 다른 두 명이 읽는다.", "답: 생각이 다르다(의견 차이). 둘째 줄에서 준서가 되말했고 셋째 줄에서 유나가 “맞아”라고 했다.", "멈추기 좋은 곳: “일찍 만나자고. 일찍!” 다음."] },
     { id: "diff", name: "무엇이 달랐나", min: 2, view: <Page title="갈라진 한마디"><Col gap={36} style={{ justifyContent: "center" }}>
-      <Row gap={40}><Paper title="장면 1" style={{ flex: 1, minHeight: 370, display: "flex", flexDirection: "column" }}><div style={{ flex: 1, display: "grid", placeItems: "center", border: "5px dashed #8fa398", borderRadius: 10, fontSize: 52, fontWeight: 700 }}>되말하기가 없었다</div></Paper>
-        <Paper title="장면 2" tone="mint" style={{ flex: 1, minHeight: 370 }}><Col gap={26}><Bubble who="준서" size={46}>“아침 8시에 만나서 축구하자는 거지?”</Bubble><Bubble who="유나" side="right" size={48}>“맞아.”</Bubble></Col></Paper></Row>
+      <Row gap={40}><Paper title="장면 1" style={{ flex: 1, minHeight: 370, display: "flex", flexDirection: "column" }}><Flap id="d1" label="되말한 줄이 있었나?" size={50} style={{ flex: 1 }}><b>되말하기가 없었다</b></Flap></Paper>
+        <Paper title="장면 2" tone="mint" style={{ flex: 1, minHeight: 370, display: "flex", flexDirection: "column" }}><Flap id="d2" label="장면 2에만 있던 말은?" size={50} style={{ flex: 1 }}><b>“아침 8시에 만나서 축구하자는 거지?”</b><br />“맞아.”</Flap></Paper></Row>
       <Row gap={24} align="center" style={{ justifyContent: "center", fontSize: 50, fontWeight: 700 }}><span>되말한 다음</span><Flap id="b" label="누르면 열린다" size={50} minH={110} style={{ width: 440 }}><b>“맞아, 그런데”</b></Flap><span>가 나오면 생각이 다른 것이다.</span></Row>
     </Col></Page>,
-      say: ["두 장면은 첫마디 “내일 일찍 만나자”가 같았어요. 장면 2에만 있는 대사 한 줄을 찾아 주세요.", "5차시에 ‘내가 알아들은 건 ~야. 맞아?’를 연습했지요. 그게 여기서 쓰입니다.", "(덮개를 연 뒤) 활동지 갈림길의 “맞아” 옆 빈칸에도 쓰세요."], tip: ["학생이 찾을 대사는 상대의 말을 되말한 줄이다. 화면에 나와 있다. 빈칸은 학생이 답한 뒤 연다. 빈칸 답: “맞아, 그런데”"] },
+      say: ["두 장면은 첫마디 “내일 일찍 만나자”가 같았어요. 장면 2에만 있던 말이 있습니다. 무엇이었나요? (두 명에게 듣고 두 덮개를 연다.)", "5차시에 ‘내가 알아들은 건 ~야. 맞아?’를 연습했지요. 그게 여기서 쓰입니다.", "(덮개를 연 뒤) 활동지 갈림길의 “맞아” 옆 빈칸에도 쓰세요."], tip: ["학생이 찾을 대사는 상대의 말을 되말한 줄이다. 학생이 말한 뒤에 두 덮개를 연다. 떠올리지 못하면 [이전]으로 장면 2를 다시 보여 준다. 빈칸은 학생이 답한 뒤 연다. 빈칸 답: “맞아, 그런데”"] },
     { id: "s3", name: "장면 3. 줄여 줘", min: 3, steps: STEPS(S3), view: <Page title="장면 3" sample><StopPlay lines={S3} kind="오해" why="학생은 글을 짧게 해 달라는 뜻이고, AI는 글자 크기를 작게 하라는 뜻으로 받았다." examples={["“‘줄여 줘’를 어떤 뜻으로 알아들었는지 말해 줘.”", "“글을 다섯 문장으로 줄여 줘. 글자 크기는 그대로 둬.”"]} /></Page>,
       say: ["이번 상대는 AI입니다. 이런 적 있으면 살짝 웃어도 됩니다.", "같은 말을 세 번 했는데 왜 안 풀렸을까요? 학생의 대사를 바꿔 봅시다."], expect: [{ q: "“‘제대로 해’라고 해요.”", a: "“그 말을 들은 AI는 무엇을 고쳐야 하는지 알 수 있을까요?”" }],
       tip: ["장면 1과 같은 차례로 한다. AI 역도 학생이 읽는다.", "답: 못 알아들었다(오해). 되말한 줄이 없고, “줄여 줘”를 학생은 ‘짧게’로, AI는 ‘글자를 작게’로 쓰고 있다.", "멈추기 좋은 곳: 두 번째 AI 대사 다음."] },

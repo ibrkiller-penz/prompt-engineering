@@ -33,7 +33,7 @@ export function CheckOne() {
   const fixed = useStep() >= 1;
   return <>
     <Row gap={30}>
-      <div style={{ flex: 1.15, background: "#fff", border: "2px solid #bccdc3", borderRadius: 6, padding: "20px 34px", minHeight: 330 }}><b style={{ fontSize: 38, color: "var(--unit)" }}>AI가 쓴 문장</b><p style={{ fontSize: fixed ? 42 : 56, fontWeight: 700, lineHeight: 1.4, textDecoration: fixed ? "line-through" : undefined, color: fixed ? "#5b6e64" : undefined, textWrap: "balance" }}>{SKY_BEFORE}</p>{fixed && <p style={{ fontSize: 50, fontWeight: 700, lineHeight: 1.4, marginTop: 14 }}><Hi>{SKY_AFTER}</Hi></p>}</div>
+      <div style={{ flex: 1.15, background: "#fff", border: "2px solid #bccdc3", borderRadius: 6, padding: "20px 34px", minHeight: 330 }}><b style={{ fontSize: 38, color: "var(--unit)" }}>고치기 전 문장</b><p style={{ fontSize: fixed ? 42 : 56, fontWeight: 700, lineHeight: 1.4, textDecoration: fixed ? "line-through" : undefined, color: fixed ? "#5b6e64" : undefined, textWrap: "balance" }}>{SKY_BEFORE}</p>{fixed && <p style={{ fontSize: 50, fontWeight: 700, lineHeight: 1.4, marginTop: 14 }}><Hi>{SKY_AFTER}</Hi></p>}</div>
       <div style={{ flex: 1, background: "#fff6d0", border: "2px solid #e4cd74", borderRadius: 6, padding: "20px 34px" }}><b style={{ fontSize: 38, color: "var(--unit)" }}>하늘이의 자료</b><p style={{ fontSize: 50, lineHeight: 1.5 }}>5학년 80명에게 물었다.<br />지난주에 도서관에<br /><b>갔다 32명, 안 갔다 48명</b></p></div>
     </Row>
     <div style={{ marginTop: "auto" }}><Hands id="ck" size={50} options={["확인함", "내용이 다름", "찾지 못함"]} answer={1} why="안 간 사람이 더 많다. ‘거의 다’가 아니다." /></div>

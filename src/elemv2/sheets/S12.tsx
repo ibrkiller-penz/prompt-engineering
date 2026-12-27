@@ -10,7 +10,7 @@ export default function S12() {
       <Q n={2} title="하늘이의 쪽지를 읽고, 하늘이가 되어 밝히는 글을 쓰세요.">
         <Case><b>하늘이의 쪽지</b><div style={{ fontSize: "12pt", marginTop: "1.5mm" }}><p>처음에 AI에게 기사를 통째로 부탁했다. 그 글은 쓰지 않았다.</p><p>물어볼 말은 내가 만들었다. AI가 쉽게 다듬어 주었다.</p><p>글감의 차례와 책 읽기 자료도 AI에게 물어보았다. 맞지 않는 것은 내가 고치거나 뺐다.</p><p>5학년 80명에게 내가 물어보았다.</p><p>기사는 내가 쓴다.</p></div></Case>
         <div style={{ height: "2.5mm" }} />
-        <table className="hs-t"><tbody>{THREE.map((b, i) => <tr key={b} style={{ height: `${[12, 19, 19][i]}mm` }}><th style={{ width: "24%" }}>{b}</th><td style={{ fontSize: "12pt" }}>{i === 0 && <>물어볼 말 &nbsp; / &nbsp; 글감 차례 &nbsp; / &nbsp; 자료 &nbsp; (모두 ○표)</>}</td></tr>)}</tbody></table>
+        <table className="hs-t"><tbody>{THREE.map((b, i) => <tr key={b} style={{ height: `${[12, 19, 19][i]}mm` }}><th style={{ width: "24%" }}>{b}</th><td style={{ fontSize: "12pt" }}>{i === 0 && <>물어볼 말 / 글감 차례 / 80명에게 묻기 / 자료 &nbsp; (AI를 쓴 곳에 모두 ○표)</>}</td></tr>)}</tbody></table>
       </Q>
       <Q n={3} title="“밝혔으니까 괜찮아.” 이 말이 틀릴 때를 모두 골라 네모에 표시하세요."><div style={{ fontSize: "12pt", lineHeight: 1.9 }}><p>□ 내가 쓰기로 약속한 글을 AI가 썼을 때</p><p>□ 하지 않은 일을 했다고 할 때</p><p>□ AI를 사용해도 되는 일에 사용하고, 그것을 밝혔을 때</p></div></Q>
     </Big></Sheet>

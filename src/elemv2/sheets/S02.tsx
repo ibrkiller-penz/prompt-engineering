@@ -11,7 +11,7 @@ export default function S02() {
         하늘이의 부탁: “도서관 기사 써 줘.” 하늘이가 해 준 말은 이것뿐이다.
         <p style={{ marginTop: "3mm", lineHeight: 2.3, fontSize: "1.12em" }}>{TALK[1]}</p>
       </Case>
-      <Q n={3} title="위의 글에서 AI가 짐작으로 채운 말 세 군데에 동그라미를 치세요."><p style={{ lineHeight: 1.8 }}>하늘이가 미리 말해 줬으면 좋았을 말을 한 문장 쓰세요.</p><p style={{ color: "#444" }}>보기: 우리 학교 도서관은 1층이야.</p><Lines n={2} h={16} /></Q>
+      <Q n={3} title="위의 글에서 AI가 짐작으로 채운 말 세 군데에 동그라미를 치세요."><p style={{ lineHeight: 1.8 }}>하늘이가 미리 말해 줬으면 좋았을 말을 한 문장 쓰세요.</p><p style={{ color: "#444" }}>보기: 책이 몇 권인지는 나도 몰라.</p><Lines n={2} h={16} /></Q>
       <Q n={4} title="나가기 전 한 줄"><p style={{ marginTop: "7mm" }}>AI가 술술 말해도 나는 (<Gap w={62} />)을(를) 해 본다.</p></Q>
       <div style={{ border: ".4mm dashed #666", borderRadius: "3mm", height: "48mm", padding: "3mm 4mm", marginTop: "5mm" }}>먼저 끝난 사람: “오늘 점심에는”으로 시작한 우리 반 문장 하나를 그림으로 그려 보세요.</div>
     </Big></Sheet>

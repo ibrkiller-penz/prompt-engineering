@@ -105,7 +105,7 @@ function Player({ lesson }: { lesson: Lesson }) {
           {panel === "pick" && <PickPanel />}
           {panel === "more" && <div className="hv-panel more"><h3>어느 반 수업인가요?</h3>
             <div className="hv-wrap">{getClasses().map((c) => <Btn key={c} on={c === klass} onClick={() => { setClass(c); setPanel(null); }}>{c}</Btn>)}</div>
-            <p>반을 바꾸면 이 시간에 쓴 글씨와 고른 것이 지워진다. 투표 수와 모둠 주제는 반마다 남는다.</p></div>}
+            <p>반을 바꾸면 이 시간에 쓴 글씨와 고른 것이 지워진다. 1차시 투표 수와 모둠 주제는 반마다 남는다.</p></div>}
         </SlideCtx.Provider>
         <footer className="hv-ledge" onClick={() => (document.activeElement as HTMLElement | null)?.blur()}>
           <div className="hv-nav"><button type="button" aria-label="이전" onClick={prev} disabled={first}>◀</button><button type="button" aria-label="다음" className="go" onClick={next} disabled={end}>▶</button></div>

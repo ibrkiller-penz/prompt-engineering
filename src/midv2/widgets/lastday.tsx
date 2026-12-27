@@ -32,7 +32,7 @@ export function TwoBars() {
   const [edit, setEdit] = useBoard<boolean | null>("edit", null); const [three, setThree] = useBoard("three", false);
   const on = edit ?? empty;
   // 막대 높이를 모두 같은 눈금으로 맞춘다
-  const rows: [string, number[], (v: number[]) => void][] = [["처음", a, sa], ["단서 하나를 본 뒤", b, sb], ["마지막", c, sc]];
+  const rows: [string, number[], (v: number[]) => void][] = [["처음", a, sa], ["둘째(단서를 본 뒤)", b, sb], ["마지막", c, sc]];
   if (on) return <Col gap={24} style={{ justifyContent: "center" }}>
     <T size={40}>{empty ? "저장된 1차시의 수가 없다. " : ""}1차시 활동지나 종이에 옮겨 둔 수를 넣는다. 처음 줄만 넣어도 된다.</T>
     <div style={{ display: "grid", gridTemplateColumns: "330px repeat(3,1fr)", gap: 14, alignItems: "center" }}><span />{OPT.map((o) => <b key={o} style={{ fontSize: 38, textAlign: "center" }}>{o}</b>)}

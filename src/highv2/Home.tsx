@@ -45,7 +45,7 @@ function Board() {
         {panel && <><div className="hb-shade" onClick={() => setPanel(false)} /><div className="hv-panel hb-panel"><h3>어느 반 수업인가요?</h3>
           <div className="hv-wrap">{classes.map((c) => <Btn key={c} on={c === klass} onClick={() => { setClass(c); setPanel(false); }}>{c}</Btn>)}</div>
           <form onSubmit={(e) => { e.preventDefault(); add(); }}><input value={name} onChange={(e) => setName(e.target.value)} placeholder="새 반 이름 (예: 2-3)" aria-label="더할 반 이름" maxLength={8} /><Btn kind="fill" onClick={add}>반 더하기</Btn></form>
-          <p>투표 수와 모둠 주제는 이 컴퓨터에 반마다 따로 남는다. 학생 이름은 넣지 않는다.</p>
+          <p>1차시 투표 수와 모둠 주제는 이 컴퓨터에 반마다 따로 남는다. 학생 이름은 넣지 않는다.</p>
           <div className="hv-wrap">{sure ? <><Btn kind="red" onClick={() => { clearClass(); setSure(false); }}>기록만 지운다</Btn>{classes.length > 1 && <Btn kind="red" onClick={() => { const rest = classes.filter((c) => c !== klass); clearClass(); setClasses(rest); setClass(rest[0]); setSure(false); }}>{klass}까지 뺀다</Btn>}<Btn onClick={() => setSure(false)}>그만두기</Btn></> : <Btn onClick={() => setSure(true)}>{klass} 지우기</Btn>}</div>
         </div></>}
         <footer className="hv-ledge hb-ledge">
@@ -74,7 +74,7 @@ function Phone() {
       <section className="hh-class"><h2>어느 반 수업인가요?</h2>
         <div>{classes.map((c) => <button key={c} type="button" aria-pressed={c === klass} onClick={() => setClass(c)}>{c}</button>)}
           <form onSubmit={(e) => { e.preventDefault(); add(); }}><input value={name} onChange={(e) => setName(e.target.value)} placeholder="예: 2-3" aria-label="더할 반 이름" maxLength={8} /><button type="submit">반 더하기</button></form></div>
-        <p>투표 수와 모둠 주제는 이 컴퓨터에 반마다 따로 남는다. 학생 이름은 넣지 않는다. <button type="button" className="hh-del" onClick={() => { if (confirm(`${klass}의 기록을 모두 지울까요? 되돌릴 수 없습니다.`)) clearClass(); }}>{klass} 기록 지우기</button></p>
+        <p>1차시 투표 수와 모둠 주제는 이 컴퓨터에 반마다 따로 남는다. 학생 이름은 넣지 않는다. <button type="button" className="hh-del" onClick={() => { if (confirm(`${klass}의 기록을 모두 지울까요? 되돌릴 수 없습니다.`)) clearClass(); }}>{klass} 기록 지우기</button></p>
       </section>
       {lv().units.map((u) => <section key={u.n} className="hh-unit" style={{ ["--unit" as string]: u.color }}>
         <div className="hh-u"><h2>{u.name}</h2><p>{u.ask}</p></div>

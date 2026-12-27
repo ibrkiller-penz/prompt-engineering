@@ -27,7 +27,7 @@ export function Dots() {
         <output style={{ fontSize: 40, fontWeight: 700 }}>{k || ""}</output></button>; })}
       <Row gap={24} align="center"><Btn disabled={!log.length} onClick={() => setLog((p) => p.slice(0, -1))}>마지막 점 지우기</Btn><T size={32}>줄을 누르면 점이 하나 찍힌다.</T></Row>
     </Col>
-    <Side><T size={52} b style={{ textWrap: "balance" }}>비어 있어서 곤란했던 줄은?</T><T size={38} style={{ textWrap: "balance" }}>한 줄씩 돌아가며 소리 내어 읽는다. 그다음 모둠마다 한 명이 점을 찍는다.</T><Timer id="rd" sec={60} size={150} /></Side>
+    <Side><T size={52} b style={{ textWrap: "balance" }}>읽어도 모르겠던 줄은?</T><T size={38} style={{ textWrap: "balance" }}>한 줄씩 돌아가며 소리 내어 읽는다. 그다음 모둠마다 한 명이 점을 찍는다.</T><Timer id="rd" sec={60} size={150} /></Side>
   </Row>;
 }
 /** 4장. 문장을 자료에 대어 보기. 무게는 10차시 WEEK 와 같다 */

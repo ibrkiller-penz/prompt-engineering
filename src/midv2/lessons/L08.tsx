@@ -28,7 +28,7 @@ function WhereIs() {
   if (!on) return <div style={{ height: "100%", display: "grid", placeItems: "center" }}><p style={{ fontSize: 150, fontWeight: 700, letterSpacing: "-.02em" }}>“떡볶이집 어디야?”</p></div>;
   return <Page title="그래서 어느 골목으로 가야 할까?"><Vote id="way" size={64} nums options={["문구점 옆 골목", "빵집 옆 골목"]} answer={0} why="문구점 옆 골목이다. ‘빵집’은 묻지 않은 말에서 세 번 나왔다." /></Page>;
 }
-const NOTE = [["왜 하나", "우리 반 반티 색을 정하려고"], ["꼭 지킬 것", "한 벌에 만 원까지"], ["안 할 것", "검정"], ["어디까지 하면 끝", "색 후보 세 개가 정해지면 끝"]];
+const NOTE = [["왜 하나", "반 아이들이 함께 입을 옷을 맞추려고"], ["꼭 지킬 것", "한 벌에 만 원까지"], ["안 할 것", "검정"], ["어디까지 하면 끝", "색 후보 세 개가 정해지면 끝"]];
 function DohyunAsk() {
   const step = useStep();
   if (step >= 5) return <>

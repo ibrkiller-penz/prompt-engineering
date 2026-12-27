@@ -55,7 +55,7 @@ function Write() {
   return <>
     <Table id="w" size={38} widths={["9%", "27%", "15%", "21%", "28%"]} head={["번호", "열어 볼 곳", "결과", "쓴다, 고친다, 뺀다", "고친 문장이나 뺀 까닭"]} rows={[["(예) 1", "경기도교육청 자료, 기사", "확인함", "쓴다", "출처를 함께 적는다"]]} />
     <Row gap={32} align="stretch" style={{ flex: 1, minHeight: 0 }}>
-      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 18, justifyContent: show ? "flex-start" : "center" }}><T size={show ? 40 : 60} b>2~5번 가운데 세 개를 고른다.<br />2번이나 3번은 꼭 넣는다.</T><div><Btn on={show} onClick={() => setShow(!show)}>{show ? "자료 가리기" : "자료 다시 보기"}</Btn></div>
+      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 18, justifyContent: show ? "flex-start" : "center" }}><T size={show ? 40 : 60} b>2~5번 가운데<br />세 개를 고른다.</T><div><Btn on={show} onClick={() => setShow(!show)}>{show ? "자료 가리기" : "자료 다시 보기"}</Btn></div>
         {show && <ul className="hv-paper yellow" style={{ flex: 1, padding: "14px 28px", fontSize: 32, lineHeight: 1.36, listStyle: "none", display: "flex", flexDirection: "column", justifyContent: "space-evenly" }}><li>뉴시스 2025-06-16, 경기도교육청 자료 인용</li><li>2024년 경기도 학교 2503곳과 유치원 281곳: 잔반 6만 3063톤, 처리 비용 112억 3018만 원</li><li>잔반 총량: 2022년 6만 3997톤, 2023년 6만 3991톤</li><li>4번 검색 결과 0건, 5번 이름과 날짜와 자리 없음</li></ul>}</div>
       <div style={{ width: 600, flex: "none", alignSelf: "center", whiteSpace: "nowrap" }}><Timer id="w" sec={480} size={150} /></div>
     </Row>
