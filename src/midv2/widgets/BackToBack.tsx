@@ -63,7 +63,7 @@ export function DrawRound({ r }: { r: R }) {
       <div style={{ position: "relative", flex: "none", width: 1200, height: 900 }}>
         {show ? <Shape r={r} style={{ width: 1200, height: 900, border: f.stop ? "14px solid #c93a22" : "2px solid #bccdc3", boxSizing: "border-box" }} />
           : <div style={{ width: "100%", height: "100%", borderRadius: 8, background: "#17402f", color: "#fff", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 50, textAlign: "center" }}>
-            {f.done ? <><p style={{ fontSize: 130, fontWeight: 700 }}>펜을 놓으세요</p><p style={{ fontSize: 56 }}>아직 돌아보지 않습니다.</p></>
+            {f.done ? <><p style={{ fontSize: 130, fontWeight: 700 }}>펜을 놓으세요</p><p style={{ fontSize: 56 }}>{r === 1 ? "아직 돌아보지 않습니다." : "이제 돌아앉으세요."}</p></>
               : <><p style={{ fontSize: 76, fontWeight: 700, lineHeight: 1.4 }}>{r === 1 ? "첫째 판" : "둘째 판"}<br />그리는 사람은 등을 돌렸나요?</p><Btn big style={{ fontSize: 80, minHeight: 170, padding: "20px 110px", color: "#1d2b24" }} onClick={() => set({ t0: Date.now(), acc: 0 })}>시작</Btn></>}
           </div>}
       </div>
@@ -107,14 +107,16 @@ export function Check1() {
 /** 8장. 두 판 견주기 */
 export function Check2() {
   const [a] = useCnt(1); const [b, setB] = useCnt(2);
-  const max = Math.max(1, ...a, ...b), H = 165;
-  const bar = (n: number, who: string, bg: string) => <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", height: H + 100 }}><b style={{ fontSize: 40, lineHeight: 1.15 }}>{n}</b><i style={{ width: 78, height: (n / max) * H, background: bg, border: "4px solid #1d2b24", boxSizing: "border-box", borderBottomWidth: 4 }} /><span style={{ fontSize: 28, whiteSpace: "nowrap", lineHeight: 1.5 }}>{who}</span></div>;
+  const max = Math.max(1, ...a, ...b), H = 145;
+  const bar = (n: number, who: string, bg: string) => <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", height: H + 106 }}><b style={{ fontSize: 48, lineHeight: 1.1 }}>{n}</b><i style={{ width: 84, height: (n / max) * H, background: bg, border: "4px solid #1d2b24", boxSizing: "border-box", borderBottomWidth: 4 }} /><b style={{ fontSize: 36, whiteSpace: "nowrap", lineHeight: 1.4 }}>{who}</b></div>;
+  const add = (i: number, d: number) => setB(b.map((x, j) => (j === i ? Math.max(0, x + d) : x)));
   return <>
     <Row gap={30} style={{ height: 400 }}><Picked r={2} w={530} /><ItemList r={2} two /></Row>
     <div style={{ display: "flex", gap: 20, alignItems: "stretch" }}>{COUNTS.map((c, i) => (
-      <section key={c} style={{ flex: 1, background: "#fff", border: "2px solid #bccdc3", borderRadius: 8, padding: "12px 14px", display: "flex", gap: 14, alignItems: "flex-end", justifyContent: "space-between" }}>
-        <div style={{ display: "flex", gap: 16 }}>{bar(a[i], "첫째 판", "repeating-linear-gradient(45deg,#fff 0 9px,#8fa398 9px 14px)")}{bar(b[i], "둘째 판", "var(--unit)")}</div>
-        <div style={{ paddingBottom: 6 }}><p style={{ fontSize: 46, fontWeight: 700, textAlign: "center" }}>{c}</p><Tally label="둘째 판 손든 수" w={84} bw={70} value={b[i]} onChange={(n) => setB(b.map((x, j) => (j === i ? n : x)))} /></div>
+      <section key={c} style={{ flex: 1, background: "#fff", border: "2px solid #bccdc3", borderRadius: 8, padding: "10px 16px" }}>
+        <p style={{ fontSize: 52, fontWeight: 700, lineHeight: 1.2, textAlign: "center" }}>{c}</p>
+        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}><div style={{ display: "flex", gap: 20 }}>{bar(a[i], "첫째 판", "repeating-linear-gradient(45deg,#fff 0 9px,#8fa398 9px 14px)")}{bar(b[i], "둘째 판", "var(--unit)")}</div>
+        <div style={{ paddingBottom: 6 }}><p style={{ fontSize: 32, fontWeight: 700, textAlign: "center", marginBottom: 8 }}>둘째 판 손든 수</p><div style={{ display: "flex", gap: 8 }}>{[-1, 1, 5].map((d) => <button key={d} type="button" aria-label={`${c} 둘째 판 ${d > 0 ? `${d} 더하기` : "하나 빼기"}`} onClick={() => add(i, d)} style={{ width: 72, height: 76, fontSize: 34, fontWeight: 700, borderRadius: 10, border: "3px solid #1d2b24", background: "#fff" }}>{d > 0 ? `+${d}` : "−1"}</button>)}</div></div></div>
       </section>))}</div>
   </>;
 }

@@ -95,7 +95,7 @@ function Player({ lesson }: { lesson: Lesson }) {
   const done = slides.slice(0, i).reduce((a, x) => a + x.min, 0);
   return (
     <div className="hv-root" style={{ ["--unit" as string]: u.color }}>
-      <div className="hv-stage" style={{ transform: `translate(-50%,-50%) scale(${k})` }} data-slide={s.id} data-step={step} data-steps={total}>
+      <div className="hv-stage" style={{ transform: `translate(-50%,-50%) scale(${k})` }} data-slide={s.id} data-step={step} data-steps={total} data-tail={s.tail}>
         <SlideCtx.Provider value={{ lesson: n, slide: s.id, step }}>
           <main className="hv-screen" key={s.id + klass}>{s.view}</main>
           <Ink k={inkKey} tool={tool} color={color} />

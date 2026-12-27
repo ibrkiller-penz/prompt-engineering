@@ -43,11 +43,11 @@ export default function Guide() {
         ["교사 대본", "대본 단추. 화면을 확장해서 쓰면 대본이 지금 장을 따라간다. 인쇄해도 된다"],
       ]} /></section></div>
       <div className="hd-two">
-<div>      <section id="paper"><h2>활동지 모으기</h2>{g.paper}</section></div>
+<div>      <section id="paper"><h2>활동지 모으기</h2>{g.paper}<h3>도구 한 장만은 학생이 갖는다</h3><p>1차시{lv().id === "middle" ? " 4장에서" : "를 시작할 때"} 활동지와 함께 나눠 주고 걷지 않는다. 차시마다 이름을 붙이는 장의 끝에 도구 이름이 크게 나오면, 이름과 언제 쓸지를 한 줄씩 쓴다. 5, 9, 13차시 첫머리에는 수업 밖에서 써 본 줄에 ○표를 한다. ○는 점수와 잇지 않는다. 잃어버렸거나 결석한 학생을 위해 교실에 여분을 둔다. 5, 9, 13차시에는 그 장의 도움말에 적힌 앞 단원 도구 이름만 받아 적게 하고, 16차시 ‘활동지 넘겨 보기’ 장의 화면을 보고 다시 채우게 한다. <Link to={`${V2}/tool`}>도구 한 장 인쇄</Link></p></section></div>
 <div>      <section id="skip"><h2>빠지는 주가 생기면</h2>{g.skip}</section>
       <section id="device"><h2>{g.deviceTitle ?? "학생 기기나 AI를 쓸 수 있는 날"}</h2>{g.device}</section></div>
       </div>
-      <div className="hd-one">      <section id="score"><h2>평가에 쓴다면</h2>{g.score}</section></div>
+      <div className="hd-one">      <section id="score"><h2>평가에 쓴다면</h2>{g.score}<h3>활동지에서 볼 칸</h3><Tb head={["요소", "볼 칸", "하나만 본다면"]} rows={lv().looks.map(([a, b, c]) => [a, b, <b key="c">{c}</b>])} /><p>다 볼 시간이 없으면 요소마다 굵은 한 칸만 본다. 한 학기에 네 번이다. 16차시에는 모둠 곁에서 들은 것도 함께 적는다. <Link to={`${V2}/record`}>반 기록표 인쇄</Link>는 번호만 있고 이름은 쓰지 않는다.</p></section></div>
       <section id="next"><h2>내년에 다시 확인할 것</h2>{g.next}</section>
     </Doc>
   );

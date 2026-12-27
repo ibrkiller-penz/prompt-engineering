@@ -14,7 +14,7 @@ export function Count120() {
   const count = (n: number) => set((p) => ({ ...p, k: Math.max(0, Math.min(pool, n)) }));
   const line = Math.min(pool, (Math.floor(s.k / 12) + 1) * 12);
   const read = s.more ? null : s.base === 78 ? ["78명 중 39명", "50%"] : s.base === 120 ? ["120명 중 39명", "32.5%"] : s.stage === 2 ? ["맛과 메뉴를 고른 사람", `${s.lit}명`] : s.stage === 1 ? ["남긴 적 있는 사람", `${s.lit}명`] : ["설문에 답한 사람", "120명"];
-  const W = 1130, H = 636, cw = 86, ch = H / 10;
+  const W = 1130, H = 636, cw = 86, ch = 60, TOP = 18;
   return <div style={{ flex: 1, minHeight: 0, display: "flex", gap: 30 }}>
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label="사람 그림 120명. 가로 12명, 세로 10줄" style={{ flex: "none", background: "#fff", borderRadius: 8 }}>
       <defs>
@@ -24,7 +24,7 @@ export function Count120() {
         <pattern id="c-etc" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#c93a22" /></pattern>
       </defs>
       {Array.from({ length: ALL }, (_, i) => {
-        const n = i + 1, x = (i % 12) * cw + 6, y = Math.floor(i / 12) * ch, cx = x + cw / 2, dim = s.base === 78 && n > LEFT;
+        const n = i + 1, x = (i % 12) * cw + 6, y = Math.floor(i / 12) * ch + TOP, cx = x + cw / 2, dim = s.base === 78 && n > LEFT;
         const out = (s.stage === 2 || (s.stage === 1 && n <= s.lit)) && n <= LEFT;
         const why = WHY.find((w) => n <= w.to);
         const fill = s.more && why ? `url(#${why.p})` : s.stage === 2 && n <= s.lit && n <= TASTE ? "url(#c-taste)" : "#b9cbd8";
@@ -33,7 +33,8 @@ export function Count120() {
           <g fill={fill} stroke="#1d2b24" strokeWidth={1.5}><circle cx={cx} cy={y + 17} r={10} /><path d={`M${cx - 20} ${y + ch - 7} v-8 a20 20 0 0 1 40 0 v8 z`} /></g>
         </g>;
       })}
-      {Array.from({ length: 10 }, (_, r) => { const end = Math.min(s.k, (r + 1) * 12); return s.k > r * 12 && <text key={r} x={W - 44} y={r * ch + ch / 2 + 13} fontSize={38} fontWeight={700} textAnchor="middle" fill="#1d2b24">{end}</text>; })}
+      <rect x={W - 88} y={TOP} width={76} height={600} rx={8} fill="#e6efe9" />{s.k === 0 && <text x={W - 50} fontSize={30} fontWeight={700} textAnchor="middle" fill="#41574b"><tspan x={W - 50} y={300}>센</tspan><tspan x={W - 50} y={338}>수</tspan></text>}
+      {Array.from({ length: 10 }, (_, r) => { const end = Math.min(s.k, (r + 1) * 12); return s.k > r * 12 && <text key={r} x={W - 50} y={r * ch + TOP + ch / 2 + 13} fontSize={38} fontWeight={700} textAnchor="middle" fill="#1d2b24">{end}</text>; })}
     </svg>
     <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 12, justifyContent: "space-between" }}>
       <div style={{ flex: 1, background: "#1d2b24", color: "#fff", borderRadius: 8, display: "flex", flexDirection: "column", justifyContent: "center", textAlign: "center", padding: "6px 16px" }} aria-live="polite">{read ? <><p style={{ fontSize: 44, fontWeight: 700 }}>{read[0]}</p><p style={{ fontSize: 104, fontWeight: 700, lineHeight: 1.1, color: "#ffe27a", fontVariantNumeric: "tabular-nums" }}>{read[1]}</p></>

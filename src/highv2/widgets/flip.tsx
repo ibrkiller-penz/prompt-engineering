@@ -6,12 +6,14 @@ import { LABELS, REASONS } from "./tags";
 
 type K = "ㄱ" | "ㄴ" | "ㄷ";
 const CARDS: { k: K; t: string; shake: string[] | null; verdict: string; why: ReactNode }[] = [
-  { k: "ㄱ", t: "다른 학교 학생 90명의 답을 얻었다", shake: ["가", "다"], verdict: "바꿀 만하다", why: <>물어본 사람이 늘었다. 같은 질문을 했는지 먼저 본다. 맞다면 “두 학교에서 답한 <span style={{ whiteSpace: "nowrap" }}>210명”까지</span> 넓힐 수 있다. <span style={{ whiteSpace: "nowrap" }}>“고등학생은”까지는</span> 아직 못 간다. 이유 ‘다’는 이제 자료로 맞춰 볼 수 있다.</> },
-  { k: "ㄴ", t: "분량이 1쪽으로 줄었다", shake: ["나"], verdict: "버틴다", why: "120명까지만 말하는 가장 큰 이유는 ‘가’다. ‘가’는 그대로다. 줄일 것은 다른 문단이다." },
+  { k: "ㄱ", t: "다른 학교 학생 90명의 답을 얻었다", shake: ["다", "라"], verdict: "바꿀 만하다", why: <>물어본 사람이 늘었다. 같은 질문을 했는지 먼저 본다. 맞다면 “두 학교에서 답한 <span style={{ whiteSpace: "nowrap" }}>210명”까지</span> 넓힐 수 있다. <span style={{ whiteSpace: "nowrap" }}>“고등학생은”까지는</span> 아직 못 간다. 이유 ‘라’는 이제 자료로 맞춰 볼 수 있다.</> },
+  { k: "ㄴ", t: "분량이 1쪽으로 줄었다", shake: ["가"], verdict: "버틴다", why: "120명까지만 말하는 가장 큰 이유는 ‘다’다. ‘다’는 그대로다. 줄일 것은 다른 문단이다." },
   { k: "ㄷ", t: "읽을 사람이 급식실 선생님으로 정해졌다", shake: null, verdict: "갈리는 카드", why: "누구까지 말할지는 그대로일 수 있다. 요일별 잔반을 앞에 쓰는 것처럼 보여 줄 순서는 바뀔 수 있다. “그래서 무엇이 바뀌고 무엇이 남나”를 말하면 된다." },
 ];
 const VOTE = ["버틴다", "바꾼다"];
 
+/** 기둥에 쓰는 짧은 말. 활동지에는 온 문장이 있다 */
+const SHORT: Record<string, string> = { 가: "보고서는 2쪽까지다", 나: "1학년과 3학년의 답은 모른다", 다: "120명은 모두 2학년이다", 라: "다른 학교는 결과도 다를 것이다", 마: "틀리지 않는 것이 중요하다", 바: "결론이 너무 크다는 말을 들었다" };
 export function FlipBoard() {
   const [now, setNow] = useBoard<K | null>("drawn", null);
   const [seen, setSeen] = useBoard<Partial<Record<K, boolean>>>("seen", {});
@@ -29,7 +31,7 @@ export function FlipBoard() {
   const wipe = () => { setNow(null); setSeen({}); setShaken({}); setVote({}); setDone({}); };
 
   return (
-    <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", gap: 32 }}>
+    <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", gap: 28 }}>
       <div>
         {/* 결정 판 */}
         <div style={{ position: "relative", zIndex: 2, background: "#17402f", color: "#fff", borderRadius: 8, padding: "12px 32px", minHeight: 88, display: "flex", alignItems: "center", gap: 28 }}>
@@ -37,11 +39,11 @@ export function FlipBoard() {
           {now && <span style={{ fontSize: 34, flex: "none" }}>받치는 이유 <b style={{ fontSize: 52, color: "#ffe27a" }}>{left}</b>개</span>}
         </div>
         {/* 이유 기둥 */}
-        <div style={{ display: "grid", gridTemplateColumns: `repeat(${list.length},1fr)`, gap: 16, height: 264, padding: "0 14px", borderBottom: "10px solid #8a5a34" }}>
+        <div style={{ display: "grid", gridTemplateColumns: `repeat(${list.length},1fr)`, gap: 16, height: 320, padding: "0 14px", borderBottom: "10px solid #8a5a34" }}>
           {list.map((r) => {
             const off = isOff(r.id), hit = exp && card?.shake?.includes(r.id);
-            const body = <><span style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.2, background: "#ffe27a", color: "#1d2b24", padding: "6px 8px", width: "100%", textAlign: "center", textWrap: "balance" }}>{r.ok[0] + 1} {LABELS[r.ok[0]].t}</span><span style={{ flex: 1, display: "grid", placeItems: "center", padding: "0 14px", fontSize: 30, fontWeight: 500, lineHeight: 1.28 }}><span><b>{r.id}.</b> {r.t}</span></span></>;
-            const st = { width: "100%", height: off ? 224 : 254, marginTop: off ? 30 : 0, display: "flex", flexDirection: "column" as const, alignItems: "stretch", textAlign: "left" as const, background: off ? "#d3dad6" : "#fff", color: off ? "#5b6e64" : "#1d2b24", borderStyle: off && !hit ? "dashed" : "solid", borderColor: hit ? "#1b7355" : off ? "#c93a22" : "#5d7568", borderWidth: hit ? 8 : off ? 4 : "0 4px 4px", transform: off ? "rotate(-6deg)" : undefined, transformOrigin: "0 100%", transition: "transform .3s" };
+            const body = <><span style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.2, background: "#ffe27a", color: "#1d2b24", padding: "6px 8px", width: "100%", textAlign: "center", textWrap: "balance" }}>{r.ok[0] + 1} {LABELS[r.ok[0]].t}</span><span style={{ flex: 1, display: "grid", placeItems: "center", padding: "0 14px", fontSize: 38, fontWeight: 500, lineHeight: 1.25 }}><span><b>{r.id}.</b> {SHORT[r.id]}</span></span></>;
+            const st = { width: "100%", height: off ? 280 : 310, marginTop: off ? 30 : 0, display: "flex", flexDirection: "column" as const, alignItems: "stretch", textAlign: "left" as const, background: off ? "#d3dad6" : "#fff", color: off ? "#5b6e64" : "#1d2b24", borderStyle: off && !hit ? "dashed" : "solid", borderColor: hit ? "#1b7355" : off ? "#c93a22" : "#5d7568", borderWidth: hit ? 8 : off ? 4 : "0 4px 4px", transform: off ? "rotate(-6deg)" : undefined, transformOrigin: "0 100%", transition: "transform .3s" };
             return <div key={r.id} style={{ position: "relative", minWidth: 0 }}>
               {now ? <button type="button" aria-pressed={off} aria-label={`이유 ${r.id} ${off ? "흔들림" : "그대로"}`} onClick={() => setShaken((p) => ({ ...p, [`${now}:${r.id}`]: !p[`${now}:${r.id}`] }))} style={st}>{body}</button> : <div style={st}>{body}</div>}
               {off && <b style={{ position: "absolute", right: 0, bottom: -34, zIndex: 3, background: "#c93a22", color: "#fff", fontSize: 30, padding: "2px 14px", pointerEvents: "none" }}>흔들림</b>}

@@ -1,6 +1,9 @@
 import { LESSONS, UNITS } from "./meta";
 import { UNIT_WHY } from "./methods/types";
 import { OPENINGS } from "./openings";
+import { CLOSINGS } from "./closings";
+import { LOOKS, TOOLS } from "./tools";
+import type { Look, Tool } from "./tooltypes";
 import mid from "../midv2/conf";
 import elem from "../elemv2/conf";
 
@@ -13,6 +16,8 @@ export interface Conf {
   lessons: { n: number; title: string; ask: string; act: string }[];
   unitWhy: Record<number, string>;
   openings: Record<number, { lines: string[]; img?: string; tall?: boolean }>;
+  closings: Record<number, { q: string; a: string }>;
+  tools: Tool[]; looks: Look[];
   /** 그림 폴더, PDF 폴더, 브라우저 저장 머리말 */
   img: string; pdf: string; key: string;
   /** 대화에서 오른쪽에 서는 주인공 */
@@ -23,7 +28,7 @@ export interface Conf {
 const high: Conf = {
   id: "high", name: "고등학교", short: "고등", min: 50, slogan: "첫 결과는 시작이다",
   lead: "AI가 준 첫 결과를 그대로 내지 않고, 뜻을 맞추고 사실을 따져서, 내가 설명할 수 있는 결과로 끝낸다. 일주일에 한 시간, 열여섯 번. 학생 기기 없이 전자칠판과 활동지로 수업한다.",
-  units: UNITS, lessons: LESSONS, unitWhy: UNIT_WHY, openings: OPENINGS,
+  units: UNITS, lessons: LESSONS, unitWhy: UNIT_WHY, openings: OPENINGS, closings: CLOSINGS, tools: TOOLS, looks: LOOKS,
   img: "/img/high-v2", pdf: "/pdf/high-v2", key: "hv2:", mains: ["지민", "태오"],
   pics: ["jimin-first-smile", "word-chain", "app-queue", "long-script", "taeo-blank-note", "back-to-back", "too-many-leaflets", "empty-book", "leftover-scale", "two-at-table", "name-line", "small-fridge", "memo-restart", "asked-question"].map((x) => `/img/high-v2/${x}.webp`).concat(["brick-level", "lesson-04", "lesson-05", "lesson-12"].map((x) => `/img/prompt/${x}.webp`)),
 };

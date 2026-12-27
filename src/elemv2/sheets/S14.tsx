@@ -9,7 +9,7 @@ export default function S14() {
     <Sheet key={t} n={14} title={T1} ask={ASK} code={`${t}. ${p.name}`}><Big tight>
       <p style={{ marginTop: "-1mm" }}><Gap w={12} />모둠 &nbsp; 내 역할에 동그라미: &nbsp;부탁하는 사람 / AI 역할 / 살피는 사람 / 적는 사람</p>
       <section className="hs-case" style={{ fontSize: "12.5pt", lineHeight: 1.6 }}><p>{p.situation}</p><p><b>꼭 넣을 것</b> &nbsp;1. {p.must[0]} &nbsp; 2. {p.must[1]}</p><p><b>안 할 것</b> &nbsp;{p.not}</p></section>
-      <Q n={1} title="부탁하기 전 네 줄"><STable h={13} widths={["28%", "72%"]} rows={[["왜 하나", <span key="a" style={{ display: "block", textAlign: "right" }}>를 도우려고</span>], ["꼭 지킬 것", <>1.<Gap w={48} /> &nbsp; 2.<Gap w={48} /></>], ["안 할 것", ""], ["어디까지 하면 끝", <>꼭 지킬 것 <Gap w={12} />가지가 다 들어간 네 문장</>]]} /></Q>
+      <Q n={1} title="부탁하기 전 네 칸"><STable h={13} widths={["28%", "72%"]} rows={[["왜 하나", <span key="a" style={{ display: "block", textAlign: "right" }}>를 도우려고</span>], ["꼭 지킬 것", <>1.<Gap w={48} /> &nbsp; 2.<Gap w={48} /></>], ["안 할 것", ""], ["어디까지 하면 끝", <>꼭 지킬 것 <Gap w={12} />가지가 다 들어간 네 문장</>]]} /></Q>
       <Q n={2} title="받은 글에서 어긋난 곳 찾기"><STable h={16} widths={["30%", "70%"]} head={["어디가", "문장 번호나 낱말"]} rows={GAPS.map((g) => [g, ""])} /></Q>
       <Q n={3} title="다음 주의 나에게 쓰는 쪽지 (혼자)"><STable h={15.5} widths={["30%", "70%"]} rows={MEMO.map((l, i) => [`${CIRC[i]} ${l.h}`, ""])} /></Q>
     </Big></Sheet>); })}

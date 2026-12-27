@@ -4,6 +4,7 @@ import { useBoard, useSaved } from "../../highv2/store";
 import { SKY_AFTER, SKY_BEFORE } from "./projects";
 import { CARDS, questionsOf, usePresent } from "./present";
 import { Hands, Side, seq, useGroups } from "./projects-ui";
+import { TOOLS } from "../tools";
 // 16차시 화면들
 export const OPT = ["그대로 낸다", "고쳐서 낸다", "안 낸다"];
 const Z = [0, 0, 0];
@@ -59,9 +60,9 @@ export function Redo() {
 }
 /** 9장. 단원별 활동과 1~15 눈금 */
 export function LookBack() {
-  const U = [["멈추기", "세 번 일어서기, 우리 반이 AI 되기", "#c93a22"], ["맞추기", "스무고개, 등지고 그리기", "#1f66a8"], ["따지기", "자료 열기, 멈춤 연극, 세 자리", "#74459f"], ["남기기", "이름표 붙이기, 봉투와 종", "#1b7355"]];
+  const U = [["멈추기", 1, "#c93a22"], ["맞추기", 5, "#1f66a8"], ["따지기", 9, "#74459f"], ["남기기", 13, "#1b7355"]] as const;
   const [log, setLog] = useBoard<number[]>("dots", []);
-  return <><Row gap={36}><Col gap={14}>{U.map(([a, b, c], i) => <Step key={a} n={i + 1} style={{ display: "grid", gridTemplateColumns: "220px 1fr", background: "#fff", borderRadius: 6, border: `3px solid ${c}`, minHeight: 104, overflow: "hidden" }}><b style={{ background: c, color: "#fff", display: "grid", placeItems: "center", fontSize: 48 }}>{a}</b><span style={{ alignSelf: "center", padding: "0 26px", fontSize: 48, lineHeight: 1.25 }}>{b}</span></Step>)}</Col><Side w={600}><Timer id="look" sec={120} size={180} /></Side></Row>
+  return <><Row gap={36}><Col gap={14}>{U.map(([a, b, c], i) => <Step key={a} n={i + 1} style={{ display: "grid", gridTemplateColumns: "220px 1fr", background: "#fff", borderRadius: 6, border: `3px solid ${c}`, minHeight: 104, overflow: "hidden" }}><b style={{ background: c, color: "#fff", display: "grid", placeItems: "center", fontSize: 48 }}>{a}</b><span style={{ alignSelf: "center", padding: "8px 22px", fontSize: 36, lineHeight: 1.25, display: "flex", flexWrap: "wrap", gap: "0 28px" }}>{TOOLS.slice(b - 1, b + 3).map(([, t], k) => <span key={t} style={{ whiteSpace: "nowrap" }}><b style={{ color: c }}>{b + k}</b> {t}</span>)}</span></Step>)}</Col><Side w={600}><Timer id="look" sec={120} size={180} /></Side></Row>
     <div style={{ marginTop: "auto", display: "grid", gridTemplateColumns: "repeat(15,1fr)", gap: 6, height: 210 }}>{seq(15).map((k) => { const m = log.filter((x) => x === k).length; return <button key={k} type="button" aria-label={`${k}차시 점 ${m}개`} onClick={() => setLog((p) => [...p, k])} style={{ display: "flex", flexDirection: "column", justifyContent: "flex-end", alignItems: "center", background: "#fff", borderRadius: 6, overflow: "hidden" }}><span style={{ flex: 1, display: "flex", flexWrap: "wrap-reverse", alignContent: "flex-start", justifyContent: "center", gap: 5, padding: 6 }}>{Array.from({ length: Math.min(m, 9) }, (_, i) => <i key={i} style={{ width: 28, height: 28, borderRadius: "50%", background: "#c93a22" }} />)}</span><b style={{ width: "100%", background: U[Math.floor((k - 1) / 4)][2], color: "#fff", fontSize: 40, lineHeight: "62px" }}>{k}</b></button>; })}</div>
     <Row gap={20} align="center"><Btn disabled={!log.length} onClick={() => setLog((p) => p.slice(0, -1))}>마지막 점 지우기</Btn><T size={38}>고른 차시 위에 점을 찍는다.</T></Row></>;
 }

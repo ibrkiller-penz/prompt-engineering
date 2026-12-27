@@ -91,7 +91,7 @@ export function Judge() {
     <div style={{ flex: 1, display: "flex", gap: 28, minHeight: 0 }}>
       <div style={{ flex: "0 0 620px", display: "flex", flexDirection: "column", gap: 18 }}>
         <Timer id="judge" sec={300} size={190} cues={[{ left: 60, text: "1분 남았다. 나올 사람을 정한다." }]} />
-        {QS.map((q, i) => <p key={q.q} style={{ fontSize: 34, fontWeight: 700, display: "flex", gap: 16, alignItems: "center" }}><b style={{ width: 52, height: 52, flex: "none", borderRadius: 8, background: q.c, color: "#fff", display: "grid", placeItems: "center" }}>{i + 1}</b>{q.q}</p>)}
+        {QS.map((q, i) => <p key={q.q} style={{ fontSize: 34, fontWeight: 700, display: "flex", gap: 16, alignItems: "center" }}><b style={{ width: 52, height: 52, flex: "none", borderRadius: 8, background: q.c, color: "#fff", display: "grid", placeItems: "center" }}>{i + 1}</b>{q.q}<span style={{ marginLeft: "auto", fontSize: 30, whiteSpace: "nowrap", color: "#41574b" }}>{q.seat}</span></p>)}
       </div>
       <div style={{ flex: 1, display: "grid", gridTemplateColumns: "repeat(2,1fr)", gridAutoRows: "1fr", gap: 12 }}>{CUTS.map((c) => <button key={c.id} type="button" onClick={() => setRead(c.id)} style={{ background: "#fff", border: "3px solid #5d7568", borderRadius: 8, padding: "4px 8px 4px 12px", textAlign: "left", display: "flex", alignItems: "center", gap: 12 }}><b style={{ fontSize: 44, color: "var(--unit)" }}>{c.id}</b><span style={{ lineHeight: 1.16 }}><b style={{ fontSize: 34, display: "block" }}>{c.name}</b><span style={{ fontSize: 28, letterSpacing: "-.04em" }}>{c.line === c.name ? `${c.sec}초` : c.line.split(/(?<=[.?]) /).map((s) => <span key={s} style={{ display: "inline-block", marginRight: 8 }}>{s}</span>)}</span></span></button>)}</div>
     </div>
@@ -150,7 +150,7 @@ export function CutScript() {
     <div style={{ flex: 1, minWidth: 0 }}><b style={{ display: "block", fontSize: 30, lineHeight: 1.15 }}>{x.name}</b><span style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 30, lineHeight: 1.2, whiteSpace: "nowrap" }}>{x.sec}초<Dots t={tags[x.id] ?? []} />{c.undone[x.id] && <svg width={36} height={34} viewBox="0 0 36 34" fill="none" stroke="#c93a22" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="되돌린 적 있음"><path d="M12 4L4 12l8 8M5 12h17a9 9 0 0 1 0 18h-8" /></svg>}</span></div>
     <Lens id={x.id} w={56} on={() => setRead(x.id)} />
   </div>;
-  const outs = CUTS.filter((x) => c.out[x.id]), flip = outs.length > 8, H = 114; // 많이 덜어내면 오른쪽 칸이 넓어진다
+  const outs = CUTS.filter((x) => c.out[x.id]), flip = outs.length > 8, H = 130; // 많이 덜어내면 오른쪽 칸이 넓어진다
   const grid = (n: number): CSSProperties => ({ display: "grid", gridTemplateColumns: `repeat(${n},minmax(0,1fr))`, gap: 8 });
   const box: CSSProperties = { borderRadius: 10, padding: "6px 12px 8px", display: "flex", flexDirection: "column", gap: 6, minHeight: 0 };
   const ok = c.total <= LIM && c.kept.length > 0;
@@ -182,7 +182,7 @@ export function Left() {
   return <>
     <p style={{ fontSize: 36, fontWeight: 700 }}>지금 원고 {say(c.total)}. 남은 토막 {c.kept.map((x) => x.id).join(" ") || "없음"}.{c.total > LIM && " 아직 3분을 넘는다."}</p>
     <div style={{ background: "#ffe27a", borderRadius: 8, padding: "20px 40px", fontSize: 56, fontWeight: 700 }}>듣는 친구는 오늘 밤 무엇을 하면 될까?</div>
-    {has ? <Spot id="do" size={46} lines={[["우리가 스스로 할 수 있는 일도 많습니다."], ["첫째,", miss("날마다 같은 시간에 잠자리에 듭시다."), "둘째,", miss("오후에는 카페인을 피합시다.")], ["셋째,", { id: "phone", t: "휴대폰 사용도 줄입시다.", hit: true, why: "얼마나? 언제? “30분 먼저”가 없다." }, "넷째,", miss("낮에 가볍게 운동합시다.")], ["다섯째,", miss("방을 어둡고 조용하게 만듭시다."), "작은 습관이 모여 건강한 잠을 만듭니다."]]} />
+    {has ? <Spot id="do" size={46} lines={[["우리가 스스로 할 수 있는 일도 많습니다."], ["첫째,", miss("날마다 같은 시간에 잠자리에 듭시다."), " 둘째,", miss("오후에는 카페인을 피합시다.")], ["셋째,", { id: "phone", t: "휴대폰 사용도 줄입시다.", hit: true, why: "얼마나? 언제? “30분 먼저”가 없다." }, " 넷째,", miss("낮에 가볍게 운동합시다.")], ["다섯째,", miss("방을 어둡고 조용하게 만듭시다."), " 작은 습관이 모여 건강한 잠을 만듭니다."]]} />
       : <div style={{ flex: 1, display: "grid", placeItems: "center", background: "#fff", border: "6px dashed #c93a22", borderRadius: 8, fontSize: 76, fontWeight: 700 }}>할 일을 말하는 토막이 없다</div>}
   </>;
 }

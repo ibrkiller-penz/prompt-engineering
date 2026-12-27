@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { TOPICS, type Topic } from "../groups";
 import { Btn, Col, Hi, Memo, Row, T, Timer } from "../kit";
 import { useBoard, useStep } from "../store";
-import { DECISION, JIMIN_AFTER, JIMIN_BEFORE, LABELS, PROJECTS, SIX_LINES } from "./projects";
+import { DECISION, LABELS, PROJECTS, SIX_LINES } from "./projects";
 import { CardView, Hands, Mark, Side, StageBoard, TC, TopicStrip, useTimer } from "./projects-ui";
 // 15차시 화면들
 
@@ -30,15 +30,15 @@ export function Dots() {
     <Side><T size={52} b style={{ textWrap: "balance" }}>비어 있어서 곤란했던 줄은?</T><T size={38} style={{ textWrap: "balance" }}>한 줄씩 돌아가며 소리 내어 읽는다. 그다음 모둠마다 한 명이 점을 찍는다.</T><Timer id="rd" sec={60} size={150} /></Side>
   </Row>;
 }
-/** 4장. 문장을 자료에 대어 보기 */
+/** 4장. 문장을 자료에 대어 보기. 무게는 10차시 WEEK 와 같다 */
 export function CheckOne() {
   const fixed = useStep() >= 1;
   return <>
     <Row gap={30}>
-      <div style={{ flex: 1, background: "#fff", border: "2px solid #bccdc3", borderRadius: 6, padding: "22px 32px", minHeight: 320 }}><b style={{ fontSize: 32, color: "var(--unit)" }}>문장</b><p style={{ fontSize: fixed ? 34 : 50, fontWeight: 700, lineHeight: 1.4, textDecoration: fixed ? "line-through" : undefined, color: fixed ? "#5b6e64" : undefined }}>{JIMIN_BEFORE}</p>{fixed && <p style={{ fontSize: 38, fontWeight: 700, lineHeight: 1.4, marginTop: 10 }}><Hi>{JIMIN_AFTER}</Hi></p>}</div>
-      <div style={{ flex: 1, background: "#fff6d0", border: "2px solid #e4cd74", borderRadius: 6, padding: "22px 32px" }}><b style={{ fontSize: 32, color: "var(--unit)" }}>자료</b><p style={{ fontSize: 44, lineHeight: 1.5 }}>답한 사람은 우리 학교 2학년 120명.<br />남긴 적 있는 78명 가운데<br />맛과 메뉴를 고른 사람 39명.</p></div>
+      <div style={{ flex: 1, background: "#fff", border: "2px solid #bccdc3", borderRadius: 6, padding: "22px 32px", minHeight: 320 }}><b style={{ fontSize: 32, color: "var(--unit)" }}>문장</b><p style={{ fontSize: fixed ? 34 : 50, fontWeight: 700, lineHeight: 1.4, textDecoration: fixed ? "line-through" : undefined, color: fixed ? "#5b6e64" : undefined }}>2학년은 날마다 30kg 넘게 급식을 남긴다.</p>{fixed && <p style={{ fontSize: 38, fontWeight: 700, lineHeight: 1.4, marginTop: 10 }}><Hi>한 주를 재어 보니 2학년이 30kg 넘게 남긴 날은 화요일 하루였다.</Hi></p>}</div>
+      <div style={{ flex: 1, background: "#fff6d0", border: "2px solid #e4cd74", borderRadius: 6, padding: "22px 32px" }}><b style={{ fontSize: 32, color: "var(--unit)" }}>자료</b><p style={{ fontSize: 44, lineHeight: 1.5 }}>한 주 동안 잰 2학년 잔반통의 무게<br />월 18kg, 화 31kg, 수 14kg,<br />목 27kg, 금 12kg</p></div>
     </Row>
-    <div style={{ marginTop: "auto" }}><Hands id="ck" size={46} options={["확인함", "내용이 다름", "찾지 못함"]} answer={1} why="자료는 2학년 120명의 답이다. 고른 까닭도 78명 가운데 39명이다." /></div>
+    <div style={{ marginTop: "auto" }}><Hands id="ck" size={46} options={["확인함", "내용이 다름", "찾지 못함"]} answer={1} why="30kg이 넘은 날은 화요일 하루뿐이다. 나머지 네 날은 30kg보다 적다." /></div>
   </>;
 }
 /** 5장. 고치기 회의 */

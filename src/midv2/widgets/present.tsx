@@ -4,33 +4,31 @@ import { Btn, Col, Memo, Page, Row, T, Timer } from "../../highv2/kit";
 import { useBoard } from "../../highv2/store";
 import { PROJECTS } from "./projects";
 import { Mark, seq, useGroups, useTimer } from "./projects-ui";
-// 16차시 전용 활동: 질문받는 발표. 5장과 6장이 같은 칸을 함께 쓴다(shared).
+import { CARDS } from "../../highv2/widgets/visit";
+// 16차시 6장: 세 모둠만 앞에 나와 발표하고 질문을 받는다.
 
-export const CARDS = ["어떻게 확인했나요?", "왜 이것을 골랐나요?", "무엇이 남았나요?", "언제 다시 볼 건가요?"];
+
 /** order: 뒤집힌 카드 네 장의 자리. drawn: 뽑은 자리들. 마지막이 지금 질문이다. own 은 지금 질문이 들은 사람의 질문인지 */
 type P = { first?: number; order: number[]; drawn: number[]; own: boolean; /** 들은 사람의 질문을 받은 적이 있다 */ owned?: boolean; done: boolean };
 const shuffle = () => { const a = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const NEW: P = { order: [], drawn: [], own: false, done: false };
-export const usePresent = () => useBoard<Record<number, P>>("present", {}, true);
-/** 모둠이 받은 질문. 7장이 읽는다 */
-export const questionsOf = (p?: P) => (p ? [...p.drawn.map((i) => CARDS[p.order[i]]), ...(p.owned ? ["들은 사람의 질문"] : [])] : []);
-
-export function Present({ later }: { later?: boolean }) {
+const usePresent = () => useBoard<Record<number, P>>("present", {}, true);
+export function Present() {
   const [n, setN] = useGroups(); const [tp, setTp] = useTopics(); const [st, setSt] = useStages();
   const [all, setAll] = usePresent();
   const [g, setG] = useBoard<number | null>("g", null);
   const [extra, setExtra] = useBoard("extra", false);
-  const talk = n >= 8 ? 60 : 90;
+  const talk = 90;
   const done = seq(n).filter((k) => all[k]?.done).length;
   const side = <div style={{ width: 150, flex: "none", display: "flex", flexDirection: "column", gap: 10 }}>{seq(n).map((k) => { const d = all[k]?.done; return <button key={k} type="button" aria-pressed={g === k} aria-label={`${k}모둠${d ? " 발표함" : ""}`} onClick={() => { setG(g === k ? null : k); setExtra(false); }} style={{ flex: 1, maxHeight: 118, borderRadius: 10, border: `4px solid ${g === k ? "#1d2b24" : d ? "#a5c9b4" : "#5d7568"}`, background: g === k ? "#ffe27a" : d ? "#dcefe4" : "#fff", fontSize: 38, fontWeight: 700, lineHeight: 1.15, display: "flex", alignItems: "center", justifyContent: "center", gap: 12 }}><span>{k}{d && <small style={{ display: "block", fontSize: 28 }}>마침</small>}</span><Mark t={tp[k]} size={28} /></button>; })}</div>;
-  const count = later ? <b style={{ fontSize: 34 }}>{n - done > 0 ? `남은 모둠 ${n - done}` : "모두 발표했다"}</b> : <b style={{ fontSize: 34 }}>발표한 모둠 {done}</b>;
+  const count = <b style={{ fontSize: 34 }}>발표한 모둠 {done}</b>;
 
-  if (!g) return <Page title="질문받는 발표" fixed={count}><Row gap={36} style={{ flex: 1, minHeight: 0 }}>{side}
+  if (!g) return <Page title="세 모둠이 앞에서 발표한다" fixed={count}><Row gap={36} style={{ flex: 1, minHeight: 0 }}>{side}
     {extra ? <Pairs onAsk={() => setExtra(false)} /> : <Col gap={40} style={{ justifyContent: "center" }}>
-      <T size={66} b>모둠 번호를 누르면 시작한다.</T>
-      <div style={{ display: "grid", gridTemplateColumns: `${talk}fr 60fr`, gap: 10, fontSize: 44, fontWeight: 700, textAlign: "center", maxWidth: 1400 }}><span style={{ background: "#1b7355", color: "#fff", padding: "26px 0", borderRadius: 8 }}>말하기 {talk === 90 ? "1분 30초" : "1분"}</span><span style={{ background: "#ffe27a", padding: "26px 0", borderRadius: 8 }}>질문 1분</span></div>
-      <T size={40}>듣는 사람은 활동지에 궁금한 것을 하나 적는다. 다음 모둠은 칠판 옆에 미리 선다.</T>
-      <Row gap={18} align="center"><T size={34}>모둠 수 {n}</T><Btn onClick={() => setN(n - 1)} disabled={n <= 1}>−1</Btn><Btn onClick={() => setN(n + 1)} disabled={n >= 8}>+1</Btn>{later && <Btn onClick={() => setExtra(true)} style={{ marginLeft: 60 }}>시간이 남으면</Btn>}</Row>
+      <T size={66} b>모둠 번호를 누르면 발표 화면이 열린다.</T>
+      <div style={{ display: "grid", gridTemplateColumns: `${talk}fr 60fr`, gap: 10, fontSize: 44, fontWeight: 700, textAlign: "center", maxWidth: 1400 }}><span style={{ background: "#1b7355", color: "#fff", padding: "26px 0", borderRadius: 8 }}>말하기 1분 30초</span><span style={{ background: "#ffe27a", padding: "26px 0", borderRadius: 8 }}>질문 1분</span></div>
+      <T size={40}>듣는 사람은 찾아가서 들은 것과 다른 점을 하나 찾는다. 다음 모둠은 칠판 옆에 미리 선다.</T>
+      <Row gap={18} align="center"><T size={34}>모둠 수 {n}</T><Btn onClick={() => setN(n - 1)} disabled={n <= 1}>−1</Btn><Btn onClick={() => setN(n + 1)} disabled={n >= 8}>+1</Btn><Btn onClick={() => setExtra(true)} style={{ marginLeft: 60 }}>시간이 남으면</Btn></Row>
     </Col>}</Row></Page>;
   return <Stage key={g} g={g} talk={talk} side={side} count={count} t={tp[g]} setT={(t) => setTp((p) => ({ ...p, [g]: t }))} stage={st[g]} setStage={(s) => setSt((p) => ({ ...p, [g]: s }))} p={{ ...NEW, ...all[g] }} up={(x) => setAll((a) => ({ ...a, [g]: { ...NEW, ...a[g], ...x } }))} close={() => setG(null)} />;
 }

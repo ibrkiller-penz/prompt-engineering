@@ -34,7 +34,7 @@ export function RoleBar({ now, say }: { now: string[]; say?: Record<string, stri
     <div key={r.id} style={{ display: "flex", gap: 16, alignItems: "center", height: 96, borderRadius: 10, padding: "0 20px", background: on ? r.c : "#dce8e0", color: on ? "#fff" : "#41574b" }}><Icon id={r.id} s={54} /><span style={{ lineHeight: 1.25 }}><b style={{ display: "block", fontSize: 34 }}>{r.name}</b>{say?.[r.id] && <span style={{ fontSize: 28 }}>{say[r.id]}</span>}</span></div>); })}</div>;
 }
 
-/** 6장. 되말하기 한 바퀴. 누르면 차례가 넘어가고, 다르면 다시 처음으로 돈다 */
+/** 6장. 되말하기 한 바퀴. 누르면 차례가 넘어가고, 다르면 다시 처음으로 돈다. AI 역은 옆 모둠에서 온다 */
 export function Echo() {
   const [at, setAt] = useBoard("at", 0);
   const [round, setRound] = useBoard("round", 1);
@@ -51,7 +51,7 @@ export function Echo() {
         {box(2, "모둠", "#1b7355", "다르면 네 줄의 말을 고친다")}
       </Col>
       <div style={{ minHeight: 170, display: "flex", flexDirection: "column", gap: 18, justifyContent: "flex-end" }}>
-        {ok ? <p style={{ fontSize: 46, fontWeight: 700, background: "#fff6d0", border: "2px solid #e4cd74", borderRadius: 8, padding: "20px 30px" }}>한 번 더 묻는다. “안 할 것이 뭐야?”</p> : <p style={{ fontSize: 36 }}>{round > 1 ? `${round}번째 되말하기. 고친 네 줄을 다시 읽는다.` : at === 1 ? "네 줄을 그대로 읽지 않는다. “알겠어”는 쓸 수 없다." : "차례대로 한 바퀴 돈다."}</p>}
+        {ok ? <p style={{ fontSize: 46, fontWeight: 700, background: "#fff6d0", border: "2px solid #e4cd74", borderRadius: 8, padding: "20px 30px" }}>한 번 더 묻는다. “안 할 것이 뭐야?”</p> : <p style={{ fontSize: 36 }}>{round > 1 ? `${round}번째 되말하기. 고친 네 줄을 다시 읽는다.` : at === 1 ? "네 줄을 그대로 읽지 않는다. “알겠어”는 쓸 수 없다." : "AI 역만 옆 모둠으로 간다. 처음 듣는 네 줄을 되말하고 돌아온다."}</p>}
         <Row gap={20}>
           {ok ? <Btn big onClick={() => { setOk(false); setAt(0); setRound(1); }}>처음부터 다시</Btn>
             : at < 2 ? <Btn big kind="fill" onClick={() => setAt(at + 1)}>{at === 0 ? "읽었다" : "되말했다"}</Btn>
@@ -59,7 +59,7 @@ export function Echo() {
         </Row>
       </div>
     </Col>
-    <Side><Timer id="echo" sec={240} size={230} cues={[{ left: 60, text: "고친 말에 밑줄" }]} /></Side>
+    <Side><Timer id="echo" sec={180} size={230} cues={[{ left: 60, text: "고친 말에 밑줄" }, { left: 10, text: "AI 역은 돌아간다" }]} /></Side>
   </Row>;
 }
 
@@ -133,6 +133,6 @@ export function Search() {
       <table className="hv-table" style={{ fontSize: 40, flex: "none" }}><colgroup><col style={{ width: "27%" }} /><col style={{ width: "29%" }} /><col /></colgroup><thead><tr><th>어디</th><th>문장 번호나 낱말</th><th>까닭</th></tr></thead><tbody>{COLS.map((x) => <tr key={x} style={{ height: 124 }}><td><b>{x}</b></td><td /><td /></tr>)}</tbody></table>
       {used.length > 0 && <Row gap={14} align="center"><T size={32}>지금 보는 주제</T>{used.map((t) => <span key={t} style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 32, fontWeight: 700, marginRight: 14 }}><Mark t={t} size={28} />{PROJECTS[t].short}</span>)}</Row>}
     </Col>
-    <Side><Timer id="find" sec={600} size={170} cues={[{ left: 599, text: "1분은 혼자 밑줄을 친다" }, { left: 540, text: "이제 모둠에서 모은다" }, { left: 300, text: "네 줄의 ‘꼭 넣을 것’을 하나씩 짚어 보세요" }, { left: 120, text: "단정하게 말한 문장을 찾아보세요" }]} /></Side>
+    <Side><Timer id="find" sec={600} size={170} cues={[{ left: 599, text: "1분은 혼자 밑줄을 친다" }, { left: 540, text: "이제 모둠에서 모은다" }, { left: 300, text: "카드의 ‘꼭 넣을 것’을 하나씩 짚어 보세요" }, { left: 120, text: "단정하게 말한 문장을 찾아보세요" }]} /></Side>
   </Row><RoleBar now={["chk", "wr"]} say={{ ask: "네 줄을 짚는다", ai: "문장을 읽어 준다", chk: "네 질문을 묻는다", wr: "찾은 것을 적는다" }} /></>;
 }

@@ -9,6 +9,8 @@ export interface Slide {
   min: number;
   /** [다음]을 누를 때마다 하나씩 드러나는 단계 수. 없으면 0 */
   steps?: number;
+  /** 마지막 단계가 덧붙인 화면(도구 이름, 닫는 물음)이다. 붙이는 쪽에서 넣는다 */
+  tail?: boolean;
   view: ReactNode;
   /** 교사 말. 한 항목이 한 문단 */
   say: string[];

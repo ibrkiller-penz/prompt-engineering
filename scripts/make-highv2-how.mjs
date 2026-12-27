@@ -24,9 +24,15 @@ async function shots() {
       const id = await p.getAttribute(".hv-stage", "data-slide"), steps = Number(await p.getAttribute(".hv-stage", "data-steps")), pics = [];
       const snap = async (tail) => { const f = `${two(n)}-${two(s)}${tail}`; await still(p); await p.screenshot({ path: `${IMG}/${f}.jpg`, type: "jpeg", quality: 80, clip: { x: 0, y: 0, width: 1920, height: 1006 } }); pics.push(f); };
       if (id === "cover") await snap("a");
-      for (let k = 0; k < steps; k++) { await p.keyboard.press("PageDown"); await p.waitForTimeout(60); }
+      const last = (await p.getAttribute(".hv-stage", "data-tail")) ? steps - 1 : steps; // 덧붙인 마지막 단계(닫는 물음, 도구 이름)는 본 화면에서 뺀다
+      for (let k = 0; k < last; k++) { await p.keyboard.press("PageDown"); await p.waitForTimeout(60); }
+      // 앞 장에서 적은 것이 없어 비는 장은 준비된 글로 채워서 찍는다
+      await p.evaluate(() => [...document.querySelectorAll(".hv-screen .hv-btn")].find((e) => /^준비된 .+ 쓰기$/.test(e.textContent.trim()))?.click());
       await snap("");
-      if (id !== "cover") { const k = await p.evaluate(() => { const q = [...document.querySelectorAll('.hv-screen .hv-flap[aria-expanded="false"]:not(.locked), .hv-screen .hv-hint .hv-btn, .hv-screen .hv-why .hv-btn, .hv-screen .hv-vote-f .hv-btn')]; q.forEach((e) => e.click()); return q.length; }); if (k) await snap("b"); }
+      if (id !== "cover") { const k = await p.evaluate(() => { const q = [...document.querySelectorAll('.hv-screen .hv-flap[aria-expanded="false"]:not(.locked), .hv-screen .hv-hint .hv-btn, .hv-screen .hv-why .hv-btn, .hv-screen .hv-vote-f .hv-btn')]; q.forEach((e) => e.click()); return q.length; }); if (k) { // 해설을 열어야 열리는 덮개가 있어서 한 번 더 누른다
+        await p.waitForTimeout(120); await p.evaluate(() => document.querySelectorAll('.hv-screen .hv-flap[aria-expanded="false"]:not(.locked)').forEach((e) => e.click())); await p.evaluate(() => [...document.querySelectorAll(".hv-screen button")].find((e) => /하나 더 열기$/.test(e.textContent.trim()))?.click()); await snap("b"); } }
+      if (id === "exit" && last < steps) { // 닫는 물음은 따로 한 장 더 찍는다
+        await p.keyboard.press("PageDown"); await snap("c"); }
       out[id] = pics;
     }
     man[n] = out;

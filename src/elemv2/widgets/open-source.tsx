@@ -26,6 +26,8 @@ export const ITEMS: Item[] = [
   { short: "연구 책 이름", claim: ["도서관과 어린이의 꿈을 다룬 글이 있다. ", [NAME4, "name"], ", ", [BOOK4, "book"]],
     from: "도서관 검색", sample: true, src: [[["글 이름", "name"], "으로 찾음: 0개"], [["책 이름", "book"], "으로 찾음: 0개"]], ans: 2, why: "이름은 멋진데 찾아도 나오지 않았다." },
 ];
+/** 누르는 낱말 바로 뒤에 붙은 조사나 점. 같은 줄에 두려고 낱말과 한 덩어리로 그린다 */
+const tail = (p?: Part) => (typeof p === "string" ? p.match(/^\S*/)![0] : "");
 const txt = (p: Part[]) => p.map((x) => (typeof x === "string" ? x : x[0])).join("");
 export const CLAIMS = ITEMS.map((x) => txt(x.claim));
 type Rec<T> = Record<number, T | undefined>;
@@ -56,13 +58,13 @@ export function OpenOne({ i }: { i: number }) {
     <div style={{ flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 30 }}>
       <section style={{ background: "#fff", border: "3px solid #bccdc3", borderRadius: 8, padding: "22px 36px", display: "flex", flexDirection: "column", gap: 10 }}>
         <p style={{ fontSize: 40, fontWeight: 700, color: "var(--unit)" }}>AI가 찾아 준 말 {i + 1}</p>
-        <p style={{ flex: 1, fontSize: i === 3 ? 50 : 62, fontWeight: 500, lineHeight: 1.6 }}>{x.claim.map((p, k) => typeof p === "string" ? <Fragment key={k}>{p}</Fragment> :
-          <button key={k} type="button" disabled={!open} aria-pressed={word === p[1]} onClick={() => setWord(word === p[1] ? null : p[1])} style={{ opacity: 1, display: "inline", font: "inherit", fontWeight: 700, color: "inherit", textAlign: "left", padding: "2px 10px", borderRadius: 12, border: 0, borderBottom: open ? "6px dotted #5d7568" : "6px solid transparent", background: word === p[1] ? "#ffe27a" : "transparent" }}>{p[0]}</button>)}</p>
+        <p style={{ flex: 1, fontSize: i === 3 ? 50 : 62, fontWeight: 500, lineHeight: 1.6 }}>{x.claim.map((p, k) => typeof p === "string" ? <Fragment key={k}>{k ? p.slice(tail(p).length) : p}</Fragment> :
+          <span key={k} style={{ whiteSpace: "nowrap" }}><button type="button" disabled={!open} aria-pressed={word === p[1]} onClick={() => setWord(word === p[1] ? null : p[1])} style={{ opacity: 1, display: "inline", font: "inherit", fontWeight: 700, color: "inherit", textAlign: "left", padding: "2px 0", borderRadius: 4, border: 0, borderBottom: open ? "6px dotted #5d7568" : "6px solid transparent", background: word === p[1] ? "#ffe27a" : "transparent", boxShadow: word === p[1] ? "0 0 0 6px #ffe27a" : undefined }}>{p[0]}</button>{tail(x.claim[k + 1])}</span>)}</p>
       </section>
       {!open ? <button type="button" onClick={() => setSeen((p) => ({ ...p, [i]: true }))} style={{ background: "#17402f", color: "#fff", borderRadius: 8, fontSize: 92, fontWeight: 700, lineHeight: 1.4 }}>자료 열기<span style={{ display: "block", fontSize: 44, fontWeight: 500, color: "#c4dacd" }}>우리 반 짐작: {bet[i] === undefined ? "아직 없음" : KIND[bet[i]!]}</span></button>
         : <section style={{ background: "#fff6d0", border: "3px solid #e4cd74", borderRadius: 8, padding: "22px 36px", display: "flex", flexDirection: "column", gap: 10 }}>
           <p style={{ display: "flex", justifyContent: "space-between", fontSize: 40, fontWeight: 700 }}>{x.from}{x.sample && <span className="hv-sample">수업용으로 만든 예시</span>}</p>
-          <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 18 }}>{x.src.map((l, k) => <p key={k} style={{ fontSize: 58, lineHeight: 1.35, fontWeight: 500 }}>{l.map((p, j) => typeof p === "string" ? <Fragment key={j}>{p}</Fragment> : <b key={j} style={word === p[1] ? { background: "#1d2b24", color: "#ffe27a", borderRadius: 10, padding: "2px 14px" } : undefined}>{p[0]}</b>)}</p>)}</div>
+          <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 18 }}>{x.src.map((l, k) => <p key={k} style={{ fontSize: 58, lineHeight: 1.35, fontWeight: 500 }}>{l.map((p, j) => typeof p === "string" ? <Fragment key={j}>{p}</Fragment> : <b key={j} style={word === p[1] ? { background: "#1d2b24", color: "#ffe27a", borderRadius: 4, padding: "4px 0" } : undefined}>{p[0]}</b>)}</p>)}</div>
         </section>}
     </div>
     <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr) 300px", gap: 18 }}>{KIND.map((k, j) => <button key={k} type="button" disabled={!open} aria-pressed={r === j} onClick={() => setRes((p) => ({ ...p, [i]: r === j ? undefined : j }))} style={{ minHeight: 120, borderRadius: 10, fontSize: 50, fontWeight: 700, opacity: open ? 1 : 0.45, border: show && j === x.ans ? "9px solid #1b7355" : "4px solid #1d2b24", background: r === j ? "#1d2b24" : "#fff", color: r === j ? "#fff" : "#1d2b24", display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}><Pose i={j} w={70} c={r === j ? "#ffe27a" : "#1d2b24"} />{k}</button>)}<Btn disabled={!open} on={show} onClick={() => setShow(!show)} style={{ fontSize: 42 }}>{show ? "답 가리기" : "답 보기"}</Btn></div>

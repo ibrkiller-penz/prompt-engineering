@@ -30,12 +30,14 @@ export function Dots() {
     <Side><T size={52} b style={{ textWrap: "balance" }}>읽어도 모르겠던 줄은?</T><T size={38} style={{ textWrap: "balance" }}>한 줄씩 돌아가며 소리 내어 읽는다. 그다음 모둠마다 한 명이 점을 찍는다.</T><Timer id="rd" sec={60} size={150} /></Side>
   </Row>;
 }
+/** 고친 문장의 끝. 두 줄로 갈라지지 않게 묶는다 */
+const TAIL = "분실물함에 가 봤다.";
 /** 4장. 문장을 자료에 대어 보기 */
 export function CheckOne() {
   const fixed = useStep() >= 1;
   return <>
     <Row gap={30}>
-      <div style={{ flex: 1, background: "#fff", border: "2px solid #bccdc3", borderRadius: 6, padding: "22px 32px", minHeight: 320 }}><b style={{ fontSize: 32, color: "var(--unit)" }}>문장</b><p style={{ fontSize: fixed ? 34 : 50, fontWeight: 700, lineHeight: 1.4, textDecoration: fixed ? "line-through" : undefined, color: fixed ? "#5b6e64" : undefined }}>{SEOYUN_BEFORE}</p>{fixed && <p style={{ fontSize: 38, fontWeight: 700, lineHeight: 1.4, marginTop: 10 }}><Hi>{SEOYUN_AFTER}</Hi></p>}</div>
+      <div style={{ flex: 1, background: "#fff", border: "2px solid #bccdc3", borderRadius: 6, padding: "22px 32px", minHeight: 320 }}><b style={{ fontSize: 32, color: "var(--unit)" }}>문장</b><p style={{ fontSize: fixed ? 34 : 44, fontWeight: 700, lineHeight: 1.4, textDecoration: fixed ? "line-through" : undefined, color: fixed ? "#5b6e64" : undefined }}>{SEOYUN_BEFORE}</p>{fixed && <p style={{ fontSize: 44, fontWeight: 700, lineHeight: 1.4, marginTop: 10 }}><Hi>{SEOYUN_AFTER.slice(0, -TAIL.length)}<span style={{ whiteSpace: "nowrap" }}>{TAIL}</span></Hi></p>}</div>
       <div style={{ flex: 1, background: "#fff6d0", border: "2px solid #e4cd74", borderRadius: 6, padding: "22px 32px" }}><b style={{ fontSize: 32, color: "var(--unit)" }}>자료</b><p style={{ fontSize: 44, lineHeight: 1.5 }}>설문에 답한 2학년 100명 가운데<br />잃어버린 적이 있다: 60명<br />60명 가운데 분실물함에<br />가 봤다: 24명, 안 가 봤다: 36명</p></div>
     </Row>
     <div style={{ marginTop: "auto" }}><Hands id="ck" size={46} options={["확인함", "내용이 다름", "찾지 못함"]} answer={1} why="60명 가운데 24명만 가 봤다. ‘대부분’이 아니라 절반도 안 된다." /></div>

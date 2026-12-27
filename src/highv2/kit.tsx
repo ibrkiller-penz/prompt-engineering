@@ -77,8 +77,8 @@ export function Talk({ lines, from = 0, size = 44, keep = 99, right = lv().mains
 
 /* ───────── 단추와 덮개 ───────── */
 
-export function Btn({ children, onClick, kind = "line", big, disabled, style, on }: { children: ReactNode; onClick?: () => void; kind?: "line" | "fill" | "red"; big?: boolean; disabled?: boolean; style?: CSSProperties; on?: boolean }) {
-  return <button type="button" className={`hv-btn ${kind} ${big ? "big" : ""} ${on ? "on" : ""}`} aria-pressed={on} disabled={disabled} onClick={onClick} style={style}>{children}</button>;
+export function Btn({ children, onClick, kind = "line", big, disabled, style, on, "aria-label": label }: { "aria-label"?: string; children: ReactNode; onClick?: () => void; kind?: "line" | "fill" | "red"; big?: boolean; disabled?: boolean; style?: CSSProperties; on?: boolean }) {
+  return <button type="button" className={`hv-btn ${kind} ${big ? "big" : ""} ${on ? "on" : ""}`} aria-pressed={on} aria-label={label} disabled={disabled} onClick={onClick} style={style}>{children}</button>;
 }
 /** 덮개. 누르면 열리고, 한 번 더 누르면 닫힌다. id 는 장 안에서 고유. 덮여 있을 때 내용은 화면에 아예 없다 */
 export function Flap({ id, label, children, locked, style, minH = 120, size = 40, onOpen }: { id: string; label: ReactNode; children: ReactNode; locked?: boolean; style?: CSSProperties; minH?: number; size?: number; onOpen?: () => void }) {
@@ -112,7 +112,7 @@ export function Counter({ value, onChange, size = 96 }: { value: number; onChang
  * 손든 수 투표. saveKey 를 주면 반별로 저장되어 다른 차시에서도 useSaved<number[]>(saveKey, []) 로 읽는다.
  * past 는 옆에 옅게 세울 지난 투표들. answer 를 주면 [답 보기] 단추가 생기고 why 가 나온다.
  */
-export function Vote({ id, options, saveKey, past = [], answer, why, nums = true, size = 44 }: { id: string; options: ReactNode[]; saveKey?: string; past?: { label: string; v: number[] }[]; answer?: number; why?: ReactNode; nums?: boolean; size?: number }) {
+export function Vote({ id, options, saveKey, past = [], answer, why, nums = true, ids, size = 44 }: { id: string; options: ReactNode[]; saveKey?: string; past?: { label: string; v: number[] }[]; answer?: number; why?: ReactNode; nums?: boolean; /** 1, 2, 3 대신 보일 번호 */ ids?: number[]; size?: number }) {
   const zero = options.map(() => 0);
   const b = useBoard<number[]>(`vote:${id}`, zero, true);
   const s = useSaved<number[]>(saveKey ?? "_", zero);
@@ -125,7 +125,7 @@ export function Vote({ id, options, saveKey, past = [], answer, why, nums = true
       <div className="hv-vote-g" style={{ gridTemplateColumns: `repeat(${options.length},1fr)` }}>
         {options.map((o, i) => (
           <div key={i} className={"hv-vote-o" + (show && answer === i ? " right" : "")}>
-            <div className="hv-vote-l" style={{ fontSize: size }}>{nums && <b className="hv-num">{i + 1}</b>}<span>{o}</span></div>
+            <div className="hv-vote-l" style={{ fontSize: size }}>{nums && <b className="hv-num">{ids?.[i] ?? i + 1}</b>}<span>{o}</span></div>
             <div className="hv-vote-b" aria-hidden>
               {past.map((p) => <i key={p.label} className="past" style={{ height: `${((p.v[i] ?? 0) / max) * 100}%` }}><em>{p.label} {p.v[i] ?? 0}</em></i>)}
               <i style={{ height: `${(v[i] / max) * 100}%` }} />
@@ -297,12 +297,14 @@ export function beep(times = 3) {
 }
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 /** 타이머. 장을 넘겨도 계속 간다. cues 는 남은 초마다 나오는 말 */
-export function Timer({ id, sec, size = 180, cues = [], label }: { id: string; sec: number; size?: number; cues?: { left: number; text: string }[]; label?: string }) {
+export function Timer({ id, sec, size = 180, cues = [], label, mark }: { id: string; sec: number; size?: number; /** 이만큼 남으면 소리를 한 번 낸다 */ mark?: number; cues?: { left: number; text: string }[]; label?: string }) {
   const [st, set] = useBoard<{ end: number | null; left: number; rung: boolean }>(`timer:${id}`, { end: null, left: sec, rung: false }, true);
   const [, tick] = useState(0);
   const left = st.end ? Math.max(0, Math.ceil((st.end - Date.now()) / 1000)) : st.left;
   useEffect(() => { if (!st.end) return; const t = setInterval(() => tick((x) => x + 1), 250); return () => clearInterval(t); }, [st.end]);
   useEffect(() => { if (st.end && left === 0 && !st.rung) { set({ end: null, left: 0, rung: true }); beep(); } }, [left, st, set]);
+  const was = useRef(left);
+  useEffect(() => { if (mark && st.end && was.current > mark && left <= mark && left > 0) beep(1); was.current = left; }, [left, mark, st.end]);
   const cue = cues.filter((c) => left <= c.left).sort((a, b) => a.left - b.left)[0];
   return (
     <div className={`hv-timer ${st.end ? "run" : ""} ${left <= 10 && st.end ? "hurry" : ""} ${left === 0 ? "done" : ""}`}>

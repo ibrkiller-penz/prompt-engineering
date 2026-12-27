@@ -7,7 +7,7 @@ import { Mark, seq, Side, TC, TopicTabs, useGroups, usePeek, useTimer } from "./
 // 14차시 전용 활동: 네 역할 AI 역할극
 
 export const ROLES = [
-  { id: "ask", name: "부탁하는 사람", do: "네 줄을 읽는다", c: "#1f66a8" },
+  { id: "ask", name: "부탁하는 사람", do: "네 칸을 읽는다", c: "#1f66a8" },
   { id: "ai", name: "AI 역할", do: "봉투 속 글을 읽는다", c: "#74459f" },
   { id: "chk", name: "살피는 사람", do: "이상한 곳을 찾는다", c: "#a34a12" },
   { id: "wr", name: "적는 사람", do: "종이에 적고, 칠판에 옮긴다", c: "#1b7355" },
@@ -33,7 +33,7 @@ function RoleBar({ now, say }: { now: string[]; say: Record<string, string> }) {
   return <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 16 }}>{ROLES.map((r) => { const on = now.includes(r.id); return (
     <div key={r.id} style={{ display: "flex", gap: 16, alignItems: "center", height: 112, borderRadius: 10, padding: "0 18px", background: on ? r.c : "#dce8e0", color: on ? "#fff" : "#41574b" }}><Icon id={r.id} s={56} /><span style={{ lineHeight: 1.25, whiteSpace: "nowrap" }}><b style={{ display: "block", fontSize: 38 }}>{r.name}</b><span style={{ fontSize: 34 }}>{say[r.id]}</span></span></div>); })}</div>;
 }
-/** 4장. 주제 카드를 열어 보고 네 줄을 쓴다. 도윤이의 보기는 30초만 보인다 */
+/** 4장. 주제 카드를 열어 보고 네 칸을 쓴다. 도윤이의 보기는 30초만 보인다 */
 export function FourLines() {
   const [n] = useGroups(); const [tp] = useTopics(); const [t, setT] = useBoard<Topic | null>("t", null);
   const k = usePeek("doyun", 30); const p = t && PROJECTS[t];
@@ -48,9 +48,9 @@ export function FourLines() {
           <div style={{ display: "flex", gap: 16, marginTop: "auto" }}>{box("꼭 넣을 것", p.must.map((m, i) => <span key={m} style={{ display: "block" }}>{i + 1}. {m}</span>), "#dcefe4")}{box("안 할 것", p.not, "#fff6d0")}</div>
         </div>
           : <table className="hv-table" style={{ fontSize: 48, flex: 1 }}><colgroup><col style={{ width: 440 }} /><col /></colgroup><tbody>{FOUR_LINES.map((l) => <tr key={l.h} style={{ height: 134 }}><th style={{ padding: "6px 24px" }}>{l.h}</th><td style={{ padding: "6px 24px", lineHeight: 1.25, background: k.on ? "#fff6d0" : "#fff" }}>{k.on ? l.ex : l.q}</td></tr>)}</tbody></table>}
-        <Row gap={24} align="center" style={{ minHeight: 80 }}>{t ? <><Btn onClick={() => setT(null)}>네 줄 보기</Btn><T size={36}>종이의 카드와 같다.</T></> : <><Btn on={k.on} onClick={k.toggle}>{k.on ? `보기 가리기 (${k.left})` : "도윤이의 보기"}</Btn><T size={36}>{k.on ? "6차시 간식 부탁이다." : "주제를 누르면 카드가 열린다."}</T></>}</Row>
+        <Row gap={24} align="center" style={{ minHeight: 80 }}>{t ? <><Btn onClick={() => setT(null)}>네 칸 보기</Btn><T size={36}>종이의 카드와 같다.</T></> : <><Btn on={k.on} onClick={k.toggle}>{k.on ? `보기 가리기 (${k.left})` : "도윤이의 보기"}</Btn><T size={36}>{k.on ? "6차시 간식 부탁이다." : "주제를 누르면 카드가 열린다."}</T></>}</Row>
       </Col>
-      <Side w={600}><Timer id="four" sec={300} size={190} cues={[{ left: 300, text: "카드부터 읽는다" }, { left: 240, text: "네 줄을 쓴다" }]} /></Side>
+      <Side w={600}><Timer id="four" sec={300} size={190} cues={[{ left: 300, text: "카드부터 읽는다" }, { left: 240, text: "네 칸을 쓴다" }]} /></Side>
     </Row></>;
 }
 /** 5장. 되말하기 한 바퀴. 누르면 차례가 넘어가고, 다르면 다시 처음으로 돈다 */
@@ -63,9 +63,9 @@ export function Echo() {
   return <Row gap={44} style={{ flex: 1 }}>
     <Col gap={20} style={{ justifyContent: "space-between" }}>
       <Col gap={18} flex="none">
-        {box(0, "부탁하는 사람", "#1f66a8", "네 줄을 읽는다")}
+        {box(0, "부탁하는 사람", "#1f66a8", "네 칸을 읽는다")}
         {box(1, "AI 역할", "#74459f", <>“내가 알아들은 건 <span className="hv-blank" style={{ width: 170 }} aria-label="빈칸" />야. 맞아?”</>)}
-        {box(2, "모두", "#1b7355", "다르면 네 줄을 고친다")}
+        {box(2, "모두", "#1b7355", "다르면 네 칸을 고친다")}
       </Col>
       <Row gap={20} align="center" style={{ minHeight: 110 }}>
         {ok ? <><p style={{ fontSize: 50, fontWeight: 700, background: "#fff6d0", border: "2px solid #e4cd74", borderRadius: 8, padding: "14px 28px" }}>잘 통했다. 봉투를 기다린다.</p><Btn onClick={() => { setOk(false); setAt(0); }}>처음부터</Btn></>
@@ -103,7 +103,7 @@ export function Search() {
   return <><Row gap={44} style={{ flex: 1 }}>
     <Col gap={18}>{GAPS.map((g, i) => <div key={g} style={{ flex: 1, background: "#fff", border: "3px solid #bccdc3", borderRadius: 10, padding: "0 32px", display: "flex", alignItems: "center", gap: 28 }}><b className="hv-num" style={{ fontSize: 52 }}>{i + 1}</b><span><b style={{ display: "block", fontSize: 56, lineHeight: 1.3 }}>{g}</b><span style={{ fontSize: 48 }}>{H[i]}</span></span></div>)}</Col>
     <Side w={600}><Timer id="find" sec={360} size={180} cues={[{ left: 359, text: "1분은 혼자 찾는다" }, { left: 300, text: "이제 모둠이 모은다" }, { left: 60, text: "빈칸이 있어도 괜찮다" }]} /></Side>
-  </Row><RoleBar now={["ask", "ai", "chk", "wr"]} say={{ ask: "카드를 짚는다", ai: "다시 읽어 준다", chk: "칸을 고른다", wr: "종이에 적는다" }} /></>;
+  </Row><RoleBar now={["ask", "ai", "chk", "wr"]} say={{ ask: "카드를 짚는다", ai: "다시 읽어 준다", chk: "칸을 고른다", wr: "먼저 적고 보여 준다" }} /></>;
 }
 /** 9장. 모둠이 찾은 것. 칸을 누르고 문장 번호나 낱말을 적는다 */
 export function Collect() {
@@ -141,7 +141,7 @@ export function Later() {
 }
 /** 12장. 하늘이의 쪽지를 보고 지운 뒤 자기 것을 쓴다 */
 export function MemoFour() {
-  const [mine, setMine] = useBoard("mine", false); const [open, setOpen] = useBoard("open", false); const tm = useTimer("memo", 240);
+  const [mine, setMine] = useBoard("mine", false); const [open, setOpen] = useBoard("open", false); const tm = useTimer("memo", 180);
   return <Row gap={40} style={{ flex: 1 }}>
     <Col gap={16}>
       {MEMO.map((l, i) => <div key={l.h} style={{ display: "grid", gridTemplateColumns: "440px 1fr", gap: 14, flex: 1 }}>
@@ -151,6 +151,6 @@ export function MemoFour() {
       <Row gap={20} align="center" style={{ minHeight: 84 }}>{mine ? <><Btn onClick={() => { setMine(false); tm.reset(); }}>하늘이의 쪽지 다시 보기</Btn><T size={40}>낱말로 써도 된다.</T></>
         : <><Btn on={open} onClick={() => setOpen(!open)}>{open ? "가리기" : "하늘이의 쪽지 보기"}</Btn><Btn kind="fill" onClick={() => { setMine(true); tm.start(); }}>지우고 내 쪽지 쓰기</Btn></>}</Row>
     </Col>
-    <Side w={600}><Timer id="memo" sec={240} size={200} label="내 쪽지 쓰기" /></Side>
+    <Side w={600}><Timer id="memo" sec={180} size={200} label="내 쪽지 쓰기" /></Side>
   </Row>;
 }

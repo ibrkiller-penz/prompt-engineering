@@ -60,6 +60,8 @@ export default function App() {
         <Route index element={<V2Home />} />
         <Route path="guide" element={<V2Guide />} />
         <Route path="sheets" element={<V2Sheet />} />
+        <Route path="tool" element={<V2Sheet only="tool" />} />
+        <Route path="record" element={<V2Sheet only="record" />} />
         <Route path=":n" element={<V2Deck />} />
         <Route path=":n/script" element={<V2Script />} />
         <Route path=":n/how" element={<V2How />} />

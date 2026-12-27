@@ -3,7 +3,7 @@ import { useBoard } from "../../highv2/store";
 
 /* 12차시 세 자리 회의. 아이들이 교실의 세 자리로 걸어가고, 칠판에는 자리마다 사람 수를 적는다 */
 export const PLACES = [["괜찮다", "창가"], ["밝히면 괜찮다", "교실 뒤"], ["안 된다", "복도 쪽"]];
-export const PROMISE = ["글감과 물어볼 말은 AI와 다듬고 밝힌다.", "기사는 내가 쓴다."];
+export const PROMISE = ["글감, 자료, 물어볼 말은 AI와 찾고 다듬고 밝힌다.", "기사는 내가 쓴다."];
 
 export function PromiseBar({ now }: { /** 상황이 바뀌었을 때의 말 */ now?: string }) {
   return <div style={{ background: now ? "#ffe27a" : "#17402f", color: now ? "#1d2b24" : "#fff", border: now ? "4px solid #1d2b24" : "4px solid #17402f", borderRadius: 8, padding: "12px 28px", display: "flex", gap: 40, fontSize: 48, fontWeight: 700, lineHeight: 1.3, justifyContent: "center" }}>{now ? <span>{now}</span> : PROMISE.map((t, i) => <span key={t} style={{ whiteSpace: "nowrap", fontSize: 44 }}>{i + 1}. {t}</span>)}</div>;

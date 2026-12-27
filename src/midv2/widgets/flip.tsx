@@ -6,8 +6,8 @@ import { LABELS, REASONS } from "./tags";
 
 type K = "ㄱ" | "ㄴ" | "ㄷ";
 const CARDS: { k: K; t: string; shake: string[] | null; verdict: string; why: ReactNode }[] = [
-  { k: "ㄱ", t: "1학년과 3학년 100명의 답도 얻었다", shake: ["가", "다", "라"], verdict: "바꿀 만하다", why: <>이제 답한 사람이 2학년만이 아니다. “설문에 답한 우리 학교 <span style={{ whiteSpace: "nowrap" }}>200명”까지</span> 넓힐 수 있다. 다른 학교에는 묻지 않았으니 “중학생은”까지는 못 간다. ‘다’와 ‘라’도 이제 자료로 볼 수 있다.</> },
-  { k: "ㄴ", t: "발표가 1분으로 줄었다", shake: ["나"], verdict: "버틴다", why: "100명까지만 말하는 가장 큰 이유는 ‘가’다. ‘가’는 그대로다. 발표가 짧아지면 다른 이야기를 줄인다." },
+  { k: "ㄱ", t: "1학년과 3학년 100명의 답도 얻었다", shake: ["나", "다", "라"], verdict: "바꿀 만하다", why: <>이제 답한 사람이 2학년만이 아니다. “설문에 답한 우리 학교 <span style={{ whiteSpace: "nowrap" }}>200명”까지</span> 넓힐 수 있다. 다른 학교에는 묻지 않았으니 “중학생은”까지는 못 간다.</> },
+  { k: "ㄴ", t: "발표가 1분으로 줄었다", shake: ["가"], verdict: "버틴다", why: "100명까지만 말하는 가장 큰 이유는 ‘다’다. ‘다’는 그대로다. 발표가 짧아지면 다른 이야기를 줄인다." },
   { k: "ㄷ", t: "듣는 사람이 분실물을 맡은 선생님으로 정해졌다", shake: null, verdict: "갈리는 카드", why: "누구까지 말할지는 그대로일 수 있다. 분실물함이 어디 있는지 몰랐다는 18명을 앞에 말하는 것처럼 차례는 바뀔 수 있다. 무엇이 바뀌고 무엇이 남는지 말하면 된다." },
 ];
 const VOTE = ["버틴다", "바꾼다"];
@@ -37,11 +37,11 @@ export function FlipBoard() {
           {now && <span style={{ fontSize: 34, flex: "none" }}>받치는 이유 <b style={{ fontSize: 52, color: "#ffe27a" }}>{left}</b>개</span>}
         </div>
         {/* 이유 기둥 */}
-        <div style={{ display: "grid", gridTemplateColumns: `repeat(${list.length},1fr)`, gap: 16, height: 264, padding: "0 14px", borderBottom: "10px solid #8a5a34" }}>
+        <div style={{ display: "grid", gridTemplateColumns: `repeat(${list.length},1fr)`, gap: 16, height: 286, padding: "0 14px", borderBottom: "10px solid #8a5a34" }}>
           {list.map((r) => {
             const off = isOff(r.id), hit = exp && card?.shake?.includes(r.id);
-            const body = <><span style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.2, background: "#ffe27a", color: "#1d2b24", padding: "6px 8px", width: "100%", textAlign: "center", textWrap: "balance" }}>{r.ok[0] + 1} {LABELS[r.ok[0]].t}</span><span style={{ flex: 1, display: "grid", placeItems: "center", padding: "0 14px", fontSize: 30, fontWeight: 500, lineHeight: 1.28 }}><span><b>{r.id}.</b> {r.t}</span></span></>;
-            const st = { width: "100%", height: off ? 224 : 254, marginTop: off ? 30 : 0, display: "flex", flexDirection: "column" as const, alignItems: "stretch", textAlign: "left" as const, background: off ? "#d3dad6" : "#fff", color: off ? "#5b6e64" : "#1d2b24", borderStyle: off && !hit ? "dashed" : "solid", borderColor: hit ? "#1b7355" : off ? "#c93a22" : "#5d7568", borderWidth: hit ? 8 : off ? 4 : "0 4px 4px", transform: off ? "rotate(-6deg)" : undefined, transformOrigin: "0 100%", transition: "transform .3s" };
+            const body = <><span style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.2, background: "#ffe27a", color: "#1d2b24", padding: "6px 8px", width: "100%", textAlign: "center", textWrap: "balance" }}>{r.ok[0] + 1} {LABELS[r.ok[0]].t}</span><span style={{ flex: 1, display: "grid", placeItems: "center", padding: "0 8px 0 12px", fontSize: 40, fontWeight: 500, lineHeight: 1.2 }}><span><b>{r.id}.</b> {r.s}</span></span></>;
+            const st = { width: "100%", height: off ? 250 : 276, marginTop: off ? 26 : 0, display: "flex", flexDirection: "column" as const, alignItems: "stretch", textAlign: "left" as const, background: off ? "#d3dad6" : "#fff", color: off ? "#5b6e64" : "#1d2b24", borderStyle: off && !hit ? "dashed" : "solid", borderColor: hit ? "#1b7355" : off ? "#c93a22" : "#5d7568", borderWidth: hit ? 8 : off ? 4 : "0 4px 4px", transform: off ? "rotate(-6deg)" : undefined, transformOrigin: "0 100%", transition: "transform .3s" };
             return <div key={r.id} style={{ position: "relative", minWidth: 0 }}>
               {now ? <button type="button" aria-pressed={off} aria-label={`이유 ${r.id} ${off ? "흔들림" : "그대로"}`} onClick={() => setShaken((p) => ({ ...p, [`${now}:${r.id}`]: !p[`${now}:${r.id}`] }))} style={st}>{body}</button> : <div style={st}>{body}</div>}
               {off && <b style={{ position: "absolute", right: 0, bottom: -34, zIndex: 3, background: "#c93a22", color: "#fff", fontSize: 30, padding: "2px 14px", pointerEvents: "none" }}>흔들림</b>}
@@ -64,7 +64,7 @@ export function FlipBoard() {
             <div style={{ flex: 1, background: "#fff6d0", border: "5px solid #1d2b24", borderRadius: 12, padding: "14px 26px", display: "flex", flexDirection: "column", justifyContent: "center" }}><span style={{ fontSize: 32, fontWeight: 700, color: "#c93a22" }}>{card.k} 카드. 상황이 바뀌었다</span><b style={{ fontSize: 46, lineHeight: 1.32 }}>{card.t}</b></div>
             <Btn onClick={() => setNow(null)}>다음 카드</Btn>
           </div>
-          {exp ? <div style={{ background: "#fff", border: `6px ${card.shake ? "solid #1b7355" : "dashed #74459f"}`, borderRadius: 8, padding: "12px 24px" }}><b style={{ fontSize: 42, lineHeight: 1.3, color: card.shake ? "#1b7355" : "#74459f" }}>{card.verdict}</b><p style={{ fontSize: card.k === "ㄱ" ? 34 : 36, lineHeight: 1.38, marginTop: 4 }}>{card.why}</p></div>
+          {exp ? <div style={{ background: "#fff", border: `6px ${card.shake ? "solid #1b7355" : "dashed #74459f"}`, borderRadius: 8, padding: "12px 24px" }}><b style={{ fontSize: 42, lineHeight: 1.3, color: card.shake ? "#1b7355" : "#74459f" }}>{card.verdict}</b><p style={{ fontSize: card.k === "ㄴ" ? 36 : 34, lineHeight: 1.38, marginTop: 4 }}>{card.why}</p></div>
             : <div style={{ display: "flex", flexDirection: "column", gap: 10 }}><p style={{ fontSize: 34, fontWeight: 700, textAlign: "center" }}>흔들리는 이유를 누른다</p><Timer id={`flip${card.k}`} sec={60} size={92} /></div>}
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             {VOTE.map((t, i) => <div key={t} style={{ flex: 1, background: "#fff", border: "2px solid var(--rule)", borderRadius: 8, padding: "6px 16px", display: "flex", alignItems: "center", gap: 10 }}><b className="hv-num" style={{ fontSize: 32 }}>{i + 1}</b><b style={{ flex: 1, fontSize: 38 }}>{t}</b><output style={{ fontSize: 66, fontWeight: 700, width: 84, textAlign: "center", fontVariantNumeric: "tabular-nums" }}>{v(card.k)[i]}</output>{[-1, 1, 5].map((d) => <button key={d} type="button" aria-label={`${t} ${d > 0 ? "+" : "−"}${Math.abs(d)}`} onClick={() => add(i, d)} style={{ width: 76, height: 80, fontSize: 34, fontWeight: 700, border: "3px solid #1d2b24", borderRadius: 10, background: "#fff" }}>{d > 0 ? `+${d}` : "−1"}</button>)}</div>)}

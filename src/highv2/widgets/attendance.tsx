@@ -97,7 +97,7 @@ export function Measure({ app }: { app: App }) {
   const [, setSp] = useSearchParams();
   const [, tick] = useState(0);
   useEffect(() => { if (run.ph !== "running") return; const t = setInterval(() => tick((x) => x + 1), 100); return () => clearInterval(t); }, [run.ph]);
-  const my = recs[app], free = my.findIndex((x) => !x), full = free < 0;
+  const my = recs[app], free = my.findIndex((x) => !x), full = free < 0, two = my.filter(Boolean).length >= 2;
   const put = (r: (Rec | null)[]) => setRecs((p) => ({ ...p, [app]: r }));
   const sec = run.ph === "ready" ? 0 : ((run.ph === "done" ? run.end : Date.now()) - run.t0) / 1000;
   const start = () => { setBak(null); setRun({ ...R0, ph: "running", t0: Date.now(), miss: names.map(() => 0) }); };
@@ -132,7 +132,7 @@ export function Measure({ app }: { app: App }) {
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 20 }}>
         <div style={{ background: run.ph === "running" ? "#fff6d0" : "#fff", border: `4px solid ${INK}`, borderRadius: 10, textAlign: "center", padding: "10px 0 16px" }}><p style={{ fontSize: 34, fontWeight: 700 }}>{run.ph === "ready" ? (full ? "기록이 다 찼다" : `${who}번째 사람`) : run.ph === "running" ? "재는 중" : "멈췄다"}</p><output style={{ fontSize: 190, fontWeight: 700, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>{f1(Math.floor(sec * 10 + (run.ph === "done" ? 0.5 : 0)) / 10)}</output><span style={{ fontSize: 56, fontWeight: 700 }}> 초</span></div>
         {run.ph === "running" ? <Btn big onClick={() => setRun(R0)}>멈추고 다시 재기</Btn>
-          : run.ph === "done" && !full ? <Btn big kind="fill" onClick={() => { setBak(null); setRun(R0); }}>다음 사람</Btn>
+          : run.ph === "done" && !full ? <div style={{ display: "flex", gap: 12 }}><Btn big kind={two ? undefined : "fill"} onClick={() => { setBak(null); setRun(R0); }} style={{ flex: 1, padding: "14px 8px" }}>{two ? "한 명 더" : "다음 사람"}</Btn>{two && <Btn big kind="fill" onClick={() => setSp({ s: toB ? "7" : "8" }, { replace: true })} style={{ flex: 1.4, padding: "14px 8px" }}>{toB ? "나 앱 재기" : "기록 보기"}</Btn>}</div>
           : full ? <Btn big kind="fill" onClick={() => setSp({ s: toB ? "7" : "8" }, { replace: true })}>{toB ? "나 앱 재기" : "기록 보기"}</Btn>
           : <Btn big kind="red" onClick={start}>시작</Btn>}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 14 }}>{my.map((r, i) => <button key={i} type="button" disabled={run.ph === "running"} aria-label={`${i + 1}번째 기록 고치기`} onClick={() => setEdit(i)} style={{ opacity: 1, height: 170, borderRadius: 8, border: r ? `4px solid ${INK}` : "4px dashed #7d9287", background: run.ph === "done" && run.slot === i ? "#ffe27a" : "#fff", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}><span style={{ fontSize: 30 }}>{i + 1}번째</span><b style={{ fontSize: 58, lineHeight: 1.2 }}>{r ? slotTxt(r) : "-"}</b>{r?.said && <span style={{ fontSize: 28, lineHeight: 1.1 }}>말로 함</span>}</button>)}</div>
@@ -159,7 +159,7 @@ export function RecordTable() {
   const head: CSSProperties = { fontSize: 34, fontWeight: 700, textAlign: "center" };
   return <>
     <div style={{ display: "grid", gridTemplateColumns: "210px 1fr 1fr 1fr 1.25fr", gap: 14, alignItems: "center" }}>
-      {["", "1번째", "2번째", "3번째", "가운데 값"].map((h, i) => <span key={i} style={head}>{h}</span>)}
+      {["", "1번째", "2번째", "3번째", Math.max(recs.a.filter(Boolean).length, recs.b.filter(Boolean).length) > 2 ? "가운데 값" : "가운데 값"].map((h, i) => <span key={i} style={head}>{h}</span>)}
       {(["a", "b"] as App[]).map((app) => [
         <b key={app} style={{ fontSize: 52 }}>{NAME[app]}</b>,
         ...recs[app].map((r, i) => <button key={app + i} type="button" aria-label={`${NAME[app]} ${i + 1}번째 기록 고치기`} onClick={() => setEdit([app, i])} style={{ height: 150, borderRadius: 8, background: "#fff", border: r ? `3px solid ${INK}` : "3px dashed #7d9287", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>{r ? <b style={{ fontSize: 68, lineHeight: 1.15 }}>{f1(r.t)}<span style={{ fontSize: 34 }}> 초</span></b> : <span style={{ fontSize: 36, color: "#41574b" }}>아직 없음</span>}{r?.said && <span style={{ fontSize: 28 }}>말로 함</span>}</button>),

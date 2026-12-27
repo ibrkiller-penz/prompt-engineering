@@ -46,7 +46,7 @@ export function Meeting() {
   return <Row gap={36} style={{ flex: 1, minHeight: 0 }}>
     <div style={{ width: 560, flex: "none", display: "flex", flexDirection: "column", gap: 16 }}>
       {R.map(([a, b], i) => <div key={a} style={{ flex: 1, background: "#fff", border: "2px solid #bccdc3", borderRadius: 8, display: "flex", gap: 20, alignItems: "center", padding: "6px 22px", fontSize: 48 }}><b className="hv-num">{i + 1}</b><span style={{ lineHeight: 1.3 }}><span style={{ display: "block", fontSize: 40 }}>{a}</span><b style={{ fontSize: 50 }}>{b}</b></span></div>)}
-      <Timer id="meet" sec={540} size={140} cues={[{ left: 270, text: "쓰는 사람을 바꾼다" }]} />
+      <Timer id="meet" sec={480} size={140} cues={[{ left: 240, text: "쓰는 사람을 바꾼다" }]} />
     </div>
     <Col gap={16} style={{ minHeight: 0 }}>
       <Row gap={12}><Btn on={tab === "표"} onClick={() => setTab("표")} style={{ padding: "0 20px" }}>진행 표</Btn><span style={{ flex: 1, textAlign: "right", fontSize: 38, alignSelf: "center" }}>자료</span>{TOPICS.map((t) => <Btn key={t} on={tab === t} onClick={() => setTab(tab === t ? "표" : t)} style={{ padding: "0 12px" }}><Mark t={t} size={34} /></Btn>)}<Btn on={tab === "주제"} onClick={() => setTab(tab === "주제" ? "표" : "주제")} style={{ padding: "0 18px" }}>모둠 주제</Btn></Row>

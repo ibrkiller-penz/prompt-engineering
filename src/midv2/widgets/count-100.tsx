@@ -17,7 +17,7 @@ export function Count100() {
   const to = (stage: 1 | 2 | 3) => set((p) => ({ ...p, stage, base: 0, more: false, k: 0, lit: 0 }));
   const look = (base: 36 | 100) => set((p) => ({ ...p, base, saw36: p.saw36 || base === 36, saw100: p.saw100 || base === 100, more: false, k: 0, lit: DUNNO }));
   const read = s.more ? null : s.base === 36 ? ["36명 중 18명", "50%"] : s.base === 100 ? ["100명 중 18명", "18%"] : s.stage === 3 ? ["어디 있는지 몰랐던 사람", `${s.lit}명`] : s.stage === 2 ? ["분실물함에 안 가 본 사람", `${s.lit}명`] : s.stage === 1 ? ["잃어버린 적 있는 사람", `${s.lit}명`] : ["설문에 답한 사람", "100명"];
-  const W = 1090, H = 640, cw = 101, ch = H / 10;
+  const W = 1090, H = 696, cw = 98, ch = (H - 40) / 10, x0 = (W - cw * 10) / 2, y0 = 20;
   const half = { flex: 1, padding: "10px 8px" } as const;
   return <div style={{ flex: 1, minHeight: 0, display: "flex", gap: 30 }}>
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label="사람 그림 100명. 가로 10명, 세로 10줄" style={{ flex: "none", background: "#fff", borderRadius: 8 }}>
@@ -28,7 +28,7 @@ export function Count100() {
         <pattern id="m-etc" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#c93a22" /></pattern>
       </defs>
       {Array.from({ length: ALL }, (_, i) => {
-        const n = i + 1, x = (i % 10) * cw + 6, y = Math.floor(i / 10) * ch, cx = x + cw / 2;
+        const n = i + 1, x = x0 + (i % 10) * cw, y = y0 + Math.floor(i / 10) * ch, cx = x + cw / 2;
         const dim = s.base === 36 && n > NOGO;
         // 테두리는 잃어버린 사람, 옅은 바탕은 안 가 본 사람, 무늬는 몰랐던 사람
         const out = n <= LOST && (s.stage > 1 || (s.stage === 1 && n <= s.lit));
@@ -40,7 +40,7 @@ export function Count100() {
           <g fill={fill} stroke="#1d2b24" strokeWidth={1.5}><circle cx={cx} cy={y + 17} r={10} /><path d={`M${cx - 20} ${y + ch - 7} v-8 a20 20 0 0 1 40 0 v8 z`} /></g>
         </g>;
       })}
-      {Array.from({ length: 10 }, (_, r) => { const end = Math.min(s.k, (r + 1) * 10); return s.k > r * 10 && <text key={r} x={W - 36} y={r * ch + ch / 2 + 13} fontSize={36} fontWeight={700} textAnchor="middle" fill="#1d2b24">{end}</text>; })}
+      {Array.from({ length: 10 }, (_, r) => { const end = Math.min(s.k, (r + 1) * 10); return s.k > r * 10 && <text key={r} x={W - 27} y={y0 + r * ch + ch / 2 + 11} fontSize={30} fontWeight={700} textAnchor="middle" fill="#1d2b24">{end}</text>; })}
     </svg>
     <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 10, justifyContent: "space-between" }}>
       <div style={{ flex: 1, background: "#1d2b24", color: "#fff", borderRadius: 8, display: "flex", flexDirection: "column", justifyContent: "center", textAlign: "center", padding: "4px 16px" }} aria-live="polite">{read ? <><p style={{ fontSize: 38, fontWeight: 700 }}>{read[0]}</p><p style={{ fontSize: 80, fontWeight: 700, lineHeight: 1.1, color: "#ffe27a", fontVariantNumeric: "tabular-nums" }}>{read[1]}</p></>

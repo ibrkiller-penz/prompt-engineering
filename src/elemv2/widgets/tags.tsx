@@ -5,11 +5,11 @@ import { useTapDrag } from "../../highv2/widgets/tap-drag";
 import { LABELS } from "./projects";
 // 13차시 이유에 이름표 붙이기. 이유를 누르고 이름표를 누르거나, 이름표를 끌어 놓는다
 export const REASONS: { id: string; t: string; /** 맞는 이름표. 앞의 것이 대표 */ ok: number[]; why: ReactNode }[] = [
-  { id: "가", t: "대답한 사람은 5학년 80명이다", ok: [0], why: "답을 다시 세어 볼 수 있다." },
-  { id: "나", t: "신문 칸은 네 줄이다", ok: [1], why: "하늘이가 바꿀 수 없다." },
-  { id: "다", t: "틀리지 않게 쓰고 싶다", ok: [2], why: "하늘이가 무엇을 아끼는지 보여 준다." },
-  { id: "라", t: "전에 “진짜 다 그래?” 하는 말에 대답을 못 했다", ok: [3], why: "하늘이가 겪은 일이다." },
-  { id: "마", t: "6학년도 비슷할 것 같다", ok: [4], why: "아직 6학년에게 안 물었다." },
+  { id: "가", t: "신문 칸은 네 줄이다", ok: [1], why: "하늘이가 바꿀 수 없다." },
+  { id: "나", t: "6학년은 다르게 대답할지도 모른다", ok: [4], why: "아직 6학년에게 안 물었다." },
+  { id: "다", t: "대답한 사람은 5학년 80명이다", ok: [0], why: "답을 다시 세어 볼 수 있다." },
+  { id: "라", t: "틀리지 않게 쓰고 싶다", ok: [2], why: "하늘이가 무엇을 아끼는지 보여 준다." },
+  { id: "마", t: "전에 “진짜 다 그래?” 하는 말에 대답을 못 했다", ok: [3], why: "하늘이가 겪은 일이다." },
 ];
 /** 꼬리표 모양 */
 export const Tag = ({ i, size = 40 }: { i: number; size?: number }) => <span style={{ display: "inline-flex", alignItems: "center", background: "#ffe27a", color: "#1d2b24", padding: `${size * 0.22}px ${size * 0.5}px ${size * 0.22}px ${size * 0.95}px`, fontSize: size, fontWeight: 700, lineHeight: 1.2, clipPath: `polygon(0 50%, ${size * 0.6}px 0, 100% 0, 100% 100%, ${size * 0.6}px 100%)`, whiteSpace: "nowrap" }}>{i + 1} {LABELS[i]}</span>;

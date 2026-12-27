@@ -19,10 +19,10 @@ export const ITEMS: Item[] = [
     act: 0, how: "어디에서 본 자료인지 함께 적는다." },
   { short: "전국 1위 지갑", who: "2모둠", ok: "같다", bad: "다르다", claim: [["2025년", "when"], " ", ["전국 지하철", "where"], "에서 가장 많이 나온 ", ["유실물", "what"], "은 ", ["지갑", "much"], "이다."],
     from: "같은 기사", src: [[["2025년", "when"], " ", ["서울교통공사", "where"], "에 들어온 ", ["유실물", "what"]], [["지갑 36,387건", "much"]], ["의류 27,226건"], ["가방 20,662건"], ["휴대전화 19,966건"]], ans: 1, why: "지갑이 가장 많은 것은 맞고 곳이 다르다. “전국”이 아니라 서울교통공사가 센 수다.",
-    act: 1, how: "“2025년 서울교통공사에 들어온 지하철 유실물 가운데 가장 많은 것은 지갑이다.”" },
+    act: 1, how: "고친 문장은 활동지에서 각자 쓴다." },
   { short: "해마다 높아졌다", who: "3모둠", ok: "같다", bad: "다르다", claim: [["서울 지하철", "where"], " ", ["유실물을 주인에게 바로 돌려준 비율", "what"], "은 ", ["해마다 높아졌다", "much"], "."],
     from: "실제 기사: 서울신문(2026년 10월 16일). 서울교통공사 집계", src: [[["서울 지하철", "where"], ", ", ["주인에게 바로 돌려준 비율", "what"]], ["2021년 ", ["65.6%", "much"], ", 2022년 ", ["63%", "much"]], ["2023년 ", ["60%", "much"], ", 2024년 ", ["56.9%", "much"]], ["2025년 ", ["51.5%", "much"]]], ans: 1, why: "“높아졌다”가 다르다. 다섯 해 내내 낮아졌다.",
-    act: 1, how: "“서울 지하철 유실물을 주인에게 바로 돌려준 비율은 2021년 65.6%에서 2025년 51.5%로 낮아졌다.” 빼도 된다." },
+    act: 1, how: "고친 문장은 활동지에서 각자 쓴다. 빼도 된다." },
   { short: "연구", who: "4모둠", ok: "나온다", bad: "안 나온다", claim: ["분실물과 책임감이 관계있다는 연구가 있다. ", [TITLE4, "title"], ", ", [BOOK4, "book"]],
     from: "검색 화면", src: [[["제목", "title"], "으로도, ", ["학술지 이름", "book"], "으로도 나오지 않음"]], ans: 2, why: "이름과 호수가 있어도 나오지 않았다.",
     act: 2, how: "생각이 갈리는 카드다. “더 찾아본다”도 좋은 답이다. 다만 찾을 때까지는 발표에 쓰지 않는다." },
@@ -86,7 +86,7 @@ export function OpenSources({ ids, hands }: { ids: number[]; hands?: boolean }) 
         <p style={{ fontSize: cur === 3 ? 38 : 46, lineHeight: 1.62, fontWeight: 500, flex: 1 }}>{x.claim.map((p, i) => {
           if (typeof p === "string") return <Fragment key={i}>{p}</Fragment>;
           const m = mark[`${cur}:${p[1]}`], on = word === p[1];
-          return <span key={i} role="button" tabIndex={open ? 0 : -1} aria-pressed={on} aria-disabled={!open} onClick={() => open && setWord(on ? null : p[1])} onKeyDown={(e) => { if (e.key === "Enter" && open) setWord(on ? null : p[1]); }} style={{ cursor: open ? "pointer" : "default", fontWeight: 700, padding: "8px 6px", margin: "0 -6px", borderRadius: 30, WebkitBoxDecorationBreak: "clone", boxDecorationBreak: "clone", background: on ? "#ffe27a" : "transparent", border: `5px ${m === 2 ? "solid #c93a22" : m === 1 ? "solid #1b7355" : open ? "dotted #92a69b" : "solid transparent"}` }}>{p[0]}{m === 1 && "\u00a0○"}{m === 2 && "\u00a0✕"}</span>;
+          return <span key={i} role="button" tabIndex={open ? 0 : -1} aria-pressed={on} aria-disabled={!open} onClick={() => open && setWord(on ? null : p[1])} onKeyDown={(e) => { if (e.key === "Enter" && open) setWord(on ? null : p[1]); }} style={{ cursor: open ? "pointer" : "default", /* 옆 글자와 벌어지지 않게 여백 대신 밑줄과 그림자로 표시한다 */ fontWeight: 700, padding: "4px 0", borderRadius: on || m ? 8 : 0, WebkitBoxDecorationBreak: "clone", boxDecorationBreak: "clone", background: on ? "#ffe27a" : "transparent", borderBottom: `5px ${open && !m ? "dotted #92a69b" : "solid transparent"}`, boxShadow: m ? `0 0 0 5px ${m === 2 ? "#c93a22" : "#1b7355"}` : on ? "0 0 0 5px #ffe27a" : undefined }}>{p[0]}{m === 1 && "\u00a0○"}{m === 2 && "\u00a0✕"}</span>;
         })}</p>
         <div style={{ display: "flex", gap: 14, alignItems: "center", minHeight: 76, fontSize: 34 }}>{word ? <><b style={{ flex: 1, lineHeight: 1.25 }}>{words[word].length > 12 ? "이 이름은" : words[word]}</b><Btn on={mark[wk!] === 1} onClick={() => set(1)}>○ {x.ok}</Btn><Btn on={mark[wk!] === 2} onClick={() => set(2)}>✕ {x.bad}</Btn></> : open ? "낱말을 누르면 자료의 같은 자리가 밝아진다." : `결과를 짐작한 ${x.who}이 나와서 연다.`}</div>
       </section>

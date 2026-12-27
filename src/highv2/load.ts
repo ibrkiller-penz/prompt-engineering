@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { lv } from "./level";
 import { withOpening } from "./Opening";
+import { withClosing, withTool } from "./Closing";
 import type { Brief } from "./briefs/types";
 import type { Method } from "./methods/types";
 import type { Lesson } from "./types";
@@ -11,7 +12,7 @@ const dir = () => ({ high: ".", middle: "../midv2", elementary: "../elemv2" })[l
 const nn = (n: number) => String(n).padStart(2, "0");
 export const loadLesson = async (n: number): Promise<Lesson | undefined> => {
   const l = (await L[`${dir()}/lessons/L${nn(n)}.tsx`]?.())?.default;
-  return l && { ...l, slides: l.slides.map((s) => (s.id === "cover" ? withOpening(n, s) : s)) };
+  return l && { ...l, slides: l.slides.map((s) => (s.id === "cover" ? withOpening(n, withTool(n, s)) : s.id === "exit" ? withClosing(n, s) : withTool(n, s))) };
 };
 export const loadSheet = async (n: number) => (await S[`${dir()}/sheets/S${nn(n)}.tsx`]?.())?.default;
 const B = import.meta.glob<{ default: Brief }>("../*v2/briefs/B[0-9][0-9].ts");

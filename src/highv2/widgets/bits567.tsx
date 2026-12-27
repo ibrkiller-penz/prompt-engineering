@@ -85,10 +85,10 @@ export function Count321({ h = 260, go = "들기!" }: { h?: number; go?: string 
   return <button type="button" aria-live="assertive" onClick={() => n === 0 && setN(null)} style={{ height: h, borderRadius: 10, border: "6px solid #1d2b24", background: n ? "#fff" : "#ffe27a", fontSize: n ? h * 0.72 : h * 0.55, fontWeight: 700, lineHeight: 1, width: "100%" }}>{n || go}</button>;
 }
 
-/** 끝에서 둘째 장. 다음 시간의 나에게 */
+/** 나가기 전 한 줄 */
 export function LastLine({ q, after, children, size = 62 }: { q: ReactNode; after: ReactNode; children?: ReactNode; size?: number }) {
   return (
-    <Page title="다음 시간의 나에게" center={!children}>
+    <Page title="나가기 전 한 줄" center={!children}>
       <p className="hv-exit-q" style={{ fontSize: size, padding: children ? "12px 44px" : "60px 56px" }}>{q}</p>
       {children}
       <Step n={1}><p className="hv-exit-a" style={{ background: "#fff6d0", border: "2px solid #e4cd74", borderRadius: 6, padding: children ? "4px 44px" : "36px 56px" }}>{after}</p></Step>

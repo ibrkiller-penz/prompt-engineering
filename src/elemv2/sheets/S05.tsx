@@ -17,7 +17,7 @@ export default function S05() {
         <Pick t="첫째 판: “책상 좀 깨끗하게 해 줘.”" a={["책 정리하기", "쓰레기 버리기", "닦기"]} />
         <Pick t="둘째 판: “카드 좀 예쁘게 꾸며 줘.”" a={["색 많이 쓰기", "꽃 그리기", "글씨 또박또박"]} />
       </Q>
-      <Q n={4} title="“운동장에서 재미있게 놀자!” 뜻이 다르게 두 번 되말하세요.">
+      <Q n={4} title="“운동장에서 재미있게 놀자!” 뜻이 다르게 두 번, 내가 알아들은 것을 말하세요.">
         <p style={{ marginTop: "3mm" }}><b>㉮</b> 내가 알아들은 건</p><Lines n={1} h={14} /><p style={{ textAlign: "right", marginTop: "1mm" }}>맞아?</p>
         <p style={{ marginTop: "2mm" }}><b>㉯</b> 내가 알아들은 건</p><Lines n={1} h={14} /><p style={{ textAlign: "right", marginTop: "1mm" }}>맞아?</p>
       </Q>

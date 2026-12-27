@@ -51,7 +51,7 @@ export function Echo() {
         {box(2, "모둠", "#1b7355", "다르면 네 줄의 말을 고친다")}
       </Col>
       <div style={{ minHeight: 170, display: "flex", flexDirection: "column", gap: 18, justifyContent: "flex-end" }}>
-        {ok ? <p style={{ fontSize: 46, fontWeight: 700, background: "#fff6d0", border: "2px solid #e4cd74", borderRadius: 8, padding: "20px 30px" }}>한 번 더 묻는다. “안 할 것이 뭐야?”</p> : <p style={{ fontSize: 36 }}>{round > 1 ? `${round}번째 되말하기. 고친 네 줄을 다시 읽는다.` : at === 1 ? "네 줄을 그대로 읽지 않는다. “알겠어”는 쓸 수 없다." : "차례대로 한 바퀴 돈다."}</p>}
+        {ok ? <p style={{ fontSize: 46, fontWeight: 700, background: "#fff6d0", border: "2px solid #e4cd74", borderRadius: 8, padding: "20px 30px" }}>한 번 더 묻는다. “안 할 것이 뭐야?”</p> : <p style={{ fontSize: 36 }}>{round > 1 ? `${round}번째 되말하기. 고친 네 줄을 다시 읽는다.` : at === 1 ? "네 줄을 그대로 읽지 않는다. “알겠어”는 쓸 수 없다." : "AI 역만 번호가 하나 큰 모둠으로 간다. 끝나면 돌아온다."}</p>}
         <Row gap={20}>
           {ok ? <Btn big onClick={() => { setOk(false); setAt(0); setRound(1); }}>처음부터 다시</Btn>
             : at < 2 ? <Btn big kind="fill" onClick={() => setAt(at + 1)}>{at === 0 ? "읽었다" : "되말했다"}</Btn>
@@ -59,7 +59,7 @@ export function Echo() {
         </Row>
       </div>
     </Col>
-    <Side><Timer id="echo" sec={180} size={230} cues={[{ left: 60, text: "고친 말에 밑줄" }]} /></Side>
+    <Side><Timer id="echo" sec={120} size={230} cues={[{ left: 60, text: "고친 말에 밑줄" }]} /></Side>
   </Row>;
 }
 
@@ -112,7 +112,7 @@ export function Collect() {
       </div>
     </div>
     <div style={{ display: "flex", gap: 12, alignItems: "center", height: 80, fontSize: 32 }}>
-      {!sel ? <p>칸을 누르고 낱말 하나를 적는다. 펜으로 바로 써도 된다. 모둠을 누르면 같은 주제끼리 보인다.</p>
+      {!sel ? <p>칸을 누르고 문장 번호나 낱말을 적는다. 펜으로 바로 써도 된다. 모둠을 누르면 같은 주제끼리 보인다.</p>
         : c === 9 ? <><span style={{ marginRight: 12 }}>{g}모둠의 주제</span>{TOPICS.map((t) => <Btn key={t} onClick={() => { setTp((p) => ({ ...p, [g]: t })); setSel(null); }}>{t}. {PROJECTS[t].short}</Btn>)}</>
         : <>{seq(5).map((i) => <Btn key={i} onClick={() => put(`${i}번`)} style={{ padding: "0 12px", minWidth: 84 }}>{i}번</Btn>)}
           <input value={txt} onChange={(e) => setTxt(e.target.value.slice(0, 12))} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) put(txt); }} placeholder="낱말" aria-label={`${g}모둠 ${COLS[c]}에 쓸 낱말`} style={{ flex: 1, minWidth: 0, height: 76, fontSize: 36, padding: "0 20px", background: "#fff", border: "3px solid #1d2b24", borderRadius: 10 }} />

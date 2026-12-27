@@ -109,13 +109,15 @@ export function Check1() {
 /** 8장. 두 판 견주기 */
 export function Check2() {
   const [a] = useCnt(1); const [b, setB] = useCnt(2);
-  const max = Math.max(1, ...a, ...b), H = 150;
-  const bar = (n: number, who: string, bg: string) => <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", height: H + 100 }}><b style={{ fontSize: 44, lineHeight: 1.15 }}>{n}</b><i style={{ width: 70, height: (n / max) * H, background: bg, border: "4px solid #1d2b24", boxSizing: "border-box" }} /><span style={{ fontSize: 30, whiteSpace: "nowrap", lineHeight: 1.4 }}>{who}</span></div>;
-  return <><Look r={2} h={450} />
+  const max = Math.max(1, ...a, ...b), H = 110;
+  const bar = (n: number, who: string, bg: string) => <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", height: H + 105 }}><b style={{ fontSize: 48, lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }}>{n}</b><i style={{ width: 84, height: (n / max) * H, background: bg, border: "4px solid #1d2b24", boxSizing: "border-box" }} /><b style={{ fontSize: 38, whiteSpace: "nowrap", lineHeight: 1.3 }}>{who}</b></div>;
+  const add = (i: number, d: number, t: string, label: string) => <button type="button" aria-label={label} onClick={() => setB(b.map((x, j) => (j === i ? Math.max(0, x + d) : x)))} style={{ width: 76, height: 76, fontSize: 34, fontWeight: 700, borderRadius: 10, border: "3px solid #1d2b24", background: "#fff" }}>{t}</button>;
+  return <><Look r={2} h={440} />
     <div style={{ display: "flex", gap: 20 }}>{COUNTS.map((c, i) => (
-      <section key={c} style={{ flex: 1, minWidth: 0, background: "#fff", border: "2px solid #bccdc3", borderRadius: 8, padding: "12px 16px", display: "flex", gap: 14, alignItems: "flex-end", justifyContent: "space-between" }}>
-        <div style={{ display: "flex", gap: 14 }}>{bar(a[i], "첫째 판", "repeating-linear-gradient(45deg,#fff 0 9px,#8fa398 9px 14px)")}{bar(b[i], "둘째 판", "var(--unit)")}</div>
-        <div style={{ paddingBottom: 6 }}><p style={{ fontSize: 52, fontWeight: 700, textAlign: "center" }}>{c}</p><Tally label={<span style={{ fontSize: 32 }}>둘째 판</span>} w={76} bw={62} value={b[i]} onChange={(n) => setB(b.map((x, j) => (j === i ? n : x)))} /></div>
+      <section key={c} style={{ flex: 1, minWidth: 0, background: "#fff", border: "2px solid #bccdc3", borderRadius: 8, padding: "10px 16px 12px", display: "flex", flexDirection: "column", gap: 6 }}>
+        <p style={{ fontSize: 56, fontWeight: 700, lineHeight: 1.15, textAlign: "center" }}>{c}</p>
+        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>{bar(a[i], "첫째 판", "repeating-linear-gradient(45deg,#fff 0 9px,#8fa398 9px 14px)")}{bar(b[i], "둘째 판", "var(--unit)")}
+          <div style={{ display: "flex", gap: 8 }}>{add(i, -1, "−1", "둘째 판 하나 빼기")}{add(i, 1, "+1", "둘째 판 하나 더하기")}{add(i, 5, "+5", "둘째 판 다섯 더하기")}</div></div>
       </section>))}</div></>;
 }
 /** 6장. 두 번 멈추는 시간선 */

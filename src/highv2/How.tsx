@@ -48,7 +48,7 @@ export default function How() {
         {l.slides.map((s, i) => { const from = t; t += s.min; const x = m.slides[s.id]; const pics = SHOTS[n]?.[s.id] ?? []; return (
           <article key={s.id} id={`s${i + 1}`}>
             <h3><b>{i + 1}</b>{s.name}<em>{from}~{t}분</em></h3>
-            <div className={"hw-pics" + (pics.length > 1 ? " two" : "")}>{pics.map((p, j) => <figure key={p}><img src={`${lv().img}/how/${p}.jpg`} alt={`${i + 1}장 화면${j ? ", 다음 모습" : ""}`} width={960} height={503} />{j > 0 && <figcaption>{s.id === "cover" ? "[다음]을 누르면" : "덮개나 답을 연 모습"}</figcaption>}</figure>)}</div>
+            <div className={"hw-pics" + (pics.length > 1 ? " two" : "")}>{pics.map((p, j) => <figure key={p}><img src={`${lv().img}/how/${p}.jpg`} alt={`${i + 1}장 화면${j ? ", 다음 모습" : ""}`} width={960} height={503} />{j > 0 && <figcaption>{s.id === "cover" ? "[다음]을 누르면" : p.endsWith("c") ? "한 번 더 누르면 나오는 닫는 물음" : "덮개나 답을 연 모습"}</figcaption>}</figure>)}</div>
             <div className="hw-txt">
               {x && <dl><dt>왜 하나</dt><dd>{x.why}</dd><dt>이렇게 이끈다</dt><dd>{x.how}</dd>{x.next && <><dt>살필 것</dt><dd>{x.next}</dd></>}</dl>}
               <div className="hw-say"><h4>이렇게 말한다</h4>{s.say.map((y, j) => <p key={j}>{y}</p>)}</div>

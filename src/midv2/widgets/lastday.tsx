@@ -1,9 +1,10 @@
 import { REFS, TALK, TALKH } from "../lessons/L01";
-import { Bars, Btn, Col, Hi, Page, Pic, Row, Step, T, Timer } from "../../highv2/kit";
+import { Bars, Btn, Col, Hi, Page, Row, Step, T, Timer } from "../../highv2/kit";
 import { useBoard, useSaved } from "../../highv2/store";
 import { SEOYUN_AFTER, SEOYUN_BEFORE } from "./projects";
-import { CARDS, questionsOf, usePresent } from "./present";
-import { Hands, Side, seq, useGroups, usePeek } from "./projects-ui";
+import { CARDS } from "../../highv2/widgets/visit";
+import { Hands, Side, seq, usePeek } from "./projects-ui";
+import { TOOLS } from "../tools";
 // 16차시 화면들
 export const OPT = ["그대로 낸다", "고쳐서 낸다", "안 낸다"];
 const Z = [0, 0, 0];
@@ -12,14 +13,14 @@ const sum = (v: number[]) => v.reduce((a, b) => a + b, 0);
 
 /** 2장. 1차시의 발표문 전문과 오늘 투표 */
 export function Again() {
-  return <Page title="이대로 내도 될까?" sample fixed={<Pic src="seoyun-first" alt="교실에서 노트북 화면을 보며 활짝 웃는 서윤" w={138} />}>
+  return <Page title="이대로 내도 될까?" sample>
     <Row gap={34} style={{ flex: 1, minHeight: 0 }}>
-      <div style={{ flex: 1, background: "#fff", border: "2px solid #bccdc3", borderRadius: 6, padding: "16px 30px", fontSize: 36, lineHeight: 1.4, fontWeight: 500, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+      <div style={{ flex: 1, background: "#fff", border: "2px solid #bccdc3", borderRadius: 6, padding: "16px 30px", fontSize: 36, lineHeight: 1.36, fontWeight: 500, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
         <p style={{ color: "#41574b" }}>부탁: “분실물 발표문 써 줘.”</p>
-        {TALK.map((t, i) => <p key={t} style={{ display: "flex", gap: 18 }}><b style={{ flex: "none", width: 172 }}>{TALKH[i]}</b><span>{t}</span></p>)}
-        <div><b>자료</b>{REFS.map((t, i) => <p key={t} style={{ fontSize: 32 }}>{i + 1}. {t}</p>)}</div>
+        {TALK.map((t, i) => <p key={t} style={{ display: "flex", gap: 18 }}><b style={{ flex: "none", width: 160 }}>{TALKH[i]}</b><span>{t.replace(/%(?=[가-힣])/g, "%\u2060")}</span></p>)}
+        <div style={{ display: "flex", gap: 18, borderTop: "3px solid #bccdc3", paddingTop: 10 }}><b style={{ flex: "none", width: 160 }}>자료</b><div>{REFS.map((t, i) => <p key={t} style={{ fontSize: 32 }}>{i + 1}. {t}</p>)}</div></div>
       </div>
-      <div style={{ width: 580, flex: "none", display: "flex", flexDirection: "column", justifyContent: "center" }}><Hands id="today" dir="col" options={OPT} size={48} /></div>
+      <div style={{ width: 500, flex: "none", display: "flex", flexDirection: "column", justifyContent: "center" }}><Hands id="today" dir="col" options={OPT} size={48} /></div>
     </Row></Page>;
 }
 /** 3장. 두 번의 막대. 1차시 수가 없으면 넣는 판이 먼저 나온다 */
@@ -53,19 +54,16 @@ export function How() {
 }
 /** 7장. 받은 질문 하나를 다시 답한다 */
 export function Redo() {
-  const [n] = useGroups(); const [all] = usePresent();
-  const got = seq(n).map((g) => [g, questionsOf(all[g])] as const).filter(([, q]) => q.length);
   return <Row gap={44} style={{ flex: 1 }}><Col gap={28} style={{ justifyContent: "center" }}>
     <T size={54} b>우리 모둠이 받은 질문 하나를 골라<br /><Hi>내 답</Hi>을 쓴다.</T><T size={44}>말하지 않은 사람도 쓴다.</T>
-    {got.length === 0 && <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>{CARDS.map((q) => <p key={q} style={{ background: "#fff6d0", border: "2px solid #e4cd74", borderRadius: 8, padding: "26px 28px", fontSize: 42, fontWeight: 700 }}>{q}</p>)}</div>}
-    {got.length > 0 && <div style={{ display: "grid", gridTemplateColumns: got.length > 4 ? "1fr 1fr" : "1fr", gap: 12 }}>{got.map(([g, q]) => <p key={g} style={{ background: "#fff", border: "2px solid #bccdc3", borderRadius: 6, padding: "10px 20px", fontSize: got.length > 4 ? 30 : 36, lineHeight: 1.35 }}><b>{g}모둠</b> {q.join(" ")}</p>)}</div>}
-  </Col><Side><Timer id="redo" sec={180} size={220} /></Side></Row>;
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>{CARDS.map((q) => <p key={q} style={{ background: "#fff6d0", border: "2px solid #e4cd74", borderRadius: 8, padding: "26px 28px", fontSize: 42, fontWeight: 700 }}>{q}</p>)}</div>
+  </Col><Side><Timer id="redo" sec={150} size={220} /></Side></Row>;
 }
 /** 9장. 단원별 도구와 1~15 눈금 */
 export function LookBack() {
-  const U = [["멈추기", "세 번 투표, 우리 반이 AI, 분실물 앱, 1분 대본", "#c93a22"], ["맞추기", "조금 맵게, 스무고개, 등지고 그리기, 반티 카드", "#1f66a8"], ["따지기", "자료 열기, 100명 세기, 멈춤 연극, 모의 심의", "#74459f"], ["남기기", "이유의 이름표, 역할극, 고치기 회의와 종", "#1b7355"]];
+  const U = [["멈추기", 1, "#c93a22"], ["맞추기", 5, "#1f66a8"], ["따지기", 9, "#74459f"], ["남기기", 13, "#1b7355"]] as const;
   const [log, setLog] = useBoard<number[]>("dots", []);
-  return <><Row gap={36}><Col gap={12}><T size={38}>1차시부터 넘겨 본다. 한 장을 고른다.</T>{U.map(([a, b, c], i) => <Step key={a} n={i + 1} style={{ display: "grid", gridTemplateColumns: "180px 1fr", background: "#fff", borderRadius: 6, border: `3px solid ${c}`, minHeight: 82, overflow: "hidden" }}><b style={{ background: c, color: "#fff", display: "grid", placeItems: "center", fontSize: 36 }}>{a}</b><span style={{ alignSelf: "center", padding: "0 22px", fontSize: 34, lineHeight: 1.3 }}>{b}</span></Step>)}</Col><Side><Timer id="look" sec={120} size={170} /></Side></Row>
+  return <><Row gap={36}><Col gap={12}><T size={38}>도구 한 장의 ○를 본다. 활동지에서 한 장을 고른다.</T>{U.map(([a, b, c], i) => <Step key={a} n={i + 1} style={{ display: "grid", gridTemplateColumns: "180px 1fr", background: "#fff", borderRadius: 6, border: `3px solid ${c}`, minHeight: 82, overflow: "hidden" }}><b style={{ background: c, color: "#fff", display: "grid", placeItems: "center", fontSize: 36 }}>{a}</b><span style={{ alignSelf: "center", padding: "8px 22px", fontSize: 33, lineHeight: 1.25, display: "flex", flexWrap: "wrap", gap: "0 28px" }}>{TOOLS.slice(b - 1, b + 3).map(([, t], k) => <span key={t} style={{ whiteSpace: "nowrap" }}><b style={{ color: c }}>{b + k}</b> {t}</span>)}</span></Step>)}</Col><Side><Timer id="look" sec={120} size={170} /></Side></Row>
     <div style={{ marginTop: "auto", display: "grid", gridTemplateColumns: "repeat(15,1fr)", gap: 6, height: 210 }}>{seq(15).map((k) => { const m = log.filter((x) => x === k).length; return <button key={k} type="button" aria-label={`${k}차시 점 ${m}개`} onClick={() => setLog((p) => [...p, k])} style={{ display: "flex", flexDirection: "column", justifyContent: "flex-end", alignItems: "center", background: "#fff", borderRadius: 6, overflow: "hidden" }}><span style={{ flex: 1, display: "flex", flexWrap: "wrap-reverse", alignContent: "flex-start", justifyContent: "center", gap: 5, padding: 6 }}>{Array.from({ length: Math.min(m, 9) }, (_, i) => <i key={i} style={{ width: 28, height: 28, borderRadius: "50%", background: "#c93a22" }} />)}</span><b style={{ width: "100%", background: U[Math.floor((k - 1) / 4)][2], color: "#fff", fontSize: 34, lineHeight: "58px" }}>{k}{m > 9 && <small style={{ fontSize: 28 }}> ({m})</small>}</b></button>; })}</div>
     <Row gap={20} align="center"><Btn disabled={!log.length} onClick={() => setLog((p) => p.slice(0, -1))}>마지막 점 지우기</Btn><T size={32}>차시 번호를 말하면 그 위에 점을 찍는다.</T></Row></>;
 }
@@ -78,7 +76,7 @@ export function Rules() {
     <div style={{ background: "#fff", border: "4px solid #1d2b24", borderRadius: 8, padding: "20px 34px" }}><p style={{ fontSize: 50, fontWeight: 700 }}>여기에 더해 <Hi>내가 지킬 세 줄</Hi>을 쓴다</p>{[1, 2, 3].map((i) => <p key={i} style={{ height: 66, borderBottom: "3px solid #bccdc3", fontSize: 38, fontWeight: 700, display: "flex", alignItems: "flex-end", paddingBottom: 6 }}>{i}</p>)}</div>
     <Col gap={14} flex="none" style={{ minHeight: 176 }}><Row gap={16}><Btn on={h > 0} onClick={() => setH((h + 1) % 3)}>{h === 0 ? "쓰기 도움" : h === 1 ? "도움 하나 더" : "도움 가리기"}</Btn><Btn on={k.on} onClick={k.toggle}>{k.on ? `보기 가리기 (${k.left})` : "보기 한 줄"}</Btn></Row>
       {(h > 0 || k.on) && <p style={{ background: "#fff6d0", border: "2px solid #e4cd74", borderRadius: 6, padding: "14px 24px", fontSize: 38, fontWeight: 700 }}>{k.on ? "AI가 자료 이름을 주면 내가 먼저 열어 본다." : H[h - 1]}</p>}</Col>
-  </Col><Side><Timer id="rule" sec={360} size={220} /></Side></Row>;
+  </Col><Side><Timer id="rule" sec={300} size={220} /></Side></Row>;
 }
 /** 11장. 읽어 주기 */
 export function ReadOut() {

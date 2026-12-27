@@ -18,12 +18,11 @@ export default function S10() {
         <p>안 가 본 까닭(36명): 어디 있는지 몰라서 (<Gap w={7} />)명, 새로 사면 돼서 (<Gap w={7} />)명, 귀찮아서 (<Gap w={7} />)명, 기타 (<Gap w={7} />)명</p>
         <p>지난달 분실물함: {BOX.map((d) => `${d.label} ${d.v}개`).join(", ")}</p>
       </Case>
-      <Q n={1} title="AI가 쓴 문장 (활동 중에)"><STable h={13} widths={["46%", "36%", "18%"]} head={["문장", "이상한 곳", "쓴 질문"]} rows={AI3.map((t) => [t, "", "① ② ③"])} />
+      <Q n={1} title="AI가 쓴 문장 (활동 중에)"><STable h={14} widths={["46%", "36%", "18%"]} head={["문장", "이상한 곳", "쓴 질문"]} rows={AI3.map((t) => [t, "", "① ② ③"])} />
         <p style={{ marginTop: "2.5mm" }}><b>숫자 세 질문</b> &nbsp; ① 어디서부터 (<Gap w={14} />)나 &nbsp; ② (<Gap w={14} />) 중의 몇 명인가 &nbsp; ③ (<Gap w={14} />)에게 물었나</p></Q>
-      <Q n={2} title="한 문장 고치기 (혼자, 8분) 하나를 골라 ○표 합니다."><div style={{ display: "flex", gap: "5mm", alignItems: "center" }}><div style={{ flex: 1, display: "flex", flexDirection: "column", gap: "4mm" }}>{FIX.map((f) => <p key={f.k}><b>{f.k}.</b> {f.t}</p>)}</div><div style={{ textAlign: "center", fontSize: "9pt" }}><Mini /><p>가의 그래프</p></div></div>
-        <p style={{ marginTop: "2mm" }}>내가 쓴 질문: ① ② ③</p><p style={{ marginTop: "2mm" }}>고친 문장</p><Lines n={2} h={10} /></Q>
-      <Q n={3} title="나가기 전 한 줄"><p>광고: “중학생 90%가 고른 샤프!” 가장 먼저 물어볼 것은?</p><Lines n={1} h={9} /></Q>
-      <Q n={4} title="다음 시간의 나에게"><Lines n={1} h={9} /></Q>
+      <Q n={2} title="한 문장 고치기 (혼자, 7분) 하나를 골라 ○표 합니다."><div style={{ display: "flex", gap: "5mm", alignItems: "center" }}><div style={{ flex: 1, display: "flex", flexDirection: "column", gap: "4mm" }}>{FIX.map((f) => <p key={f.k}><b>{f.k}.</b> {f.t}</p>)}</div><div style={{ textAlign: "center", fontSize: "9pt" }}><Mini /><p>가의 그래프</p></div></div>
+        <p style={{ marginTop: "2mm" }}>내가 쓴 질문: ① ② ③</p><p style={{ marginTop: "2mm" }}>고친 문장</p><Lines n={2} h={12} /></Q>
+      <Q n={3} title="나가기 전 한 줄"><p>광고: “중학생 90%가 고른 샤프!” 가장 먼저 물어볼 것은?</p><Lines n={1} h={11} /></Q>
     </Sheet>
   );
 }

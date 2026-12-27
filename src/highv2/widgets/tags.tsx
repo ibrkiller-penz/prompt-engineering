@@ -9,10 +9,10 @@ export const LABELS = [
   { t: "아직 모름", d: "알아보지 못했다" }, { t: "중요하게 여기는 것", d: "" }, { t: "해 본 경험", d: "" },
 ];
 export const REASONS: { id: string; t: string; /** 맞는 이름표. 앞의 것이 대표 */ ok: number[]; why: ReactNode }[] = [
-  { id: "가", t: "답한 120명은 모두 우리 학교 2학년이다", ok: [0], why: "설문지를 돌린 반이 정해져 있어 다시 세어 볼 수 있다." },
-  { id: "나", t: "보고서는 2쪽까지다", ok: [1], why: "과제 안내에 적혀 있다. 지민이 바꿀 수 없다." },
-  { id: "다", t: "다른 학교는 메뉴가 달라 결과도 다를 것이다", ok: [2], why: "다른 학교를 조사하지 않았다. “결과도 다를 것이다”는 아직 본 사람이 없다." },
-  { id: "라", t: "1학년과 3학년이 어떻게 답할지", ok: [3], why: "묻지 않았으니 어느 쪽이라고도 말할 수 없다." },
+  { id: "가", t: "보고서는 2쪽까지다", ok: [1], why: "과제 안내에 적혀 있다. 지민이 바꿀 수 없다." },
+  { id: "나", t: "1학년과 3학년이 어떻게 답할지", ok: [3], why: "묻지 않았으니 어느 쪽이라고도 말할 수 없다." },
+  { id: "다", t: "답한 120명은 모두 우리 학교 2학년이다", ok: [0], why: "설문지를 돌린 반이 정해져 있어 다시 세어 볼 수 있다." },
+  { id: "라", t: "다른 학교는 메뉴가 달라 결과도 다를 것이다", ok: [2], why: "다른 학교를 조사하지 않았다. “결과도 다를 것이다”는 아직 본 사람이 없다." },
   { id: "마", t: "크게 말하는 것보다 틀리지 않는 것이 중요하다", ok: [4], why: "자료로 맞고 틀림을 가릴 수 없다. 지민이 무엇을 앞세우는지 보여 준다." },
   { id: "바", t: "지난 보고서에서 결론이 너무 크다는 말을 들었다", ok: [5, 0], why: "전에 겪은 일에서 배운 것을 이번 결정에 썼다. “그 말을 들은 것은 사실”이라서 1번을 골라도 된다." },
 ];
@@ -38,8 +38,8 @@ export function TagBoard({ shown, two }: { shown: number; two?: boolean }) {
     const l = tag[r.id], good = l !== undefined && r.ok.includes(l);
     if (i >= shown) return <div key={r.id} style={{ flex: 1, border: "3px dashed var(--rule)", borderRadius: 8 }} />;
     return (
-      <button key={r.id} type="button" data-drop={r.id} aria-pressed={sel === r.id} onClick={() => tapReason(r.id)} style={{ flex: 1, minHeight: 72, display: "flex", flexDirection: two && big ? "column" : "row", alignItems: two && big ? "flex-start" : "center", justifyContent: two && big ? "center" : undefined, gap: big ? 24 : 14, padding: "8px 24px", textAlign: "left", background: sel === r.id ? "#fff6d0" : "#fff", border: `${sel === r.id ? 6 : 3}px solid ${sel === r.id ? "#1d2b24" : exp && l !== undefined ? (good ? "#1b7355" : "#c93a22") : "#5d7568"}`, borderRadius: 8, fontSize: big ? 42 : 30, fontWeight: 500, lineHeight: 1.3 }}>
-        <span style={{ flex: two && big ? "none" : 1 }}><b>{r.id}.</b> {r.t}</span>
+      <button key={r.id} type="button" data-drop={r.id} aria-pressed={sel === r.id} onClick={() => tapReason(r.id)} style={{ flex: 1, minHeight: 72, display: "flex", alignItems: "center", gap: big ? 24 : 14, padding: "8px 24px", textAlign: "left", background: sel === r.id ? "#fff6d0" : "#fff", border: `${sel === r.id ? 6 : 3}px solid ${sel === r.id ? "#1d2b24" : exp && l !== undefined ? (good ? "#1b7355" : "#c93a22") : "#5d7568"}`, borderRadius: 8, fontSize: big ? 42 : 36, fontWeight: 500, lineHeight: 1.3 }}>
+        <span style={{ flex: 1 }}><b>{r.id}.</b> {r.t}</span>
         <span style={{ display: "flex", gap: 14, alignItems: "center", flex: "none" }}>
           {exp && l !== undefined && <b style={{ fontSize: 28, color: good ? "#1b7355" : "#c93a22" }}>{good ? "맞음" : "다시 보기"}</b>}
           {l !== undefined ? <Tag i={l} size={big ? 38 : 28} /> : <span style={{ border: "3px dashed #8fa398", borderRadius: 8, padding: "6px 22px", fontSize: 28, color: "#5b6e64" }}>이름표</span>}
@@ -49,7 +49,7 @@ export function TagBoard({ shown, two }: { shown: number; two?: boolean }) {
   };
   return (
     <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", gap: 16 }}>
-      {two ? <div style={{ flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: "900px 1fr", gap: 24 }}>
+      {two ? <div style={{ flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>{list.slice(0, 4).map((r, i) => row(r, i, false))}</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>{list.slice(4).map((r, i) => row(r, i + 4, true))}</div>
       </div> : <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 12 }}>{list.map((r, i) => row(r, i, true))}</div>}

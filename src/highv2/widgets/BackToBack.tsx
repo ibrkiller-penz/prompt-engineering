@@ -68,7 +68,7 @@ export function DrawRound({ r }: { r: R }) {
       <div style={{ position: "relative", flex: "none", width: 1200, height: 900 }}>
         {show ? <Shape r={r} style={{ width: 1200, height: 900, border: f.stop ? "14px solid #c93a22" : "2px solid #bccdc3", boxSizing: "border-box" }} />
           : <div style={{ width: "100%", height: "100%", borderRadius: 8, background: "#17402f", color: "#fff", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 50, textAlign: "center" }}>
-            {f.done ? <><p style={{ fontSize: 130, fontWeight: 700 }}>펜을 놓으세요</p><p style={{ fontSize: 56 }}>아직 돌아보지 않습니다.</p></>
+            {f.done ? <><p style={{ fontSize: 130, fontWeight: 700 }}>펜을 놓으세요</p><p style={{ fontSize: 56 }}>{r === 1 ? "아직 돌아보지 않습니다." : "이제 돌아앉으세요."}</p></>
               : <><p style={{ fontSize: 76, fontWeight: 700, lineHeight: 1.4 }}>{r === 1 ? "첫째 판" : "둘째 판"}<br />그리는 사람은 등을 돌렸나요?</p><Btn big style={{ fontSize: 80, minHeight: 170, padding: "20px 110px", color: "#1d2b24" }} onClick={() => set({ t0: Date.now(), acc: 0 })}>시작</Btn></>}
           </div>}
       </div>
@@ -112,14 +112,17 @@ export function Check1() {
 /** 8장. 두 판 견주기 */
 export function Check2() {
   const [a] = useCnt(1); const [b, setB] = useCnt(2);
-  const max = Math.max(1, ...a, ...b), H = 165;
-  const bar = (n: number, who: string, bg: string) => <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", height: H + 100 }}><b style={{ fontSize: 40, lineHeight: 1.15 }}>{n}</b><i style={{ width: 78, height: (n / max) * H, background: bg, border: "4px solid #1d2b24", boxSizing: "border-box", borderBottomWidth: 4 }} /><span style={{ fontSize: 28, whiteSpace: "nowrap", lineHeight: 1.5 }}>{who}</span></div>;
+  const max = Math.max(1, ...a, ...b), H = 150;
+  const btn: CSSProperties = { width: 70, height: 76, fontSize: 34, fontWeight: 700, borderRadius: 10, border: "3px solid #1d2b24", background: "#fff" };
+  const add = (i: number, d: number) => setB(b.map((x, j) => (j === i ? Math.max(0, x + d) : x)));
+  const bar = (n: number, who: string, bg: string) => <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", width: 126, height: H + 100 }}><b style={{ fontSize: 40, lineHeight: 1.15 }}>{n}</b><i style={{ width: 84, height: (n / max) * H, background: bg, border: "4px solid #1d2b24", boxSizing: "border-box", borderBottomWidth: 4 }} /><span style={{ fontSize: 36, fontWeight: 700, whiteSpace: "nowrap", lineHeight: 1.4 }}>{who}</span></div>;
   return <>
     <Row gap={30} style={{ height: 400 }}><Picked r={2} w={530} /><ItemList r={2} two /></Row>
     <div style={{ display: "flex", gap: 20, alignItems: "stretch" }}>{COUNTS.map((c, i) => (
-      <section key={c} style={{ flex: 1, background: "#fff", border: "2px solid #bccdc3", borderRadius: 8, padding: "12px 14px", display: "flex", gap: 14, alignItems: "flex-end", justifyContent: "space-between" }}>
-        <div style={{ display: "flex", gap: 16 }}>{bar(a[i], "첫째 판", "repeating-linear-gradient(45deg,#fff 0 9px,#8fa398 9px 14px)")}{bar(b[i], "둘째 판", "var(--unit)")}</div>
-        <div style={{ paddingBottom: 6 }}><p style={{ fontSize: 46, fontWeight: 700, textAlign: "center" }}>{c}</p><Tally label="둘째 판 손든 수" w={84} bw={70} value={b[i]} onChange={(n) => setB(b.map((x, j) => (j === i ? n : x)))} /></div>
+      <section key={c} style={{ flex: 1, background: "#fff", border: "2px solid #bccdc3", borderRadius: 8, padding: "10px 14px", display: "flex", flexDirection: "column", gap: 8 }}>
+        <p style={{ fontSize: 50, fontWeight: 700, lineHeight: 1.2, textAlign: "center" }}>{c}</p>
+        <div style={{ display: "flex", gap: 10, alignItems: "center", justifyContent: "space-between" }}><div style={{ display: "flex", gap: 10 }}>{bar(a[i], "첫째 판", "repeating-linear-gradient(45deg,#fff 0 9px,#8fa398 9px 14px)")}{bar(b[i], "둘째 판", "var(--unit)")}</div>
+        <div style={{ alignSelf: "flex-end", paddingBottom: 6 }}><p style={{ fontSize: 32, fontWeight: 700, textAlign: "center", marginBottom: 8, whiteSpace: "nowrap" }}>둘째 판 손든 수</p><div style={{ display: "flex", gap: 8 }}>{[-1, 1, 5].map((d) => <button key={d} type="button" aria-label={`둘째 판 ${c} ${d < 0 ? "하나 빼기" : d === 1 ? "하나 더하기" : "다섯 더하기"}`} style={btn} onClick={() => add(i, d)}>{d < 0 ? "−1" : `+${d}`}</button>)}</div></div></div>
       </section>))}</div>
   </>;
 }
@@ -128,7 +131,7 @@ export function Check2() {
 export function Seats({ draw }: { draw: "창가 쪽" | "복도 쪽" }) {
   const man = (x: number, up: boolean, t: string, job: string, fill: string) => <g><circle cx={x} cy={250} r={52} fill={fill} stroke="#1d2b24" strokeWidth={6} /><path d={up ? `M${x - 22},196 L${x},160 L${x + 22},196 Z` : `M${x - 22},304 L${x},340 L${x + 22},304 Z`} fill="#1d2b24" />{!up && <rect x={x - 46} y={352} width={92} height={62} fill="#fff" stroke="#1d2b24" strokeWidth={5} />}<text x={x} y={466} textAnchor="middle" fontSize={40} fontWeight={700} fill="#1d2b24">{t}</text><text x={x} y={514} textAnchor="middle" fontSize={36} fill="#1d2b24">{job}</text></g>;
   const other = draw === "창가 쪽" ? "복도 쪽" : "창가 쪽";
-  return <svg viewBox="0 0 640 530" width={640} height={530} role="img" aria-label={`${draw}이 칠판을 등지고 그린다. ${other}이 칠판을 보고 말한다.`}><rect x={60} y={10} width={520} height={84} rx={6} fill="#17402f" /><text x={320} y={66} textAnchor="middle" fontSize={40} fontWeight={700} fill="#fff">칠판</text>{man(190, false, draw, "그린다", "#ffe27a")}{man(450, true, other, "말한다", "#fff")}</svg>;
+  return <svg viewBox="0 0 640 530" width={640} height={530} role="img" aria-label={`${draw}이 칠판을 등지고 그린다. ${other}이 칠판을 보고 말한다.`}><rect x={60} y={10} width={520} height={84} rx={6} fill="#17402f" /><text x={320} y={66} textAnchor="middle" fontSize={40} fontWeight={700} fill="#fff">칠판</text>{/* 창가 쪽은 두 판 모두 같은 자리에 둔다 */}{man(draw === "창가 쪽" ? 190 : 450, false, draw, "그린다", "#ffe27a")}{man(draw === "창가 쪽" ? 450 : 190, true, other, "말한다", "#fff")}</svg>;
 }
 /** 모두 등을 돌렸는지 확인하는 칸 */
 export function Turned() {

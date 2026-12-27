@@ -16,7 +16,7 @@ const CARDS: { id: Id; t: string; rec: string; why: string; more: string }[] = [
   { id: "theme", t: "축제 주제 세\u00a0가지", rec: "2 또는 3.", why: "주제가 있으면 부스를 고르기 쉽다(2). 주제를 태오네 반이 정하는 일이 아니라면 뺀다(3).", more: "그대로." },
   { id: "star", t: "연예인 섭외 방법", rec: "권하는 칸은 3.", why: "학교 밖 사람을 부르는 일이다. 안 할 것에 있다.", more: "그대로 3. 돈이 늘어도 “안 할 것”에 걸린다." },
   { id: "goods", t: "굿즈 업체 목록", rec: "권하는 칸은 3.", why: "부스 아이디어가 아니다. 돈도 더 든다.", more: "2로 옮길 수 있다. 돈 때문에 뺐다면 까닭이 바뀌었다. 부스 아이디어가 아니라서 뺐다면 그대로다." },
-  { id: "shop", t: "가게 협찬 부탁서", rec: "권하는 칸은 3.", why: "학교 밖 사람에게 부탁하는 일이다. 안 할 것에 있다.", more: "그대로 3. 돈이 늘어 까닭이 더 약해졌다." },
+  { id: "shop", t: "가게 협찬 부탁서", rec: "권하는 칸은 3.", why: "학교 밖 사람에게 부탁하는 일이다. 안 할 것에 있다.", more: "그대로 3. 돈이 늘어 협찬을 받을 까닭은 오히려 줄었다." },
 ];
 type At = Partial<Record<string, number>>;
 interface Core { at: At; n: Record<string, number>; why: Record<string, number[]> }
