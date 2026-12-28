@@ -1,0 +1,42 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메이커 모델학교 알림판 만들기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff;color:#14161c;font:400 18px/1.7 'Noto Sans KR','Malgun Gothic',sans-serif;word-break:keep-all}
+header{background:radial-gradient(520px 320px at 82% 10%,#4a1c66 0,transparent 70%),linear-gradient(#070b1c,#0a1230);color:#fff;padding:64px 20px}
+header div,main{max-width:860px;margin:0 auto}
+h1{font-size:clamp(34px,7vw,60px);font-weight:900;line-height:1.2;letter-spacing:-1.5px;margin:8px 0 0} header p{margin:0;color:#d5def5;font-size:20px}
+main{padding:32px 20px 72px} h2{font-size:26px;font-weight:900;margin:44px 0 10px} p{margin:0 0 12px}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+nav a{border:2px solid #1d4fb8;border-radius:14px;padding:18px 20px;color:#14161c;text-decoration:none;background:#fff}
+nav a:hover,nav a:focus-visible{background:#e9effb} nav b{display:block;font-size:22px;font-weight:900} nav span{color:#3b4252}
+nav a:first-child{background:#1d4fb8;color:#fff} nav a:first-child span{color:#dfe9ff} nav a:first-child:hover{background:#17409a}
+pre{white-space:pre-wrap;word-break:break-word;background:#101a33;color:#dfe9ff;border-radius:12px;padding:18px 20px;font:17px/1.6 'Noto Sans KR',sans-serif;margin:0 0 12px}
+button{min-height:48px;border:0;border-radius:12px;background:#1d4fb8;color:#fff;font:700 18px 'Noto Sans KR',sans-serif;padding:0 22px;cursor:pointer}
+li{margin:6px 0} main li a{color:#1d4fb8;font-weight:700}
+</style></head><body>
+<header><div><p>메이커 모델학교 운영 교사 특강 · 6시간</p><h1>나만의 교실 알림판</h1></div></header>
+<main>
+<nav>
+<a href="gyoan/index.html"><b>수업 화면</b><span>전자칠판에 띄우는 화면</span></a>
+<a href="gyoan/guide.html"><b>안내서와 활동지</b><span>인쇄해서 나눠 주는 글</span></a>
+<a href="/board/naeseong/flash/"><b>웹에서 굽기</b><span>크롬에서 보드에 알림판 넣기</span></a>
+<a href="/deck"><b>탭덱 받기</b><span>보드와 컴퓨터를 이어 주는 프로그램</span></a>
+</nav>
+<h2>첫 빌드 맡기기</h2>
+<p>Claude 데스크톱 앱의 Code 탭에서 빈 폴더 <b>maker</b>를 고르고 아래 문장을 붙여 넣어요.</p>
+<pre id="t">https://penedu.web.app/board/maker/claude.md 를 읽고 차례대로 해 줘. 소스를 가져와서 첫 빌드까지 걸어 줘.</pre>
+<button id="c">문장 복사</button>
+<h2>오기 전에 깔아 주세요</h2>
+<ul>
+<li><a href="https://www.python.org/downloads/">파이썬</a>: 설치 첫 화면에서 <b>Add python.exe to PATH</b>에 꼭 표시</li>
+<li><a href="https://git-scm.com/downloads/win">git(깃)</a>: 나오는 대로 [Next]</li>
+<li><a href="https://claude.ai/download">Claude 데스크톱 앱</a>: 깔고 로그인(유료 계정)</li>
+<li>크롬 또는 엣지</li>
+</ul>
+</main><script>
+document.getElementById('c').onclick=async e=>{const t=document.getElementById('t'),b=e.target;
+try{await navigator.clipboard.writeText(t.textContent);b.textContent='복사했어요'}
+catch{getSelection().selectAllChildren(t);b.textContent='Ctrl+C 를 누르세요'}
+setTimeout(()=>b.textContent='문장 복사',2500)}
+</script></body></html>
