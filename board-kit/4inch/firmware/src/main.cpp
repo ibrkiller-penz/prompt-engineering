@@ -1169,6 +1169,7 @@ static void loadMealFromFile() {
   if (!f) return;
   String date = f.readStringUntil('\n'), body = f.readString();
   f.close();
+  if (body.indexOf("SD_SCHUL_CODE") >= 0 && body.indexOf("\"" NEIS_SCHOOL_CODE "\"") < 0) return;   // 학교 코드를 바꿔 구웠으면 먼저 학교의 급식은 버리고 새로 받는다
   parseMeal(body, date);
 }
 static void renderMeal() {

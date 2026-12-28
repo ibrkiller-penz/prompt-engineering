@@ -29,6 +29,13 @@ if ($dst -match '[^\x00-\x7F]') {
   $dst = 'C:\pio-build\classroom-board-4inch-src'
   Write-Host "사용자 폴더에 한글이 있어 $dst 에서 빌드합니다."
 }
+# 빌드 도구(약 6GB)를 받을 폴더. 부품 파일의 경로가 아주 길어서, 기본 자리(C:\Users\이름\.platformio)는 사용자 이름이 세 글자만 넘어도
+# 윈도의 경로 길이 한도(259자)를 넘어 첫 빌드가 FileNotFoundError 로 실패한다(2026-12-28 확인). 그래서 처음 받는 컴퓨터는 C:\pio 를 쓴다.
+# 이미 기본 자리에 다 받아 둔 컴퓨터는 그대로 쓴다.
+if (-not $env:PLATFORMIO_CORE_DIR -and -not (Test-Path (Join-Path $env:USERPROFILE '.platformio\packages\framework-arduinoespressif32-libs'))) {
+  try { New-Item -ItemType Directory -Force 'C:\pio' | Out-Null; $env:PLATFORMIO_CORE_DIR = 'C:\pio'; Write-Host '빌드 도구 폴더: C:\pio' }
+  catch { Write-Host 'C:\pio 폴더를 만들 수 없어 기본 자리를 씁니다. 경로가 길다는 오류가 나면 관리자에게 C:\pio 폴더를 부탁하세요.' }
+}
 if (-not (Test-Path (Join-Path $src 'platformio.ini'))) { throw "firmware\platformio.ini 가 없습니다: $src" }
 New-Item -ItemType Directory -Force $dst | Out-Null
 # 빌드가 만든 설정(sdkconfig.*, managed_components 등)은 지우지 않는다 — 지우면 매번 ESP-IDF 라이브러리를 다시 컴파일한다(약 35분)
